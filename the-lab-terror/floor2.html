@@ -55,6 +55,8 @@
   <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>C</b> crouch &nbsp; <b>F</b> flashlight &nbsp; <b>E</b> use / read</div>
   <button class="btn sec" id="gfx">Graphics: Standard</button>
   <button class="btn" id="go">Start Level 4</button>
+  <a class="btn sec" id="loreS" href="archive.html" style="display:none;text-decoration:none">Read the Halvern Archive</a>
+  <script>try { if (localStorage.getItem('lt_done') === '1') document.getElementById('loreS').style.display = 'inline-block'; } catch (e) {}</script>
   <button class="btn sec" id="restart" style="display:none">Start the level over</button>
   <p style="font-size:13px;color:#777">Rated M &middot; best with headphones</p>
 </div>
@@ -77,7 +79,7 @@ const R = Math.random;
 
 // ---------- renderer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(window.IS_TOUCH ? Math.min(devicePixelRatio, Math.max(1, 720 / Math.min(innerWidth, innerHeight))) : Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -92,6 +94,19 @@ scene.background = new THREE.Color(0x020304);
 scene.fog = new THREE.FogExp2(0x030405, 0.04);
 const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 120);
 scene.add(camera);
+// ---------- bigger rooms and halls ----------
+// The whole building is drawn K times wider and longer (same ceiling height). All the game rules,
+// collisions and monster paths stay in the original map numbers, and everyone moves K times slower
+// in map numbers, so in the real world every room and hall is K times bigger at the same walking speed.
+const K = 1.35;
+const WORLD = new THREE.Group(); WORLD.scale.set(K, 1, K);
+const sceneAdd = scene.add.bind(scene);
+sceneAdd(WORLD);
+const fixLights = o => o.traverse(c => { if ((c.isPointLight || c.isSpotLight) && c.distance && !c.userData.kd) { c.distance *= K; c.userData.kd = 1; } });
+scene.add = (...objs) => { for (const o of objs) { if (o === camera) sceneAdd(o); else { fixLights(o); WORLD.add(o); } } return scene; };
+scene.remove = (...objs) => { for (const o of objs) if (o.parent) o.parent.remove(o); return scene; };
+// creatures and people keep their real shape: undo the stretch inside them
+function unstretch(g) { const inner = new THREE.Group(); inner.scale.set(1 / K, 1, 1 / K); while (g.children.length) inner.add(g.children[0]); g.add(inner); return g; }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 const hemi = new THREE.HemisphereLight(0xa8b4c4, 0x1c1814, 0.32);
 scene.add(hemi);
@@ -348,12 +363,13 @@ function buildShedder(isSkin) {
   return { g, torso, head, legs, tail, tongue, eyes };
 }
 const SH = buildShedder(false); scene.add(SH.g);
+unstretch(SH.g);
 const S = { x: 8.5, z: 21.8, yaw: 0, on: true, state: 'hunt', path: [], ph: 0, step: 0, stuckT: 0, lx: 0, lz: 0, look: 0, seen: false, wasSeen: false, repath: 0, trapped: false, slT: 0, tongueT: 2 };
 // the shed skins: they look just like it, but their eyes are empty
 const SKINS = [[13, 2, 1], [26, 2.3, -2], [6, 8, .5], [12, 9.6, 3], [18.5, 6.5, -1], [1.5, 8, 2], [28.5, 9, -2.5], [24.5, 14, 1.4], [8, 21, 2.2], [13, 19.6, -.6]];
 const skinMeshes = [];
 for (const [x, z, ry] of SKINS) {
-  const sk = buildShedder(true); sk.g.position.set(x, 0, z); sk.g.rotation.y = ry; scene.add(sk.g);
+  const sk = buildShedder(true); sk.g.position.set(x, 0, z); sk.g.rotation.y = ry; unstretch(sk.g); scene.add(sk.g);
   const ph = R() * 6;
   for (const l of sk.legs) { l.hip.rotation.x = l.h0 + Math.sin(ph + l.off) * .2; l.knee.rotation.x = l.k0; }
   let ext = 0; for (const l of sk.legs) ext = Math.max(ext, Math.cos(l.hip.rotation.x) * l.Lu + Math.cos(l.hip.rotation.x + l.knee.rotation.x) * l.Ll + .07 - l.hy);
@@ -613,7 +629,7 @@ function movePlayer(dt) {
   if (moving) {
     const l = Math.hypot(mx, mz); mx /= l; mz /= l;
     const s = Math.sin(P.yaw), c = Math.cos(P.yaw);
-    P.x += (mx * c + mz * s) * sp * dt; P.z += (-mx * s + mz * c) * sp * dt;
+    P.x += (mx * c + mz * s) * sp / K * dt; P.z += (-mx * s + mz * c) * sp / K * dt;
     collide(P, .3);
     P.stepT -= dt; P.bob += dt * sp * 2.6;
     if (P.stepT <= 0) { P.stepT = P.crouch ? .8 : P.run ? .34 : .52; sfx.step(P.crouch ? .012 : P.run ? .16 : .06); }
@@ -668,7 +684,7 @@ function updateShedder(dt) {
           if (L < .35) { S.path.shift(); if (!S.path.length && S.state === 'toLamp') { S.state = 'bask'; sfx.sigh(panTo(S.x, S.z)); } }
           else {
             S.yaw += angD(Math.atan2(dx, dz), S.yaw) * Math.min(1, dt * 7);
-            const st = Math.min(L, sp * dt), ox = S.x, oz = S.z;
+            const st = Math.min(L, sp / K * dt), ox = S.x, oz = S.z;
             S.x += dx / L * st; S.z += dz / L * st; collide(S, .55, true);
             speed = Math.hypot(S.x - ox, S.z - oz) / dt;
           }
@@ -718,7 +734,7 @@ function frame(dt) {
   if (F.bulbIn && !F.sent) { heatL.intensity = 6 + Math.sin(T * 7) * .4; }
   for (const s of sleepers) s.m.scale.y = s.s * (1 + Math.sin(T * 2 + s.ph) * .07);
   const bob = Math.sin(P.bob) * (P.run ? .045 : .025);
-  camera.position.set(P.x, P.eye + bob, P.z);
+  camera.position.set(K * P.x, P.eye + bob, K * P.z);
   camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ');
   present(T);
 }
@@ -784,7 +800,7 @@ if (ULTRA) (async () => {
     // dust in the air around you
     const DN = 1000, dp = new Float32Array(DN * 3); for (let i = 0; i < DN * 3; i++) dp[i] = (Math.random() - .5) * 8;
     const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-    const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xfff0d8, size: .007, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false })); dust.frustumCulled = false; scene.add(dust); c.dust = dust;
+    const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xfff0d8, size: .007, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false })); dust.frustumCulled = false; sceneAdd(dust); c.dust = dust;
     addEventListener('resize', () => c.setSize(innerWidth, innerHeight));
     composer = c;
   } catch (e) { console.warn(e); composer = null; }
@@ -799,6 +815,143 @@ function present(t) {
   composer.render();
 }
 window.__tg = { P, S, F, SH, frame, keys, things, solids, route, regionOf, los, seenByPlayer, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera };
+</script>
+<script>window.TOUCH_CFG = {"look": 1, "help": "<b>Left thumb</b> walk &nbsp; <b>Right thumb</b> look &nbsp; <b>USE</b> use, read, hide &nbsp; <b>LIGHT</b> flashlight &nbsp; <b>RUN</b> run on/off &nbsp; <b>CROUCH</b> crouch", "buttons": [{"label": "USE", "code": "KeyE", "key": "e"}, {"label": "LIGHT", "code": "KeyF", "key": "f"}, {"label": "RUN", "code": "ShiftLeft", "key": "Shift", "toggle": true}, {"label": "CROUCH", "code": "KeyC", "key": "c"}]};</script>
+<script>/* Touch controls for The Black Screen Games (built for a 720p phone held sideways).
+   Left thumb: drag anywhere on the left side to walk. Right thumb: drag to look around.
+   Buttons on the right send the same keys the keyboard would, so the games need no other changes.
+   Each game sets window.TOUCH_CFG before this script:
+     { look: 1, buttons: [{ label, code, key, toggle, mouse }], help: '...', helpSel: '.keys' }
+   Add ?touch to a URL to force the controls on a computer (for testing). */
+(() => {
+  const forced = /[?&]touch\b/.test(location.search);
+  const touch = forced || matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && 'ontouchstart' in window);
+  if (!touch) return;
+  window.IS_TOUCH = true;
+  const cfg = Object.assign({ look: 1, buttons: [], help: '', helpSel: '.keys' }, window.TOUCH_CFG || {});
+
+  // no pinch zoom, no page scrolling, no text selection
+  let vp = document.querySelector('meta[name=viewport]');
+  if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; document.head.appendChild(vp); }
+  vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  const st = document.createElement('style');
+  st.textContent = `
+    html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #tc { position: fixed; inset: 0; pointer-events: none; }
+    #tc .zone { position: absolute; top: 0; bottom: 0; pointer-events: auto; touch-action: none; }
+    #tc .zl { left: 0; width: 42%; } #tc .zr { right: 0; width: 58%; }
+    #tc .base { position: absolute; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.07); display: none; }
+    #tc .knob { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(255,255,255,.32); }
+    #tc .hintL { position: absolute; left: 18px; bottom: 18px; color: rgba(255,255,255,.35); font: bold 13px Arial, sans-serif; letter-spacing: .08em; }
+    #tc .btns { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 66px); gap: 10px; pointer-events: none; direction: rtl; }
+    #tc .b { pointer-events: auto; width: 66px; height: 66px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); background: rgba(10,12,16,.55); color: #f0f0f0; font: bold 12px Arial, sans-serif; letter-spacing: .04em; display: flex; align-items: center; justify-content: center; text-align: center; touch-action: none; direction: ltr; }
+    #tc .b.on { background: rgba(255,200,90,.75); color: #111; border-color: #ffd27a; }
+    #tc .b:active, #tc .b.down { background: rgba(255,255,255,.4); }
+    #tcRot { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 99999; background: rgba(0,0,0,.75); color: #fff; border: 1px solid #888; border-radius: 999px; padding: 6px 14px; font: 14px Arial, sans-serif; pointer-events: none; display: none; }
+    @media (orientation: portrait) { #tcRot { display: block; } }
+    ${cfg.passThrough || '#msg, #hint, #hud, #mon, #dot, #poster, #lockhint, #crouch'} { pointer-events: none !important; }
+    #lockhint { display: none !important; }
+    #hud, .panel#hud { left: max(12px, env(safe-area-inset-left)) !important; top: max(10px, env(safe-area-inset-top)) !important; }
+    .tcTip { display: block; margin-top: 8px; color: #9ab; font-size: 13px; }
+    /* menus and notes: scroll with a finger, and centre only when they fit */
+    .screen { justify-content: flex-start !important; touch-action: pan-y !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; padding-top: max(14px, env(safe-area-inset-top)) !important; padding-bottom: max(14px, env(safe-area-inset-bottom)) !important; }
+    .screen > :first-child { margin-top: auto !important; } .screen > :last-child { margin-bottom: auto !important; }
+    #title, #end, #gfx { justify-content: flex-start !important; overflow-y: auto !important; touch-action: pan-y !important; }
+    #title > :first-child, #end > :first-child, #gfx > :first-child { margin-top: auto !important; } #title > :last-child, #end > :last-child, #gfx > :last-child { margin-bottom: auto !important; }
+    #tc.hide .zone, #tc.hide .btns { display: none; }
+    #sheet, #paper, .overlay, #gfx, #title { touch-action: pan-y !important; overflow-y: auto; }
+    @media (max-height: 520px) {
+      .screen h1, #title h1, #end h1 { font-size: 26px !important; margin: 4px 0 !important; } #title h2 { font-size: 20px !important; margin: 2px 0 !important; } #title p, #end p { margin: 5px auto !important; font-size: 14px !important; }
+      .screen .pre { margin-bottom: 6px !important; }
+      .screen p { margin: 6px auto !important; font-size: 14px !important; line-height: 1.4 !important; }
+      .screen .btn { margin-top: 8px !important; padding: 10px 26px !important; font-size: 16px !important; }
+      .keys { font-size: 12.5px !important; line-height: 1.75 !important; }
+      #sheet { font-size: 14px !important; padding: 16px 20px !important; max-height: 88vh !important; }
+      #msg { bottom: 12px !important; font-size: 14px !important; padding: 9px 13px !important; max-width: 52% !important; }
+      .panel { font-size: 12px !important; }
+    }
+  `;
+  document.head.appendChild(st);
+  // "Add to Home Screen" opens it full screen on iPhone
+  for (const [n, c] of [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-status-bar-style', 'black-translucent']]) { const m = document.createElement('meta'); m.name = n; m.content = c; document.head.appendChild(m); }
+  const isIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  const ui = document.createElement('div'); ui.id = 'tc';
+  ui.innerHTML = '<div class="zone zl"><div class="base"><div class="knob"></div></div><div class="hintL">MOVE</div></div><div class="zone zr"></div><div class="btns"></div>';
+  document.body.insertBefore(ui, document.body.firstChild);   // in-game screens and notes sit on top of these controls
+  const rot = document.createElement('div'); rot.id = 'tcRot'; rot.textContent = 'Turn your phone sideways for the best view'; document.body.appendChild(rot);
+
+  // phones send pretend mouse events after a tap; at the screen edge those would make the view spin (and count as a punch), so the game only gets the moves sent from here
+  for (const type of ['mousemove', 'mousedown', 'mouseup']) window.addEventListener(type, e => {
+    if (!e.isTrusted) return;
+    const tg = e.target;
+    if (type === 'mousemove' || tg === document.querySelector('canvas') || (tg.closest && tg.closest('#tc'))) e.stopImmediatePropagation();
+  }, true);
+  const keyEv = (type, code, key) => { const e = new KeyboardEvent(type, { code, key, bubbles: true }); window.dispatchEvent(e); };
+  const zl = ui.querySelector('.zl'), zr = ui.querySelector('.zr'), base = ui.querySelector('.base'), knob = ui.querySelector('.knob');
+  ui.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // no double-tap zoom, no pretend clicks
+  ui.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+
+  // left thumb: a joystick that appears wherever you touch, and sends W A S D
+  const R = 56, held = new Set(); let stickId = null, sx = 0, sy = 0;
+  const DIRS = { w: ['KeyW', 'w'], a: ['KeyA', 'a'], s: ['KeyS', 's'], d: ['KeyD', 'd'] };
+  function setDir(dx, dy) {
+    const want = new Set(), t = R * .32;
+    if (dy < -t) want.add('w'); if (dy > t) want.add('s'); if (dx < -t) want.add('a'); if (dx > t) want.add('d');
+    for (const k of [...held]) if (!want.has(k)) { keyEv('keyup', ...DIRS[k]); held.delete(k); }
+    for (const k of want) if (!held.has(k)) { keyEv('keydown', ...DIRS[k]); held.add(k); }
+  }
+  zl.addEventListener('pointerdown', e => { if (stickId !== null) return; stickId = e.pointerId; sx = e.clientX; sy = e.clientY; try { zl.setPointerCapture(e.pointerId); } catch (x) {} base.style.left = sx + 'px'; base.style.top = sy + 'px'; base.style.display = 'block'; knob.style.transform = ''; e.preventDefault(); });
+  zl.addEventListener('pointermove', e => {
+    if (e.pointerId !== stickId) return;
+    let dx = e.clientX - sx, dy = e.clientY - sy; const L = Math.hypot(dx, dy);
+    if (L > R) { dx = dx / L * R; dy = dy / L * R; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`; setDir(dx, dy);
+  });
+  const endStick = e => { if (e.pointerId !== stickId) return; stickId = null; base.style.display = 'none'; setDir(0, 0); };
+  zl.addEventListener('pointerup', endStick); zl.addEventListener('pointercancel', endStick);
+
+  // right thumb: drag to look around (sent as mouse movement, the same as a mouse would)
+  let lookId = null, lx = 0, ly = 0;
+  zr.addEventListener('pointerdown', e => { if (lookId !== null) return; lookId = e.pointerId; lx = e.clientX; ly = e.clientY; try { zr.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+  zr.addEventListener('pointermove', e => {
+    if (e.pointerId !== lookId) return;
+    const dx = (e.clientX - lx) * cfg.look, dy = (e.clientY - ly) * cfg.look; lx = e.clientX; ly = e.clientY;
+    const ev = new MouseEvent('mousemove', { movementX: dx, movementY: dy, clientX: innerWidth / 2, clientY: innerHeight / 2, bubbles: true });
+    Object.defineProperty(ev, 'movementX', { get: () => dx });   // browsers can overwrite these when the event is sent, so pin them
+    Object.defineProperty(ev, 'movementY', { get: () => dy });
+    document.dispatchEvent(ev);
+  });
+  const endLook = e => { if (e.pointerId === lookId) lookId = null; };
+  zr.addEventListener('pointerup', endLook); zr.addEventListener('pointercancel', endLook);
+
+  // buttons
+  const box = ui.querySelector('.btns');
+  for (const b of cfg.buttons) {
+    const el = document.createElement('div'); el.className = 'b'; el.textContent = b.label; box.appendChild(el);
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      if (b.mouse) { const t = document.querySelector('canvas') || document; t.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true, clientX: innerWidth / 2, clientY: innerHeight / 2 })); setTimeout(() => t.dispatchEvent(new MouseEvent('mouseup', { button: 0, bubbles: true })), 90); el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 120); return; }
+      if (b.toggle) { b.on = !b.on; el.classList.toggle('on', b.on); keyEv(b.on ? 'keydown' : 'keyup', b.code, b.key); return; }
+      keyEv('keydown', b.code, b.key); el.classList.add('down');
+      setTimeout(() => { keyEv('keyup', b.code, b.key); el.classList.remove('down'); }, 90);
+    });
+  }
+
+  // hide the controls while a menu screen is open
+  if (cfg.menus) setInterval(() => { const open = [...document.querySelectorAll(cfg.menus)].some(m => getComputedStyle(m).display !== 'none'); ui.classList.toggle('hide', open); }, 250);
+  // the controls help on the start screen
+  const swapHelp = () => { if (!cfg.help) return; document.querySelectorAll(cfg.helpSel).forEach((el, i) => { if (i === 0) { const host = el.tagName === 'SPAN' ? el.parentElement : el; host.innerHTML = cfg.help + (isIOS && !navigator.standalone ? '<span class="tcTip">iPhone tip: tap Share, then Add to Home Screen, to play full screen.</span>' : ''); host.classList.add('keys'); } }); };
+  swapHelp();
+
+  // full screen and sideways when the game starts (where the phone allows it)
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('button, .btn')) return;
+    const el = document.documentElement;
+    if (document.fullscreenElement || !el.requestFullscreen) return;
+    el.requestFullscreen().then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (x) {} }).catch(() => {});
+  }, true);
+})();
 </script>
 </body>
 </html>

@@ -90,7 +90,7 @@ let unlocked = 1; try { unlocked = Number(localStorage.getItem('qf_unlocked')) |
 // graphics: 'standard' or 'super' (shadows, glow, denser fur, sharper textures)
 let GFX = 'standard'; try { GFX = localStorage.getItem('qf_gfx') === 'super' ? 'super' : 'standard'; } catch (e) {} const SUPER = GFX === 'super';
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, SUPER ? 2 : 1.5)); if (SUPER) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; } renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(window.IS_TOUCH ? Math.min(devicePixelRatio, Math.max(1, 720 / Math.min(innerWidth, innerHeight))) : Math.min(devicePixelRatio, SUPER ? 2 : 1.5)); if (SUPER) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; } renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050507); scene.fog = new THREE.Fog(0x050507, 6, 30);
@@ -1165,7 +1165,7 @@ function frame() {
     const mv = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0), st = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0), run = keys['shift'] && mv > 0 && P.stam > .05;
     P.stam = Math.max(0, Math.min(1, P.stam + (run ? -dt / 5 : dt / 7))); const sp = (run ? 4.2 : 2.3) * (NIGHT === 3 && n3.wade ? .55 : 1) / Math.max(1, Math.hypot(mv, st)), fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
     const vx = (fx * mv + rx * st) * sp, vz = (fz * mv + rz * st) * sp; if (!blocked(P.x + vx * dt, P.z)) P.x += vx * dt; if (!blocked(P.x, P.z + vz * dt)) P.z += vz * dt;
-    for (const d0 of [pep, fake]) { if (!d0.g.visible || d0.fl !== P.fl) continue; const fx1 = Math.sin(d0.yaw), fz1 = Math.cos(d0.yaw); let bx0 = d0.x, bz0 = d0.z; const along = (P.x - d0.x) * fx1 + (P.z - d0.z) * fz1, cl = Math.max(-.55, Math.min(.55, along)); bx0 += fx1 * cl; bz0 += fz1 * cl; const ddx = P.x - bx0, ddz = P.z - bz0, dd = Math.hypot(ddx, ddz), need = .5; if (dd < need && dd > .001) { const nx = bx0 + ddx / dd * need, nz = bz0 + ddz / dd * need; if (!blocked(nx, P.z)) P.x = nx; if (!blocked(P.x, nz)) P.z = nz; } }   // Pepper is solid: you walk around him, not through him
+    // you can walk right through Pepper (and the fake one too, so walking through a dog never gives away which one is real)
     if ((mv || st) && (stepT -= dt * (run ? 1.6 : 1)) <= 0) { stepT = .45; sfx.step(); }
   }
   camera.position.set(P.x, 1.6 + (scare ? 0 : Math.sin(stepT * 14) * .01), P.z); if (shakeT > 0) { shakeT -= dt; camera.position.x += (Math.random() - .5) * .04; camera.position.y += (Math.random() - .5) * .04; } camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); if (n7.on && n7.cam) { camera.position.copy(n7.cam); if (shake > 0) camera.position.addScaledVector(V(Math.random() - .5, Math.random() - .5, 0), shake * .25); camera.lookAt(n7.look); }
@@ -1304,6 +1304,143 @@ if (SUPER) { torch.l.castShadow = true; torch.l.shadow.mapSize.set(2048, 2048); 
 $('gfx').textContent = 'Graphics: ' + (SUPER ? 'Super' : 'Standard'); $('gfx').onclick = () => { try { localStorage.setItem('qf_gfx', SUPER ? 'standard' : 'super'); } catch (e) {} location.reload(); };
 showFloor(13); tick();
 window.__qf = { door5, cc, posCC, torch, frame, nx, setStepX, n7, n3, setStep3, n2, NIGHT, setStep2, callPepper, P, pep, fake, night, lift, front, floors, lit, setStep, powerOff, powerOn, press, showFloor, things, get clock() { return clockMin; }, set clock(v) { clockMin = v; } };   // for testing
+</script>
+<script>window.TOUCH_CFG = {"look": 1.8, "help": "<b>Left thumb</b> walk &nbsp; <b>Right thumb</b> look &nbsp; <b>USE</b> use, read &nbsp; <b>LIGHT</b> flashlight &nbsp; <b>RUN</b> run on/off &nbsp; <b>PEPPER</b> call Pepper &nbsp; <b>BACK</b> close", "buttons": [{"label": "USE", "code": "KeyR", "key": "r"}, {"label": "LIGHT", "code": "KeyF", "key": "f"}, {"label": "RUN", "code": "ShiftLeft", "key": "Shift", "toggle": true}, {"label": "PEPPER", "code": "KeyQ", "key": "q"}, {"label": "BACK", "code": "Escape", "key": "Escape"}]};</script>
+<script>/* Touch controls for The Black Screen Games (built for a 720p phone held sideways).
+   Left thumb: drag anywhere on the left side to walk. Right thumb: drag to look around.
+   Buttons on the right send the same keys the keyboard would, so the games need no other changes.
+   Each game sets window.TOUCH_CFG before this script:
+     { look: 1, buttons: [{ label, code, key, toggle, mouse }], help: '...', helpSel: '.keys' }
+   Add ?touch to a URL to force the controls on a computer (for testing). */
+(() => {
+  const forced = /[?&]touch\b/.test(location.search);
+  const touch = forced || matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && 'ontouchstart' in window);
+  if (!touch) return;
+  window.IS_TOUCH = true;
+  const cfg = Object.assign({ look: 1, buttons: [], help: '', helpSel: '.keys' }, window.TOUCH_CFG || {});
+
+  // no pinch zoom, no page scrolling, no text selection
+  let vp = document.querySelector('meta[name=viewport]');
+  if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; document.head.appendChild(vp); }
+  vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  const st = document.createElement('style');
+  st.textContent = `
+    html, body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #tc { position: fixed; inset: 0; pointer-events: none; }
+    #tc .zone { position: absolute; top: 0; bottom: 0; pointer-events: auto; touch-action: none; }
+    #tc .zl { left: 0; width: 42%; } #tc .zr { right: 0; width: 58%; }
+    #tc .base { position: absolute; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.07); display: none; }
+    #tc .knob { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(255,255,255,.32); }
+    #tc .hintL { position: absolute; left: 18px; bottom: 18px; color: rgba(255,255,255,.35); font: bold 13px Arial, sans-serif; letter-spacing: .08em; }
+    #tc .btns { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 66px); gap: 10px; pointer-events: none; direction: rtl; }
+    #tc .b { pointer-events: auto; width: 66px; height: 66px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); background: rgba(10,12,16,.55); color: #f0f0f0; font: bold 12px Arial, sans-serif; letter-spacing: .04em; display: flex; align-items: center; justify-content: center; text-align: center; touch-action: none; direction: ltr; }
+    #tc .b.on { background: rgba(255,200,90,.75); color: #111; border-color: #ffd27a; }
+    #tc .b:active, #tc .b.down { background: rgba(255,255,255,.4); }
+    #tcRot { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 99999; background: rgba(0,0,0,.75); color: #fff; border: 1px solid #888; border-radius: 999px; padding: 6px 14px; font: 14px Arial, sans-serif; pointer-events: none; display: none; }
+    @media (orientation: portrait) { #tcRot { display: block; } }
+    ${cfg.passThrough || '#msg, #hint, #hud, #mon, #dot, #poster, #lockhint, #crouch'} { pointer-events: none !important; }
+    #lockhint { display: none !important; }
+    #hud, .panel#hud { left: max(12px, env(safe-area-inset-left)) !important; top: max(10px, env(safe-area-inset-top)) !important; }
+    .tcTip { display: block; margin-top: 8px; color: #9ab; font-size: 13px; }
+    /* menus and notes: scroll with a finger, and centre only when they fit */
+    .screen { justify-content: flex-start !important; touch-action: pan-y !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; padding-top: max(14px, env(safe-area-inset-top)) !important; padding-bottom: max(14px, env(safe-area-inset-bottom)) !important; }
+    .screen > :first-child { margin-top: auto !important; } .screen > :last-child { margin-bottom: auto !important; }
+    #title, #end, #gfx { justify-content: flex-start !important; overflow-y: auto !important; touch-action: pan-y !important; }
+    #title > :first-child, #end > :first-child, #gfx > :first-child { margin-top: auto !important; } #title > :last-child, #end > :last-child, #gfx > :last-child { margin-bottom: auto !important; }
+    #tc.hide .zone, #tc.hide .btns { display: none; }
+    #sheet, #paper, .overlay, #gfx, #title { touch-action: pan-y !important; overflow-y: auto; }
+    @media (max-height: 520px) {
+      .screen h1, #title h1, #end h1 { font-size: 26px !important; margin: 4px 0 !important; } #title h2 { font-size: 20px !important; margin: 2px 0 !important; } #title p, #end p { margin: 5px auto !important; font-size: 14px !important; }
+      .screen .pre { margin-bottom: 6px !important; }
+      .screen p { margin: 6px auto !important; font-size: 14px !important; line-height: 1.4 !important; }
+      .screen .btn { margin-top: 8px !important; padding: 10px 26px !important; font-size: 16px !important; }
+      .keys { font-size: 12.5px !important; line-height: 1.75 !important; }
+      #sheet { font-size: 14px !important; padding: 16px 20px !important; max-height: 88vh !important; }
+      #msg { bottom: 12px !important; font-size: 14px !important; padding: 9px 13px !important; max-width: 52% !important; }
+      .panel { font-size: 12px !important; }
+    }
+  `;
+  document.head.appendChild(st);
+  // "Add to Home Screen" opens it full screen on iPhone
+  for (const [n, c] of [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-status-bar-style', 'black-translucent']]) { const m = document.createElement('meta'); m.name = n; m.content = c; document.head.appendChild(m); }
+  const isIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  const ui = document.createElement('div'); ui.id = 'tc';
+  ui.innerHTML = '<div class="zone zl"><div class="base"><div class="knob"></div></div><div class="hintL">MOVE</div></div><div class="zone zr"></div><div class="btns"></div>';
+  document.body.insertBefore(ui, document.body.firstChild);   // in-game screens and notes sit on top of these controls
+  const rot = document.createElement('div'); rot.id = 'tcRot'; rot.textContent = 'Turn your phone sideways for the best view'; document.body.appendChild(rot);
+
+  // phones send pretend mouse events after a tap; at the screen edge those would make the view spin (and count as a punch), so the game only gets the moves sent from here
+  for (const type of ['mousemove', 'mousedown', 'mouseup']) window.addEventListener(type, e => {
+    if (!e.isTrusted) return;
+    const tg = e.target;
+    if (type === 'mousemove' || tg === document.querySelector('canvas') || (tg.closest && tg.closest('#tc'))) e.stopImmediatePropagation();
+  }, true);
+  const keyEv = (type, code, key) => { const e = new KeyboardEvent(type, { code, key, bubbles: true }); window.dispatchEvent(e); };
+  const zl = ui.querySelector('.zl'), zr = ui.querySelector('.zr'), base = ui.querySelector('.base'), knob = ui.querySelector('.knob');
+  ui.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // no double-tap zoom, no pretend clicks
+  ui.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+
+  // left thumb: a joystick that appears wherever you touch, and sends W A S D
+  const R = 56, held = new Set(); let stickId = null, sx = 0, sy = 0;
+  const DIRS = { w: ['KeyW', 'w'], a: ['KeyA', 'a'], s: ['KeyS', 's'], d: ['KeyD', 'd'] };
+  function setDir(dx, dy) {
+    const want = new Set(), t = R * .32;
+    if (dy < -t) want.add('w'); if (dy > t) want.add('s'); if (dx < -t) want.add('a'); if (dx > t) want.add('d');
+    for (const k of [...held]) if (!want.has(k)) { keyEv('keyup', ...DIRS[k]); held.delete(k); }
+    for (const k of want) if (!held.has(k)) { keyEv('keydown', ...DIRS[k]); held.add(k); }
+  }
+  zl.addEventListener('pointerdown', e => { if (stickId !== null) return; stickId = e.pointerId; sx = e.clientX; sy = e.clientY; try { zl.setPointerCapture(e.pointerId); } catch (x) {} base.style.left = sx + 'px'; base.style.top = sy + 'px'; base.style.display = 'block'; knob.style.transform = ''; e.preventDefault(); });
+  zl.addEventListener('pointermove', e => {
+    if (e.pointerId !== stickId) return;
+    let dx = e.clientX - sx, dy = e.clientY - sy; const L = Math.hypot(dx, dy);
+    if (L > R) { dx = dx / L * R; dy = dy / L * R; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`; setDir(dx, dy);
+  });
+  const endStick = e => { if (e.pointerId !== stickId) return; stickId = null; base.style.display = 'none'; setDir(0, 0); };
+  zl.addEventListener('pointerup', endStick); zl.addEventListener('pointercancel', endStick);
+
+  // right thumb: drag to look around (sent as mouse movement, the same as a mouse would)
+  let lookId = null, lx = 0, ly = 0;
+  zr.addEventListener('pointerdown', e => { if (lookId !== null) return; lookId = e.pointerId; lx = e.clientX; ly = e.clientY; try { zr.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+  zr.addEventListener('pointermove', e => {
+    if (e.pointerId !== lookId) return;
+    const dx = (e.clientX - lx) * cfg.look, dy = (e.clientY - ly) * cfg.look; lx = e.clientX; ly = e.clientY;
+    const ev = new MouseEvent('mousemove', { movementX: dx, movementY: dy, clientX: innerWidth / 2, clientY: innerHeight / 2, bubbles: true });
+    Object.defineProperty(ev, 'movementX', { get: () => dx });   // browsers can overwrite these when the event is sent, so pin them
+    Object.defineProperty(ev, 'movementY', { get: () => dy });
+    document.dispatchEvent(ev);
+  });
+  const endLook = e => { if (e.pointerId === lookId) lookId = null; };
+  zr.addEventListener('pointerup', endLook); zr.addEventListener('pointercancel', endLook);
+
+  // buttons
+  const box = ui.querySelector('.btns');
+  for (const b of cfg.buttons) {
+    const el = document.createElement('div'); el.className = 'b'; el.textContent = b.label; box.appendChild(el);
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      if (b.mouse) { const t = document.querySelector('canvas') || document; t.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true, clientX: innerWidth / 2, clientY: innerHeight / 2 })); setTimeout(() => t.dispatchEvent(new MouseEvent('mouseup', { button: 0, bubbles: true })), 90); el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 120); return; }
+      if (b.toggle) { b.on = !b.on; el.classList.toggle('on', b.on); keyEv(b.on ? 'keydown' : 'keyup', b.code, b.key); return; }
+      keyEv('keydown', b.code, b.key); el.classList.add('down');
+      setTimeout(() => { keyEv('keyup', b.code, b.key); el.classList.remove('down'); }, 90);
+    });
+  }
+
+  // hide the controls while a menu screen is open
+  if (cfg.menus) setInterval(() => { const open = [...document.querySelectorAll(cfg.menus)].some(m => getComputedStyle(m).display !== 'none'); ui.classList.toggle('hide', open); }, 250);
+  // the controls help on the start screen
+  const swapHelp = () => { if (!cfg.help) return; document.querySelectorAll(cfg.helpSel).forEach((el, i) => { if (i === 0) { const host = el.tagName === 'SPAN' ? el.parentElement : el; host.innerHTML = cfg.help + (isIOS && !navigator.standalone ? '<span class="tcTip">iPhone tip: tap Share, then Add to Home Screen, to play full screen.</span>' : ''); host.classList.add('keys'); } }); };
+  swapHelp();
+
+  // full screen and sideways when the game starts (where the phone allows it)
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('button, .btn')) return;
+    const el = document.documentElement;
+    if (document.fullscreenElement || !el.requestFullscreen) return;
+    el.requestFullscreen().then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (x) {} }).catch(() => {});
+  }, true);
+})();
 </script>
 </body>
 </html>

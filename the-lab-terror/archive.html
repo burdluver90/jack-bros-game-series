@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Halvern Archive</title>
+<style>
+*{box-sizing:border-box}
+html{background:#050607}
+body{margin:0;background:#050607;color:#d6dde0;font:17px/1.65 Georgia,"Times New Roman",serif;padding:0 16px 80px}
+a{color:#9fc3d6}
+.wrap{max-width:760px;margin:0 auto}
+.top{padding:56px 0 30px;text-align:center;border-bottom:1px solid #22292d;margin-bottom:28px}
+.pre{font:bold 12px/1.4 "Courier New",monospace;letter-spacing:.3em;color:#ff5a48}
+h1{margin:.4em 0 .2em;font:bold clamp(30px,8vw,52px)/1.05 "Trebuchet MS","Segoe UI",sans-serif;letter-spacing:.08em;color:#eef4f6}
+.sub{color:#8ea3ad;font-style:italic}
+.stampline{display:inline-block;margin-top:14px;padding:4px 12px;border:2px solid #b8342a;color:#ff6a5a;font:bold 13px "Courier New",monospace;letter-spacing:.2em;transform:rotate(-2deg)}
+nav{margin:0 0 34px;padding:16px 18px;background:#0b0f12;border:1px solid #1d2529;border-radius:10px;font:15px/1.9 "Trebuchet MS","Segoe UI",sans-serif}
+nav b{display:block;color:#ffb347;font:bold 12px "Courier New",monospace;letter-spacing:.25em;margin-bottom:4px}
+nav a{display:block;text-decoration:none}
+h2{margin:54px 0 6px;font:bold 13px "Courier New",monospace;letter-spacing:.3em;color:#ff5a48}
+h3{margin:4px 0 16px;font:bold clamp(24px,6vw,34px)/1.15 "Trebuchet MS","Segoe UI",sans-serif;color:#eef4f6}
+h4{margin:30px 0 6px;font:bold 19px "Trebuchet MS","Segoe UI",sans-serif;color:#cfe3ec}
+p{margin:0 0 1em}
+.note{margin:22px 0;padding:16px 18px;background:#e9e2cf;color:#2a2418;border-radius:3px;box-shadow:0 6px 20px rgba(0,0,0,.5);transform:rotate(-.4deg);font:18px/1.5 "Comic Sans MS","Segoe Print",cursive}
+.note small{display:block;margin-top:6px;text-align:right;font-size:14px}
+.file{margin:20px 0;padding:16px 18px;border:1px solid #2b363c;border-left:4px solid #9fc3d6;background:#0a0e11;font:15px/1.6 "Courier New",monospace;color:#c3d0d6}
+.file.dark{border-left-color:#c0392b}
+.file.gray{border-left-color:#8a8f93}
+.file b{color:#fff}
+.file .t{display:block;margin-bottom:6px;color:#ffb347;font-weight:bold;letter-spacing:.08em}
+.red{color:#ff6a5a}
+.sealed{background:#000;color:#000;padding:0 .2em;border-radius:2px;user-select:none}
+.floors{margin:20px 0;border:1px solid #1d2529;border-radius:10px;overflow:hidden;font:15px/1.45 "Trebuchet MS","Segoe UI",sans-serif}
+.fl{display:flex;gap:14px;padding:12px 14px;border-top:1px solid #182024;align-items:flex-start}
+.fl:first-child{border-top:0}
+.fl .n{flex:0 0 46px;height:46px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:bold 20px "Courier New",monospace}
+.fl.d .n{background:#2a0d0b;color:#ff6a5a}.fl.g .n{background:#22252a;color:#d7dadc}.fl.l .n{background:#0e2230;color:#9fd3ee}
+.fl b{color:#fff}
+.end{margin-top:60px;text-align:center;color:#8ea3ad;font-style:italic}
+.btn{display:inline-block;margin:18px 8px 0;padding:12px 26px;border-radius:999px;background:#dfe8ec;color:#0c1216;font:bold 16px "Trebuchet MS",sans-serif;text-decoration:none}
+.btn.sec{background:transparent;color:#dfe8ec;border:1px solid #4b5a62}
+#lock{display:none;min-height:100vh;align-items:center;justify-content:center;text-align:center;flex-direction:column;padding:40px 0}
+#lock .big{font:bold 64px "Courier New",monospace;color:#ff5a48}
+body.locked #lock{display:flex}
+body.locked .wrap{display:none}
+</style></head><body>
+
+<div id="lock">
+  <div class="pre">HALVERN INSTITUTE · RECORDS</div>
+  <div class="big">LOCKED</div>
+  <p style="max-width:28em;color:#8ea3ad">This archive only opens for the person who got Salt out of the building.<br>Finish all 5 levels of <b>The Lab Terror</b> to read it.</p>
+  <a class="btn" href="index.html">Play The Lab Terror</a>
+</div>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="pre">HALVERN INSTITUTE · BEAR CITY · SEALED RECORDS</div>
+  <h1>THE HALVERN ARCHIVE</h1>
+  <div class="sub">Everything Theo lived through, and everything the Institute never wanted anyone to read.</div>
+  <div class="stampline">OPENED BY: THEO JACK · WITH SALT</div>
+</header>
+
+<nav>
+  <b>CONTENTS</b>
+  <a href="#p1">Part 1 · The Boy on Floor 13</a>
+  <a href="#p2">Part 2 · The Collar</a>
+  <a href="#p3">Part 3 · The Breach</a>
+  <a href="#p4">Part 4 · How Halvern Works</a>
+  <a href="#p5">Part 5 · Every Floor, 1 to 10</a>
+  <a href="#p6">Part 6 · The Dark Lab</a>
+  <a href="#p7">Part 7 · The Copycats</a>
+  <a href="#p8">Part 8 · Pepper and Salt</a>
+  <a href="#p9">Part 9 · What Comes Next</a>
+</nav>
+
+<p>This archive was put together by Dr. A. Wren after the breach, from security tapes, subject files, Theo's own words, and things Salt remembered. Dr. Wren left it on Theo's desk with a sticky note on the front.</p>
+<div class="note">Theo, you of all people deserve to know the whole story. Read it with Salt. Then lock it back up.<small>— A.W.</small></div>
+
+<!-- ============ PART 1 ============ -->
+<h2 id="p1">PART 1</h2>
+<h3>The Boy on Floor 13</h3>
+
+<p>Long before he ever worked in a lab, Theo Jack was six years old and lived on <b>floor 13</b> of an old apartment tower in Bear City. His parents, Mr. and Mrs. Jack, went out at night, so they hired an 11-year-old babysitter to watch him. They also had a dog named <b>Pepper</b>: a mixed-breed with a white spot on top of his head, who never left Theo's side.</p>
+
+<p>The tower was not a normal building. Every night the babysitter found a <b>list of rules on the fridge</b>, and half the rules were about the elevator. "If it opens on a floor you didn't press, don't get out." "If you hear Theo on floor 9, he is not on floor 9." The elevator stopped between floors. It showed numbers that should not exist. And something in the building <b>copied anything that helped you</b>: the rule list, Theo's voice on the baby monitor, the elevator, even Pepper. The copies were almost perfect. There was always <b>one small mistake</b>. Wrong handwriting. Pepper's white spot in the wrong place.</p>
+
+<p>The babysitter called it <b>the Copycat</b>.</p>
+
+<h4>The seven nights</h4>
+<p><b>Night 1.</b> The power went out. The babysitter had to go down to floor 9 to fix it. The Copycat copied the rule list for the first time, then Pepper, then Theo's voice, then the Jacks themselves at the front door.</p>
+<p><b>Night 2.</b> Pepper's walk through the lobby. A wild dog came out of the dark, and Pepper scared it off. Then a long arm reached out of the shadows and grabbed Pepper. The babysitter pulled him free. From that night on, Pepper trusted them.</p>
+<p><b>Night 3.</b> Theo had a fever, and his medicine was locked away. The babysitter had to go down to the basement to get it.</p>
+<p><b>Night 4.</b> Theo wet the bed. The laundry machines were in the basement, and something down there had started using the dryer. On the way back up, the elevator stopped on <b>floor 11</b> by itself.</p>
+<p><b>Night 5.</b> A small errand: Mr. Jack's spare keys from a neighbour on floor 11. Floor 11 had four doors. Then it had five.</p>
+<p><b>Night 6.</b> Theo needed his inhaler from the lobby. The fountain was running again, which it never did. And when the Jacks knocked on the door, early, the babysitter had to decide if they were really the Jacks.</p>
+<p><b>Night 7.</b> The last night. The building was empty. The rule list on the fridge was in the babysitter's own handwriting. The power went out one more time. The breaker was down on floor 9, and inside apartment 9B was a copy of Theo. The babysitter came back up and sat with the real Theo in the dark.</p>
+
+<h4>What Pepper did</h4>
+<p>Just before midnight, Pepper walked into the living room, looked back to make sure he was being watched, and started to <b>scratch letters into the floor</b>. Slowly, he wrote that he was a lab dog, made intelligent, and that he could turn into something large and strong.</p>
+<p>Then the Copycat came for Theo, and Pepper changed. He became huge. He fought the Copycat and he won. Then he shrank back down into a normal dog again, limped over to Theo, curled up next to him one last time, and <b>died peacefully</b>, with Theo's arms around him.</p>
+<p>Nobody told six-year-old Theo why. Every change had cost Pepper part of his life. He had known that, and he did it anyway.</p>
+
+<!-- ============ PART 2 ============ -->
+<h2 id="p2">PART 2</h2>
+<h3>The Collar</h3>
+
+<p>Theo kept Pepper's collar. He slept with it under his pillow for years. When he was old enough to read the little metal tag on the back, it did not say "Pepper." It said:</p>
+<div class="file"><span class="t">TAG, BACK SIDE</span>HALVERN INSTITUTE · P-7</div>
+<p>He looked it up. The Halvern Institute was a ten-story lab in the middle of Bear City. On its website it said it studied "animal minds" and made "better versions of the animals we love." There were pictures of smiling scientists and friendly dogs. There was nothing at all about floors 6 to 10.</p>
+<p>Theo decided he would find out where Pepper came from. He studied biology all through school, went to college, and spent every summer volunteering at animal shelters. He graduated at 21. Halvern hired him straight out of college as a junior scientist on <b>floor 3, the Light Lab</b>. He never told them about the collar.</p>
+<p>He was good at the job. Animals trusted him. In just <b>six months</b> he earned the title of <b>head assistant</b> of the Light Lab. He was 22. Dr. Wren, who ran the Gray Zone, noticed him. She seemed to watch him a lot, as if she knew something.</p>
+<p>She did. Dr. Wren was the one who had put Pepper with the Jack family, sixteen years before. She had recognized the name on Theo's job application on the first day.</p>
+
+<!-- ============ PART 3 ============ -->
+<h2 id="p3">PART 3</h2>
+<h3>The Breach</h3>
+
+<p>One morning, Dr. Wren asked Theo to cover the day shift on <b>floor 5, the Gray Zone</b>, while she was down on floor 1 for a meeting. The creations had just had breakfast. Most of them were napping. It should have been an easy day.</p>
+<p>Theo found Dr. Wren's keycard and opened the records room. He was looking for one file: <b>P-7</b>. He found it. And the second he opened it, the alarms went off. A safety breach had started on <b>floors 6, 8, and 10</b>, all at once. Was it an accident? Theo still isn't sure. Floor 10 is the farthest up, so the floor 6 creatures reached him first.</p>
+
+<h4>Level 1 · Floor 5 · the Gray Zone · the Stilt</h4>
+<p>A floor 6 creature called <b>the Stilt</b> got loose: a huge, thin, white, fluffy, blind bunny, about 9 feet tall to the tips of its ears and 15 feet long, with a tiger-shaped face, very sharp teeth, and long bent legs that strode instead of stepped. It could not see, but it could hear everything. Sometimes it stopped and hesitated, as if part of it did not want to hurt him. Theo started the generator, called the capture pod, shut it inside, and sent it home.</p>
+
+<h4>Level 2 · Floor 4 · the learning floor · the Digger</h4>
+<p>Going down the stairs, Theo reached the floor where smart creations learn words, music, and puzzles. Something was swimming <b>under the floor tiles</b>. It was <b>the Digger</b>, a mole and owl mix from floor 6. Blind, but it felt every footstep, and its head could turn all the way around. Theo found the THUMPER in the music room, put fresh batteries in it, and used it to lure the Digger into a steel-floored capture cage.</p>
+
+<h4>Level 3 · Floor 3 · the Light Lab · the Wolfbear</h4>
+<p>Theo's own floor. His own desk. And loose in it, <b>the Wolfbear</b>, a wolf and bear mix from floor 8, about 9 feet tall standing up. It was faster than him even when he ran, and it never stopped to think. But it loved food more than anything. Theo baited the Big Animal Room lift with a whole sack of food, shut the door, and sent it home.</p>
+
+<h4>Level 4 · Floor 2 · the animal hospital · the Shedder</h4>
+<p>On the hospital floor were ten copies of the same creature, standing still. They were <b>the Shedder's</b> old skins. The Shedder was a snake and gorilla mix from floor 8, about 7 feet tall, and it only moved when nobody was looking. The skins had empty eyes. The real one's eyes glowed yellow. Theo put a heat bulb in the lamp in Large Animal Recovery, and when the cold-blooded Shedder curled up under the warmth, he shut the door and pressed SEND.</p>
+
+<h4>Level 5 · Floor 1 · the main lobby · the first Copycat</h4>
+<p>And then, on the very bottom floor, Theo met Dr. Wren. Two of her. One wore a <b>blue</b> badge. One wore a <b>red</b> one.</p>
+<p>The red one was <b>the first Copycat</b>, the original, made on floor 10. It had broken out during the breach and walked all the way down, wearing Dr. Wren's face. It knew Theo. It remembered him from floor 13. (Part 7 explains how.)</p>
+<p>The real Dr. Wren told him the only thing in the building that could stop it was <b>G-58, Salt</b>: Pepper's little sister, waiting in the adoption kennels. Theo freed her, and from that moment the Copycat always knew where they were. They ran for the lobby. At the front doors, Salt changed, the way her brother once had, and she <b>tore the Copycat in half</b>. Its two halves went flat and papery, like old paper dolls, and crumbled away into flakes.</p>
+<p>Then Salt shrank back down, trotted over, and leaned on Theo's leg. "Can I come home with you?" she asked.</p>
+<p>Dr. Wren signed the adoption papers against the wall and stamped them <b>ADOPTED</b>. Salt went home with Theo.</p>
+<p>High up on floor 10, something was still awake.</p>
+
+<!-- ============ PART 4 ============ -->
+<h2 id="p4">PART 4</h2>
+<h3>How Halvern Works</h3>
+
+<p>The Halvern Institute studies two things: <b>animal minds</b> (how to make animals understand, think, and even talk) and <b>body changes</b> (how to make an animal stronger, faster, or able to change shape). The goal on the website is "better versions of the animals we love." The goal in the basement files is less nice.</p>
+
+<h4>The one big rule</h4>
+<p><b>The higher the floor, the more dangerous the creation.</b> Everything made at Halvern is watched, and then moved to the floor that matches how dangerous it turned out to be. A creature can move down if it proves it's gentle, like Pepper did. A creature almost never moves up and comes back.</p>
+
+<h4>Three parts of the building</h4>
+<div class="floors">
+  <div class="fl l"><div class="n">1–4</div><div><b>The Light Lab.</b> Safe creations. Smart dogs, gentle animals, therapy animals, helpers. Most of the staff only ever see these floors. Visitors can come to floor 1 for adoptions every Saturday.</div></div>
+  <div class="fl g"><div class="n">5</div><div><b>The Gray Zone.</b> Creations that could go either way. Probably safe. Maybe not. Every one is watched for a full year before anyone decides where it belongs. Pepper and Salt were both born here.</div></div>
+  <div class="fl d"><div class="n">6–10</div><div><b>The Dark Lab.</b> Monsters and dangerous creations. Mostly hostile. Staff need a red badge, and the posted rule is <span class="red"><b>NEVER GO ABOVE 6 ALONE</b></span>.</div></div>
+</div>
+
+<h4>The creation floors</h4>
+<p>Three floors are <b>creation floors</b>, where new creatures are actually made, in growth tanks, incubators, and creation labs: <b>floor 1</b>, <b>floor 5</b>, and <b>floor 7</b>. Floor 1 makes creatures meant to be safe. Floor 5 makes creatures nobody is sure about. Floor 7 makes creatures that everyone already knows will be dangerous.</p>
+<p>There is no creation floor at the very top. The official reason is "not needed." Ask an old scientist the real reason and they will change the subject. The Copycat was made on floor 10 anyway.</p>
+
+<h4>Subject numbers</h4>
+<div class="file"><span class="t">HOW TO READ A SUBJECT NUMBER</span>
+<b>L-</b> &nbsp;Light Lab subject. Example: L-112.<br>
+<b>G-</b> &nbsp;Gray Zone subject. Example: G-58 (Salt).<br>
+<b>P-</b> &nbsp;the OLD Gray Zone numbers, from before the floor was called the Gray Zone. Only the first 20 were ever given out. Example: P-7 (Pepper).<br>
+<b>D-</b> &nbsp;Dark Lab subject. The first number is the FLOOR, the second is the ORDER it was made.<br>&nbsp;&nbsp;&nbsp;&nbsp;D-6.4 = the 4th creature on floor 6 (the Digger).<br>&nbsp;&nbsp;&nbsp;&nbsp;D-8.2 = the 2nd creature on floor 8 (the Wolfbear).</div>
+
+<h4>Capture pods and the freight elevator</h4>
+<p>Every floor has a <b>capture pod</b> next to the freight elevator, and a <b>backup generator</b> at the end of the hall. If a subject gets loose: start the generator, press CALL (the pod plays a tone), wait until the subject is all the way inside, pull the DOOR lever, and press SEND. The freight elevator carries the pod straight back to the subject's own floor. It only goes up. It does not have a button for floor 1.</p>
+<p>Some subjects ignore the tone, so every floor keeps its own trick: the THUMPER for the Digger, a food sack for the Wolfbear, a heat bulb for the Shedder. Those tricks are written on each subject's file. That is why the files are kept locked.</p>
+
+<h4>Why the creatures change</h4>
+<p>Some Halvern creatures, like Pepper and Salt, can <b>change shape</b> into something much larger and stronger. It only happens when someone they love is in danger. Every change uses up part of their life. Pepper changed many times protecting the Jack family. The last time was one time too many. Salt has only changed once, so far.</p>
+
+<!-- ============ PART 5 ============ -->
+<h2 id="p5">PART 5</h2>
+<h3>Every Floor, 1 to 10</h3>
+
+<div class="floors">
+  <div class="fl l"><div class="n">1</div><div><b>Main lobby · creation floor · adoptions.</b> The front doors to Bear City, the security office, the adoption wing and kennels, plus creation labs with growth tanks and incubators where new safe creatures are made. "FIND YOUR FOREVER FRIEND · adoptions every Saturday." Where Salt waited.</div></div>
+  <div class="fl l"><div class="n">2</div><div><b>Animal hospital.</b> Exam rooms, surgery, X-ray, Large Animal Recovery with its heat lamp and lift. Every creature in the building gets checked here, even the Dark Lab ones (very carefully).</div></div>
+  <div class="fl l"><div class="n">3</div><div><b>The Light Lab.</b> Theo's floor. Labs, offices, the break room, and the Big Animal Room with its lift. This is where safe creations are studied and trained to help people.</div></div>
+  <div class="fl l"><div class="n">4</div><div><b>The learning floor.</b> Classrooms, a library, a puzzle room, and a music room. Smart creations come here to learn words, sounds, and how to solve problems. Pepper learned to scratch letters here. Ms. Holloway teaches on this floor. She has a soft spot for the Digger.</div></div>
+  <div class="fl g"><div class="n">5</div><div><b>The Gray Zone.</b> Dens with green lights, a creation lab, the records room, and Dr. Wren's office. Every Gray Zone creature is watched for one year. The records room holds every file, including the ones from upstairs. It stays locked unless Dr. Wren is with you.</div></div>
+  <div class="fl d"><div class="n">6</div><div><b>Dark Lab · the hesitant floor.</b> The least dangerous of the dangerous. Floor 6 creatures do not really <i>want</i> to hurt anyone. They have survival urges they can't control. If you see one hesitate, back away slowly. It might let you go. The Stilt and the Digger live here.</div></div>
+  <div class="fl d"><div class="n">7</div><div><b>Dark Lab · creation floor.</b> Where dangerous creatures are made on purpose. Almost no files about floor 7 have ever been copied out of the building. The few that exist say only: <span class="sealed">growth tanks 1 to 40 are full</span>.</div></div>
+  <div class="fl d"><div class="n">8</div><div><b>Dark Lab · the fast floor.</b> Floor 8 creatures never hesitate. They are fast, strong, or clever, and they do not stop to think before they attack. The Wolfbear and the Shedder live here.</div></div>
+  <div class="fl d"><div class="n">9</div><div><b>Dark Lab · <span class="sealed">REDACTED</span></b> &nbsp;<span class="red">RECORD SEALED.</span> Nobody on the day shift has ever been told what is on floor 9. The freight elevator stops there twice a day, at 6:00 AM and 6:00 PM, for exactly one minute.</div></div>
+  <div class="fl d"><div class="n">10</div><div><b>Dark Lab · the top.</b> The most dangerous creations Halvern ever made. The first Copycat came from here. Floor 10 has its own power, its own air, and its own staff, who never ride the main elevators. The last line in the breach report for floor 10 says only: <span class="red">"Not everything was sent back."</span></div></div>
+</div>
+
+<!-- ============ PART 6 ============ -->
+<h2 id="p6">PART 6</h2>
+<h3>The Dark Lab</h3>
+
+<p>Most Halvern scientists will tell you the Dark Lab exists to <b>study danger so it can be stopped</b>: to understand how a predator's mind works, so the Light Lab can make better protectors. That part is true. Pepper could only become what he was because the Dark Lab had learned how a body can grow huge and strong in seconds.</p>
+<p>But the Dark Lab also makes things just to see if they <i>can</i> be made. That part is not on the website.</p>
+
+<h4>Rules for Dark Lab staff (posted by every elevator, floors 6–10)</h4>
+<div class="file dark"><span class="t">DARK LAB STAFF RULES</span>
+1. Never go above 6 alone.<br>
+2. Red badges only. If you see someone on these floors without a badge, do not talk to them. Call security.<br>
+3. If a subject hesitates, back away. Do not run. Running tells it you are food.<br>
+4. Never feed a subject by hand.<br>
+5. Count the subjects at the start AND end of every shift. If the count goes up, leave the floor.<br>
+6. If a coworker asks you to open a door "just for a second," check their badge color.<br>
+7. Floor 9 is not your floor. Floor 9 is never your floor.<br>
+8. If you hear your own voice from inside a pod, do not answer it.</div>
+
+<h4>Known Dark Lab subjects</h4>
+<div class="file dark"><span class="t">SUBJECT D-6.1 · "THE STILT"</span>
+Floor 6. Bunny (mostly), with bat hearing and tiger teeth and claws. White and fluffy. About 9 ft tall to the ear tips, about 15 ft long.<br>
+Blind. Hears everything. Creeps low with long strides; hops when it chases.<br>
+<b>Hesitates</b> before it attacks. If you back away while it hesitates, it lets you go.<br>
+Capture: capture pod tone.<br>
+<b>Status:</b> returned to floor 6.</div>
+
+<div class="file dark"><span class="t">SUBJECT D-6.4 · "THE DIGGER"</span>
+Floor 6. Mole + owl. About 6 ft tall when it comes up.<br>
+Blind. Swims through floors like water. Feels footsteps. Head turns all the way around. Cannot dig through steel. Soft carpet hides your steps from it.<br>
+Capture: the THUMPER, in a steel-floored cage.<br>
+<b>Status:</b> returned to floor 6. Ms. Holloway visits it on Fridays.</div>
+
+<div class="file dark"><span class="t">SUBJECT D-8.2 · "THE WOLFBEAR"</span>
+Floor 8. Wolf + bear. About 9 ft tall standing up.<br>
+Sharp eyes, sharper nose up close. Faster than a running person. Never hesitates.<br>
+Capture: a whole sack of food in the Big Animal Room lift.<br>
+<b>Status:</b> returned to floor 8.</div>
+
+<div class="file dark"><span class="t">SUBJECT D-8.5 · "THE SHEDDER"</span>
+Floor 8. Snake + gorilla. About 7 ft tall, walks on its knuckles.<br>
+Sheds its whole skin every hour; the skins look exactly like it, except the eyes are empty. Moves only when no one is looking.<br>
+Capture: heat lamp in Large Animal Recovery.<br>
+<b>Status:</b> returned to floor 8. Its 10 old skins were burned. The cleaning crew counted 11.</div>
+
+<div class="file dark"><span class="t">SUBJECT D-10.1 · "THE FIRST COPYCAT"</span>
+Floor 10. Animal: <span class="sealed">unknown unknown</span> <span class="red">(no one remembers what it started as)</span>.<br>
+Copies anything that might help you: a voice, a note, a pet, a person, an elevator. Always gets <b>one thing wrong</b>.<br>
+In its true shape, it is faster than a running person.<br>
+<b>Status:</b> DESTROYED, floor 1 main lobby, by G-58.</div>
+
+<div class="file dark"><span class="t">SUBJECTS D-7.?, D-9.?, D-10.2 and up</span>
+<span class="red">RECORDS SEALED BY ORDER OF FLOOR 10.</span></div>
+
+<!-- ============ PART 7 ============ -->
+<h2 id="p7">PART 7</h2>
+<h3>The Copycats</h3>
+
+<p>The first Copycat was made on floor 10, more than twenty years ago. The scientists wanted a creature that could copy any animal, so they could study how animals look, sound, and act without ever hurting the real ones. It worked too well. It started copying the <i>scientists</i>.</p>
+<p>The worst part was discovered later: <b>a Copycat can split</b>. A small piece of it breaks off and grows into a new Copycat somewhere else. And every Copycat <b>shares what it sees</b> with the others, like one mind in many bodies.</p>
+<p>That is how the Copycat in the apartment tower on floor 13 came to be. A piece of the first one escaped years ago and followed something it wanted. It followed <b>P-7</b>. It wanted to copy Pepper, because Pepper was the best protector Halvern had ever made. Wherever Pepper went, it went too.</p>
+<p>When Pepper destroyed the floor 13 Copycat, everything it had seen went back up to the first one on floor 10: the babysitter, the rules, the elevator, and a little boy named <b>Theo</b>. The first Copycat waited sixteen years. When Theo walked into the building as a scientist, it knew him. Some people at Halvern think it was the first Copycat that started the breach, the moment Theo opened P-7's file.</p>
+<div class="note">Salt destroyed the first one. We think that means the others are gone too. We think.<small>— A.W.</small></div>
+
+<!-- ============ PART 8 ============ -->
+<h2 id="p8">PART 8</h2>
+<h3>Pepper and Salt</h3>
+
+<div class="file gray"><span class="t">SUBJECT P-7 · "PEPPER"</span>
+Dog (mixed breed). White spot on top of his head.<br>
+Born: floor 5, the Gray Zone. Watched for one year. Gentle every single day. Moved down to the Light Lab.<br>
+Understands spoken words and short written words. Learned to write by scratching letters.<br>
+Change: yes. Becomes something large and strong when someone he loves is in danger. Bigger and stronger than any Gray Zone subject before or since. Every change costs part of his life.<br>
+Chosen because: the only one we were sure would protect his person until the very end of his life.<br>
+<b>Status:</b> ADOPTED, the Jack family, floor 13. Died protecting Theo Jack, age 6. A good boy to the end.</div>
+
+<div class="file gray"><span class="t">SUBJECT G-58 · "SALT"</span>
+Dog (mixed breed). White, with a <b>black spot</b> on top of her head: the opposite of her brother.<br>
+Born: floor 5, the Gray Zone, from the same line as P-7, years after him.<br>
+Change: yes. Grows smaller than her brother did. He was bigger and stronger.<br>
+Smart: smarter than her brother. Understands everything. <b>She can talk.</b><br>
+Waited in the adoption kennels for a long time. Kept looking at the door, like she was waiting for someone.<br>
+<b>Status:</b> ADOPTED by Theo Jack.</div>
+
+<p>Salt says she always knew about her brother. The scientists used to talk about P-7 in front of her, thinking she couldn't understand. She knew he had protected a boy until the very end. When she saw Theo for the first time, she says, she knew who he was right away. "You smell like his collar," she told him.</p>
+<p>Theo still has the collar. Now it hangs on a hook by his front door, right above Salt's.</p>
+
+<!-- ============ PART 9 ============ -->
+<h2 id="p9">PART 9</h2>
+<h3>What Comes Next</h3>
+
+<p>This is where Dr. Wren's archive ends. But Theo's story doesn't.</p>
+<p>Years from now, Theo will be all grown up, with bad dreams he can't explain and memories that feel like they belong to someone else. He will take a <b>strange new job</b>, find something hidden in the files, and end up somewhere with yellow wallpaper, buzzing lights, and no way out. Somewhere he will meet something that reminds him of his old dog, Pepper.</p>
+<p>And high up on floor 10, something is still awake.</p>
+
+<div class="end">
+  — END OF ARCHIVE —<br>
+  <a class="btn" href="index.html">Play The Lab Terror again</a>
+  <a class="btn sec" href="../">Back to all games</a>
+</div>
+
+</div>
+<script>
+(function () {
+  var done = false;
+  try { done = localStorage.getItem('lt_done') === '1'; } catch (e) {}
+  if (!done) document.body.classList.add('locked');
+})();
+</script>
+</body></html>
