@@ -57,6 +57,8 @@
   <button class="btn" id="go">Start Level 1</button>
   <a class="btn sec" id="lore" href="archive.html" style="display:inline-block;text-decoration:none">&#128274; The Halvern Archive</a>
   <script>try { if (localStorage.getItem('lt_done') === '1' || localStorage.getItem('lt_archive') === '1') document.getElementById('lore').innerHTML = 'Read the Halvern Archive'; } catch (e) {}</script>
+  <div id="lvls" style="display:none;margin-top:10px"><div style="font-size:12px;letter-spacing:.25em;color:#9ab;margin-bottom:4px">ALL LEVELS UNLOCKED</div><a class="btn sec" href="index.html" style="display:inline-block;text-decoration:none;margin:4px;font-size:14px;padding:8px 14px">Level 1 · Floor 5</a><a class="btn sec" href="floor4.html" style="display:inline-block;text-decoration:none;margin:4px;font-size:14px;padding:8px 14px">Level 2 · Floor 4</a><a class="btn sec" href="floor3.html" style="display:inline-block;text-decoration:none;margin:4px;font-size:14px;padding:8px 14px">Level 3 · Floor 3</a><a class="btn sec" href="floor2.html" style="display:inline-block;text-decoration:none;margin:4px;font-size:14px;padding:8px 14px">Level 4 · Floor 2</a><a class="btn sec" href="floor1.html" style="display:inline-block;text-decoration:none;margin:4px;font-size:14px;padding:8px 14px">Level 5 · Floor 1</a></div>
+  <script>try { if (localStorage.getItem('lt_done') === '1' || localStorage.getItem('lt_archive') === '1') document.getElementById('lvls').style.display = 'block'; } catch (e) {}</script>
   <button class="btn sec" id="restart" style="display:none">Start the level over</button>
   <p style="font-size:13px;color:#777">Rated M &middot; best with headphones</p>
 </div>

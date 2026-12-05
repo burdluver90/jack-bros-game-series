@@ -479,6 +479,8 @@ function updObj() {
   else if (!F.liftPower) t = 'The Big Animal Room has no power. Flip the LIFT breaker in the scanner room.';
   else if (!F.foodIn) t = 'Put the food in the trough in the Big Animal Room.';
   else if (!F.recShut) t = 'Hide. When it is inside the Big Animal Room, press DOOR.';
+  else if (!F.trapped) t = 'Stay back.';
+  else if (!F.petted && !F.sent) t = 'Mossback saved you. Pet it.';
   else if (!F.sent) t = 'Press SEND to lift it back up to floor 8.';
   else t = 'Floor 3 is clear. Use the lockdown key on the stairs down.';
   $('obj').textContent = t;
@@ -498,7 +500,7 @@ function shutRec() {
   F.recShut = true; recDoorM.userData.s.on = true; sfx.gate(panTo(23, 16)); noises.push({ x: 23, z: 16, r: 12 });
   anim(.5, k => recDoorM.position.x = 20.55 + k * 2.45);
   const inside = S.x > 16.3 && S.z > 16.4;
-  if (inside) { F.trapped = true; S.trapped = true; S.state = 'trapped'; S.path = []; sendBtn.material.emissiveIntensity = 1.6; doorBtn.material.emissiveIntensity = .2; say('The heavy door slams shut. It\'s locked in the Big Animal Room.', 4); }
+  if (inside) { doorBtn.material.emissiveIntensity = .2; startMoss(); }
   else { say('The door slams shut... but it isn\'t inside.', 3.5); later(4, () => { F.recShut = false; recDoorM.userData.s.on = false; anim(1, k => recDoorM.position.x = 23 - k * 2.45); }); }
   updObj();
 }
@@ -506,12 +508,12 @@ function send() {
   F.sent = true; frozen = true; updObj(); sendBtn.material.emissiveIntensity = .2; sfx.beep(); sfx.clunk();
   say('The whole Big Animal Room starts to rise, up toward floor 8.', 4);
   WB.g.visible = true;
-  anim(5, k => { WB.g.position.y = k * 4; foodIn.position.y = .52 + k * 4; }, () => { WB.g.visible = false; S.on = false; frozen = false; F.unlockReady = true; lockLed.material.emissive.set(0xffb020); say('FLOOR 3 CLEAR. The stairs lockdown light turns orange.', 4); bestCP = 3; updObj(); });
+  anim(5, k => { WB.g.position.y = k * 4; foodIn.position.y = .52 + k * 4; }, () => { WB.g.visible = false; S.on = false; frozen = false; F.unlockReady = true; lockLed.material.emissive.set(0xffb020); say('FLOOR 3 CLEAR. The stairs lockdown light turns orange.', 4); bestCP = 3; updObj(); if (MB.g.visible) later(4.5, () => { say('Mossback dips its head at you, once. Then it climbs back up through the hole in the ceiling, toward the roof garden.', 5); anim(2.2, k => { MB.g.position.x = lerp(MOSS.mb.x, HOLE.x, Math.min(1, k * 2)); MB.g.position.z = lerp(MOSS.mb.z, HOLE.z, Math.min(1, k * 2)); MB.g.position.y = Math.max(0, k - .4) * 5.5; }, () => { MB.g.visible = false; }); }); });
 }
 function win() {
   if (won) return; won = true;
-  fadeTo(() => endScreen('LEVEL 3 COMPLETE · FLOOR 3', 'Too fast to outrun',
-    'The Wolfbear is back on floor 8. The stairs to floor 2 click open.<br><br>Floor 2 is the animal hospital. Something else from floor 8 is down there, and it leaves copies of itself everywhere.',
+  fadeTo(() => endScreen('LEVEL 3 COMPLETE · FLOOR 3', 'Mossback',
+    'No door on this floor could hold the Wolfbear. <b>Mossback</b> could. It is back on floor 8, still wrapped in vines, and the stairs to floor 2 click open.<br><br>Floor 2 is the animal hospital. Something else from floor 8 is down there, and it leaves copies of itself everywhere.',
     'Play Level 4', () => location.href = 'floor2.html'));
 }
 function endScreen(pre, h, p, btn, fn) {
@@ -714,6 +716,191 @@ function updateWB(dt) {
   $('red').style.opacity = S.state === 'chase' ? Math.max(0, .55 - d / 30) : 0;
 }
 
+// ---------- Mossback (L-56): moose + ancient oak, from the roof garden ----------
+// The Wolfbear cannot be held by any door on this floor. Mossback can hold it.
+function buildMossback() {
+  const g = new THREE.Group();
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  // bark: ridged brown wood with moss in the grooves
+  const bark = ctex(512, 512, (c, w, h) => {
+    c.fillStyle = '#4a3524'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { const x = R() * w, wd = 2 + R() * 7; c.fillStyle = R() < .6 ? `rgba(20,12,6,${.25 + R() * .35})` : `rgba(140,105,70,${.12 + R() * .2})`; c.beginPath(); c.moveTo(x, 0); for (let y = 0; y <= h; y += 16) c.lineTo(x + Math.sin(y * .03 + i) * 6, y); c.lineWidth = wd; c.strokeStyle = c.fillStyle; c.stroke(); }
+    for (let i = 0; i < 70; i++) { const x = R() * w, y = R() * h, r = 8 + R() * 30, gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(70,120,40,.75)'); gr.addColorStop(1, 'rgba(70,120,40,0)'); c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2); }
+    speckle(c, w, h, 9000, .08);
+  });
+  bark.repeat.set(2, 2);
+  // the cracks that glow in Battle Mode
+  const cracks = ctex(512, 512, (c, w, h) => {
+    c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineCap = 'round';
+    for (let i = 0; i < 34; i++) { let x = R() * w, y = R() * h; c.lineWidth = 1.5 + R() * 3; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (R() - .5) * 40; y += 10 + R() * 26; c.lineTo(x, y); if (R() < .3) { c.moveTo(x, y); c.lineTo(x + (R() - .5) * 50, y + R() * 20); c.moveTo(x, y); } } c.stroke(); }
+  });
+  cracks.repeat.set(2, 2);
+  const barkM = new THREE.MeshStandardMaterial({ map: bark, bumpMap: bark, bumpScale: 4, roughness: .95, emissive: 0x5cff7a, emissiveMap: cracks, emissiveIntensity: 0 });
+  const darkM = M({ color: 0x1a120c, roughness: .8 }), mossM = M({ color: 0x4f7d34, roughness: 1 }), leafM = M({ color: 0x4e9a3a, roughness: .8, side: THREE.DoubleSide });
+  const eyeM = M({ color: 0x0a0a06, emissive: 0x7dff9a, emissiveIntensity: .15, roughness: .2 });
+  const P3 = (geo, mt, x, y, z, par = g) => { const o = new THREE.Mesh(geo, mt); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
+  const body = new THREE.Group(); g.add(body);
+  // body: a long barrel, a tall shoulder hump, a lower rump
+  const torso = P3(new THREE.CapsuleGeometry(.52, 1.0, 12, 28), barkM, 0, 1.62, 0, body); torso.rotation.x = Math.PI / 2; torso.scale.set(1, 1.1, 1);
+  P3(new THREE.SphereGeometry(.56, 28, 20), barkM, 0, 1.98, .5, body).scale.set(.95, .85, 1.1);
+  P3(new THREE.SphereGeometry(.5, 26, 18), barkM, 0, 1.6, -.78, body).scale.set(1, .95, .9);
+  // moss on the back
+  for (let i = 0; i < 9; i++) { const m0 = P3(new THREE.SphereGeometry(.18 + R() * .12, 14, 10), mossM, (R() - .5) * .5, 2.18 - Math.abs(i - 4) * .06, -.8 + i * .2, body); m0.scale.y = .35; }
+  // neck and the long moose head with its overhanging nose
+  const neck = P3(new THREE.CapsuleGeometry(.3, .55, 10, 20), barkM, 0, 2.0, 1.02, body); neck.rotation.x = 1.05;
+  const head = new THREE.Group(); head.position.set(0, 2.12, 1.32); body.add(head);
+  const skull = P3(new THREE.CapsuleGeometry(.22, .5, 10, 20), barkM, 0, -.05, .26, head); skull.rotation.x = 1.75;
+  P3(new THREE.SphereGeometry(.21, 20, 16), barkM, 0, -.2, .58, head).scale.set(1.05, .9, 1.25);   // the big drooping nose
+  [-1, 1].forEach(sd => { P3(new THREE.SphereGeometry(.035, 10, 8), darkM, sd * .08, -.25, .78, head); P3(new THREE.SphereGeometry(.045, 12, 10), eyeM, sd * .19, .06, .18, head); const ear = P3(new THREE.ConeGeometry(.08, .3, 10), barkM, sd * .22, .2, -.02, head); ear.rotation.z = sd * -1.0; });
+  P3(new THREE.ConeGeometry(.09, .38, 12), barkM, 0, -.42, .28, head).rotation.x = Math.PI;   // the bell under its chin
+  // antlers: real branches, spreading wide, with leaves on the tips
+  const antler = new THREE.Group(); antler.position.set(0, .18, .05); head.add(antler);
+  const tube = (pts, r, mt, par) => { const cv = new THREE.CatmullRomCurve3(pts); const o = new THREE.Mesh(new THREE.TubeGeometry(cv, 24, r, 8, false), mt); o.castShadow = true; par.add(o); return cv; };
+  [-1, 1].forEach(sd => {
+    const beam = tube([V3(sd * .12, 0, 0), V3(sd * .35, .2, -.05), V3(sd * .7, .35, -.1), V3(sd * 1.0, .62, -.05), V3(sd * 1.12, .95, .05)], .055, barkM, antler);
+    [.3, .5, .7, .88].forEach((u, i) => { const p0 = beam.getPoint(u), up = V3(sd * (.05 + i * .05), .35 + i * .06, (i % 2 ? .12 : -.1)); const tip = p0.clone().add(up);
+      tube([p0, p0.clone().lerp(tip, .5).add(V3(0, .05, 0)), tip], .03 - i * .003, barkM, antler);
+      for (let k = 0; k < 4; k++) { const lf = P3(new THREE.SphereGeometry(.07, 8, 6), leafM, tip.x + (R() - .5) * .12, tip.y + (R() - .3) * .1, tip.z + (R() - .5) * .12, antler); lf.scale.set(1, .35, 1.6); lf.rotation.set(R() * 3, R() * 3, R() * 3); } });
+  });
+  // long legs with knobbly knees and dark hooves
+  const legs = [];
+  [[-1, .62], [1, .62], [-1, -.82], [1, -.82]].forEach(([sd, z], i) => {
+    const hip = new THREE.Group(); hip.position.set(sd * .34, 1.45, z); body.add(hip);
+    P3(new THREE.CylinderGeometry(.14, .1, .74, 14), barkM, 0, -.37, 0, hip);
+    const knee = new THREE.Group(); knee.position.set(0, -.74, 0); hip.add(knee);
+    P3(new THREE.SphereGeometry(.11, 12, 10), barkM, 0, 0, 0, knee);
+    P3(new THREE.CylinderGeometry(.08, .065, .62, 12), barkM, 0, -.31, 0, knee);
+    P3(new THREE.CylinderGeometry(.075, .1, .1, 12), darkM, 0, -.66, .02, knee);
+    legs.push({ hip, knee, off: i === 0 || i === 3 ? 0 : Math.PI });
+  });
+  P3(new THREE.ConeGeometry(.08, .25, 10), barkM, 0, 1.75, -1.25, body).rotation.x = -2.4;   // a stubby tail
+  // Battle Mode: roots that wrap its legs and back like armour, and grass bursting up around its hooves
+  const rootM = new THREE.MeshStandardMaterial({ color: 0x3a2a18, roughness: .9, emissive: 0x4cff6a, emissiveIntensity: .35 });
+  const roots = [];
+  const grow = (mesh0) => { mesh0.userData.n = mesh0.geometry.index.count; mesh0.geometry.setDrawRange(0, 0); roots.push(mesh0); return mesh0; };
+  legs.forEach(L0 => { const pts = []; for (let k = 0; k <= 14; k++) { const a = k * .9, y = -1.42 + k * .1; pts.push(V3(Math.cos(a) * .15, y, Math.sin(a) * .15)); } const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .03, 6, false), rootM); L0.hip.add(o); grow(o); });
+  for (let j = 0; j < 4; j++) { const pts = []; for (let k = 0; k <= 16; k++) { const zz = -1.05 + k * .14, a = k * .55 + j * 1.6; pts.push(V3(Math.cos(a) * .6, 1.68 + Math.sin(a) * .62, zz)); } const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, .035, 6, false), rootM); body.add(o); grow(o); }
+  const grass = new THREE.Group(); g.add(grass); const gM = M({ color: 0x4caa3a, roughness: .8, emissive: 0x1a5a14, emissiveIntensity: .4 });
+  for (let i = 0; i < 90; i++) { const a = R() * Math.PI * 2, r = .3 + R() * 1.4, bl = new THREE.Mesh(new THREE.ConeGeometry(.025, .25 + R() * .4, 4), gM); bl.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 1.4); bl.rotation.set((R() - .5) * .5, R() * 3, (R() - .5) * .5); bl.userData.h = bl.geometry.parameters.height; grass.add(bl); }
+  grass.scale.y = .001;
+  const glow = new THREE.PointLight(0x6dff8a, 0, 7, 1.6); glow.position.set(0, 1.9, .4); g.add(glow);
+  return { g, body, head, antler, legs, barkM, eyeM, roots, grass, glow };
+}
+const MB = buildMossback(); scene.add(MB.g); MB.g.visible = false; unstretch(MB.g);
+// a hole in the ceiling to the roof garden, and the bits of ceiling that fall out of it
+const HOLE = { x: 25.2, z: 13.3 };
+const holeM = box(HOLE.x - .75, HOLE.z - .75, HOLE.x + .75, HOLE.z + .75, H - .02, H + .12, M({ color: 0x050805 }), false); holeM.visible = false;
+const skyBeam = new THREE.Mesh(new THREE.CylinderGeometry(.4, .7, H, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xcfffd8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); skyBeam.position.set(HOLE.x, H / 2, HOLE.z); scene.add(skyBeam);
+const debris = []; for (let i = 0; i < 14; i++) { const d0 = mesh(new THREE.BoxGeometry(.12 + R() * .25, .05 + R() * .06, .12 + R() * .25), MAT.ceil, HOLE.x, H - .1, HOLE.z); d0.visible = false; debris.push({ m: d0, v: new THREE.Vector3() }); }
+// vines that wrap the Wolfbear: they grow up out of the floor and spiral around it
+let VINES = null;
+function makeVines() {
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z), inner = WB.g.children[0], vg = new THREE.Group(); vg.position.set(0, .12, .8); inner.add(vg);
+  const vineM = new THREE.MeshStandardMaterial({ color: 0x2f5a22, roughness: .85, emissive: 0x3aff5a, emissiveIntensity: .25 });
+  const list = [];
+  for (let j = 0; j < 7; j++) { const pts = [], side = j % 2 ? 1 : -1; pts.push(V3(side * (1.1 + R() * .3), -.05, -1.2 + j * .38));
+    for (let k = 0; k <= 26; k++) { const a = k * .75 + j * .9, zz = -1.25 + j * .3 + k * .035 * (j % 3 === 0 ? -1 : 1), cy = .95 + Math.sin(k * .2) * .05; pts.push(V3(Math.cos(a) * (.6 - k * .004), cy + Math.sin(a) * .55, zz)); }
+    const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 220, .05 - j * .003, 7, false), vineM); o.castShadow = true; o.userData.n = o.geometry.index.count; o.geometry.setDrawRange(0, 0); vg.add(o); list.push(o); }
+  // a few around its neck and snout, so it cannot bite
+  for (let j = 0; j < 2; j++) { const pts = []; for (let k = 0; k <= 14; k++) { const a = k * .8 + j * 2; pts.push(V3(Math.cos(a) * .36, 1.25 + Math.sin(a) * .34, 1.3 + k * .03)); } const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, .04, 7, false), vineM); o.userData.n = o.geometry.index.count; o.geometry.setDrawRange(0, 0); vg.add(o); list.push(o); }
+  const leaves = []; const leafM = M({ color: 0x5aa844, roughness: .8, side: THREE.DoubleSide });
+  for (let i = 0; i < 40; i++) { const a = R() * Math.PI * 2, lf = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), leafM); lf.position.set(Math.cos(a) * .78, .95 + Math.sin(a) * .66, -1.2 + R() * 2.4); lf.scale.set(1, .3, 1.7); lf.rotation.set(R() * 3, R() * 3, R() * 3); lf.visible = false; vg.add(lf); leaves.push(lf); }
+  VINES = { g: vg, list, leaves, m: vineM };
+}
+const petThing = thing(0, 1.8, 0, 'Pet Mossback', () => petMoss(), () => F.trapped && !F.petted && MB.g.visible && !MOSS.on, 3.2);
+function petMoss() {
+  F.petted = true; MOSS.pet = 2.6; updObj();
+  tone(62, 1.6, 'sine', .18); tone(93, 1.2, 'sine', .08, 0, .15);
+  say('You reach up and scratch the big mossy nose of Mossback. Bits of moss and little leaves fall on your shoes. <b>"Good boy, Mossback."</b> It leans its huge head against you and lets out a low, happy rumble.', 6);
+  later(6.3, () => say('<span style="color:#9ab">Theo thinks:</span> <i>That was my favorite one, back when I was working in Lab 3 a few days ago. He is very nice.</i>', 5.5));
+}
+const MOSS = { on: false, t: 0, said: {}, wb: { x: 0, z: 0 }, mb: { x: HOLE.x, z: HOLE.z, yaw: -Math.PI / 2 }, battle: 0, leaving: false };
+const lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, t) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
+function msay(k, html, s) { if (!MOSS.said[k]) { MOSS.said[k] = 1; say(html, s); } }
+function startMoss() {
+  MOSS.on = true; MOSS.t = 0; frozen = true; S.on = false; S.path = [];
+  MOSS.wb.x = S.x; MOSS.wb.z = S.z; MOSS.wb0 = { x: S.x, z: S.z };
+  P.x = 28.3; P.z = 15.45; P.crouch = false; P.eye = 1.75;
+  if (!VINES) makeVines();
+  say('The heavy door slams shut. It\'s inside!', 2.5);
+}
+function wbLegs(spd, t) { for (const l of WB.legs) { const amp = Math.min(1, spd / 2); l.hip.rotation.x = Math.sin(t * 9 + l.off) * .4 * amp; l.knee.rotation.x = Math.max(0, -Math.cos(t * 9 + l.off)) * .5 * amp; } }
+function mbLegs(spd, t) { for (const l of MB.legs) { const amp = Math.min(1, spd / 1.5); l.hip.rotation.x = Math.sin(t * 5 + l.off) * .35 * amp; l.knee.rotation.x = Math.max(0, -Math.cos(t * 5 + l.off)) * .45 * amp; } }
+function setBattle(b) { MOSS.battle = b; MB.barkM.emissiveIntensity = b * 2.4 * (.85 + Math.sin(T * 6) * .15); MB.eyeM.emissiveIntensity = .15 + b * 3; MB.glow.intensity = b * 3.5; MB.antler.scale.setScalar(1 + b * .3); MB.grass.scale.y = Math.max(.001, b); MB.roots.forEach(o => o.geometry.setDrawRange(0, Math.floor(o.userData.n * b / 3) * 3)); }
+function mossTick(dt) {
+  MOSS.t += dt; const t = MOSS.t, W = MOSS.wb, B = MOSS.mb;
+  let wbSpd = 0, mbSpd = 0, look = [W.x, W.z], lookY = 1.3;
+  // 1. it slams against the door
+  if (t < 3) { if (t > .9) msay('b1', '<b>BANG.</b>', 1); if (t > 1.7) msay('b2', '<b>BANG.</b> The whole door bends outward.', 1.3); [.9, 1.7, 2.5].forEach((tt, i) => { if (t > tt && !MOSS.said['bg' + i]) { MOSS.said['bg' + i] = 1; sfx.bang(panTo(23, 16)); recDoorM.rotation.x = -.03 * (i + 1); } }); look = [23, 16.4]; }
+  // 2. the door tears open and it comes for you
+  else if (t < 4.6) {
+    if (!MOSS.said.burst) { MOSS.said.burst = 1; sfx.roar(); sfx.bang(0); anim(.25, k => recDoorM.position.x = 23 - k * 2.45); recDoorM.rotation.set(-.35, 0, .12); say('<b>It tears the door open.</b> Nothing on this floor can hold the Wolfbear.', 3); }
+    const k = sm(3, 4.4, t); W.x = lerp(MOSS.wb0.x, 23.2, Math.min(1, k * 1.6)); W.z = k < .6 ? lerp(MOSS.wb0.z, 16.2, k / .6) : lerp(16.2, 14.6, (k - .6) / .4); wbSpd = 4; S.yaw = Math.atan2(P.x - W.x, P.z - W.z); look = [W.x, W.z];
+  }
+  // 3. the ceiling caves in and Mossback drops through, between you and it
+  else if (t < 6) {
+    if (!MOSS.said.drop) { MOSS.said.drop = 1; holeM.visible = true; MB.g.visible = true; sfx.bang(0); noise(1.4, .5, 300, .7, 0, 'lowpass'); debris.forEach(d0 => { d0.m.visible = true; d0.m.position.set(HOLE.x + (R() - .5) * .8, H - .1, HOLE.z + (R() - .5) * .8); d0.v.set((R() - .5) * 2, -1 - R() * 2, (R() - .5) * 2); }); say('<b>The ceiling caves in.</b> Something huge drops through from the roof garden, right between you and the Wolfbear.', 4); }
+    const k = sm(4.6, 5.05, t); MB.g.position.y = (1 - k) * 3.2; B.yaw = Math.atan2(W.x - B.x, W.z - B.z); skyBeam.material.opacity = .06 * (1 - sm(5, 9, t)); S.yaw = Math.atan2(B.x - W.x, B.z - W.z);
+    if (k >= 1 && !MOSS.said.land) { MOSS.said.land = 1; sfx.bang(0); }
+    if (t > 5.3) msay('name', 'Bark for skin. Branches for antlers. <b>Mossback.</b>', 2.5);
+    look = [lerp(B.x, W.x, .4), lerp(B.z, W.z, .4)]; lookY = lerp(2.6, 1.5, k);
+  }
+  // 4. Battle Mode
+  else if (t < 7.6) {
+    const k = sm(6, 7.3, t); setBattle(k); if (!MOSS.said.bel) { MOSS.said.bel = 1; tone(48, 2.4, 'sawtooth', .22); tone(72, 2.2, 'sawtooth', .12, 0, .1); }
+    msay('battle', 'Its bark cracks open and <b style="color:#8dffa0">glows green from inside</b>. Roots climb its legs. Grass bursts up out of the floor tiles. <b>Battle Mode.</b>', 3.5);
+    MB.head.rotation.x = .35 * k; look = [lerp(B.x, W.x, .4), lerp(B.z, W.z, .4)];
+  }
+  // 5. the Wolfbear charges; the vines come up out of the floor
+  else if (t < 10.5) {
+    setBattle(1);
+    if (t < 8.2) { const k = sm(7.6, 8.1, t); W.x = lerp(23.2, 23.45, k); W.z = lerp(14.6, 14.45, k); wbSpd = 5; WB.rear.rotation.x = -.5 * k; }
+    else if (!MOSS.said.hit) { MOSS.said.hit = 1; sfx.bang(0); sfx.roar(); say('It slams into Mossback. <b>Mossback does not move.</b>', 2.5); }
+    if (t > 8.3) { const k = sm(8.3, 9.9, t); VINES.list.forEach((o, i) => o.geometry.setDrawRange(0, Math.floor(o.userData.n * Math.max(0, Math.min(1, k * 1.3 - i * .04)) / 3) * 3)); if (!MOSS.said.vines) { MOSS.said.vines = 1; noise(1.6, .35, 500, .5, 0, 'lowpass'); say('<b>Vines tear up through the floor</b> and wrap around the Wolfbear, again and again.', 3.5); } }
+    if (t > 8.3) { WB.rear.rotation.x = -.5 * (1 - sm(8.3, 9, t)); WB.g.rotation.z = Math.sin(t * 22) * .05 * (1 - sm(9.6, 10.4, t)); }
+    look = [lerp(B.x, W.x, .6), lerp(B.z, W.z, .6)];
+  }
+  // 6. it thrashes, then gives up
+  else if (t < 12) {
+    setBattle(1); WB.g.rotation.z = Math.sin(t * 16) * .06 * (1 - sm(11, 12, t)); VINES.g.scale.setScalar(1 - sm(10.5, 11.5, t) * .06);
+    if (!MOSS.said.leaf) { MOSS.said.leaf = 1; VINES.leaves.forEach(l => l.visible = true); sfx.growl(panTo(W.x, W.z)); }
+    msay('stop', 'It thrashes. The vines only grow thicker. <b>Then it stops.</b>', 3);
+    look = [W.x, W.z];
+  }
+  // 7. Mossback drags it into the Big Animal Room
+  else if (t < 16.5) {
+    setBattle(1); WB.g.rotation.z = 0;
+    const k = sm(12, 16.2, t), path = [[23.45, 14.45], [23, 15.6], [22.6, 17.4], [21.5, 21.3]];
+    const f = k * (path.length - 1), i0 = Math.min(path.length - 2, Math.floor(f)), q = f - i0;
+    const nx = lerp(path[i0][0], path[i0 + 1][0], q), nz = lerp(path[i0][1], path[i0 + 1][1], q); S.yaw = Math.atan2(W.x - nx, W.z - nz) + Math.PI; W.x = nx; W.z = nz; wbSpd = 0;
+    const bx0 = W.x - Math.sin(S.yaw) * 2.2, bz0 = W.z - Math.cos(S.yaw) * 2.2, bx = lerp(B.x, bx0, Math.min(1, dt * 4)), bz = lerp(B.z, bz0, Math.min(1, dt * 4)); B.yaw = Math.atan2(W.x - bx, W.z - bz); mbSpd = Math.hypot(bx - B.x, bz - B.z) / dt; B.x = bx; B.z = bz;
+    msay('drag', 'Mossback lowers its antlers and <b>pushes the whole tangled thing</b> back into the Big Animal Room.', 3.5);
+    look = [lerp(B.x, W.x, .5), lerp(B.z, W.z, .5)];
+  }
+  // 8. it backs out, and shuts the door with its antlers
+  else if (t < 19) {
+    setBattle(1 - sm(17.6, 19, t));
+    const k = sm(16.5, 17.6, t); const bx = lerp(B.x, 23, Math.min(1, dt * 3)), bz = lerp(B.z, 14.7, Math.min(1, dt * 3)); mbSpd = Math.hypot(bx - B.x, bz - B.z) / dt; B.x = bx; B.z = bz; B.yaw = Math.atan2(23 - B.x, 16 - B.z);
+    if (k >= 1 && !MOSS.said.shut) { MOSS.said.shut = 1; recDoorM.rotation.set(0, 0, 0); anim(.5, kk => recDoorM.position.x = 20.55 + kk * 2.45); sfx.gate(panTo(23, 16)); S.x = W.x; S.z = W.z; S.trapped = true; S.state = 'eat'; S.on = true; F.trapped = true; sendBtn.material.emissiveIntensity = 1.6; doorBtn.material.emissiveIntensity = .2; say('Mossback shoves the door shut with its antlers. <b>The Wolfbear is locked in.</b>', 3.5); }
+    look = [B.x, B.z];
+  }
+  // 9. the glow fades. It looks at you, then at the SEND button
+  else {
+    setBattle(0); const ty = Math.atan2(P.x - B.x, P.z - B.z); B.yaw += angD(ty, B.yaw) * Math.min(1, dt * 2);
+    msay('look', 'The green glow fades out of its bark. Mossback looks at you, then at the <b>SEND</b> button, and waits.', 4.5);
+    look = [B.x, B.z]; lookY = 2.1;
+    if (t > 21) { MOSS.on = false; frozen = false; P.eye = 1.65; petThing.x = B.x; petThing.z = B.z; updObj(); }
+  }
+  // falling ceiling bits
+  for (const d0 of debris) if (d0.m.visible) { d0.v.y -= 9.8 * dt; d0.m.position.addScaledVector(d0.v, dt); d0.m.rotation.x += dt * 4; if (d0.m.position.y < .03) { d0.m.position.y = .03; d0.v.set(0, 0, 0); } }
+  // put the two of them where the scene says
+  WB.g.position.set(W.x, 0, W.z); WB.g.rotation.y = S.yaw; wbLegs(wbSpd, t); WB.jaw.rotation.x = t > 11 ? .1 : .5; WB.head.rotation.x = t > 11 ? .45 : 0;
+  MB.g.position.x = B.x; MB.g.position.z = B.z; MB.g.rotation.y = B.yaw; mbLegs(mbSpd, t);
+  // the camera follows the fight
+  const ty = Math.atan2(P.x - look[0], P.z - look[1]); P.yaw += angD(ty, P.yaw) * Math.min(1, dt * 3);
+  const dd = Math.hypot(look[0] - P.x, look[1] - P.z) * K; P.pitch += (Math.atan2(lookY - P.eye, dd) - P.pitch) * Math.min(1, dt * 3);
+}
+
 // ---------- main loop ----------
 let T = 0;
 function frame(dt) {
@@ -723,6 +910,8 @@ function frame(dt) {
     for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; const k = Math.min(1, a.t / a.dur); a.fn(k); if (k >= 1) { anims.splice(i, 1); if (a.done) a.done(); } }
     if (!frozen) { movePlayer(dt); pickThing(); } else $('hint').style.display = 'none';
     updateWB(dt);
+    if (MOSS.on) mossTick(dt);
+    else if (MB.g.visible && MOSS.battle === 0) { MB.g.rotation.y += angD(Math.atan2(P.x - MOSS.mb.x, P.z - MOSS.mb.z), MB.g.rotation.y) * Math.min(1, dt * 1.5); MOSS.pet = Math.max(0, (MOSS.pet || 0) - dt); const pk = Math.min(1, MOSS.pet * 1.5); MB.head.rotation.x += ((pk > 0 ? .55 : Math.sin(T * .8) * .05) - MB.head.rotation.x) * Math.min(1, dt * 3); MB.body.rotation.z = pk > 0 ? Math.sin(T * 3) * .02 : 0; MB.eyeM.emissiveIntensity = .15 + pk * .6; }
   }
   if (dead) {
     deadT += dt;
@@ -818,7 +1007,7 @@ function present(t) {
   pa.needsUpdate = true;
   composer.render();
 }
-window.__tg = { P, S, F, WB, frame, keys, things, solids, route, regionOf, los, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera };
+window.__tg = { MOSS, MB, P, S, F, WB, frame, keys, things, solids, route, regionOf, los, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera };
 </script>
 <script>window.TOUCH_CFG = {"look": 1, "help": "<b>Left thumb</b> walk &nbsp; <b>Right thumb</b> look &nbsp; <b>USE</b> use, read, hide &nbsp; <b>LIGHT</b> flashlight &nbsp; <b>RUN</b> run on/off &nbsp; <b>CROUCH</b> crouch", "buttons": [{"label": "USE", "code": "KeyE", "key": "e"}, {"label": "LIGHT", "code": "KeyF", "key": "f"}, {"label": "RUN", "code": "ShiftLeft", "key": "Shift", "toggle": true}, {"label": "CROUCH", "code": "KeyC", "key": "c"}]};</script>
 <script>/* Touch controls for The Black Screen Games (built for a 720p phone held sideways).
