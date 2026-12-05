@@ -287,7 +287,7 @@ for (const [i, x0] of [[0, 0], [1, 2.5], [2, 5], [3, 7.5]]) {
   box(x0, 23.45, x1, 23.55, 2.15, 2.25, MAT.bars, false, { parent: bars });
   const s = { x0: x0 + .05, x1: x1 - .05, z0: 23.42, z1: 23.58, on: true }; solids.push(s);
   kennels.push({ bars, s, x: x0 + 1.25 });
-  sign(.9, .26, textDraw([[['G-55', 'G-56', 'G-57', 'G-58'][i], 'bold 56px Arial', '#1d3b52']], { bg: '#eef3f5' }), x0 + 1.25, 2.45, 23.44, Math.PI, 0, 300);
+  sign(.9, .26, textDraw([[['G-55', 'G-56', 'G-57', 'P-9'][i], 'bold 56px Arial', '#1d3b52']], { bg: '#eef3f5' }), x0 + 1.25, 2.45, 23.44, Math.PI, 0, 300);
   mesh(new THREE.CylinderGeometry(.55, .6, .12, 20), M({ color: 0x5e6f86, roughness: .95 }), x0 + 1.25, .06, 26.5);
 }
 const codePad = box(9.6, 23.0, 9.9, 23.4, 1.1, 1.5, MAT.dark, false);
@@ -568,7 +568,7 @@ function updObj() {
   if (!F.key) t = 'Find the real Dr. Wren. The security office is in the far corner.';
   else if (!F.wingOpen) t = 'Open the adoption wing with Dr. Wren\'s master key.';
   else if (!F.code) t = 'Find Salt\'s kennel code on her adoption papers, in the adoption office.';
-  else if (!F.salt) t = 'Open kennel G-58 and let Salt out.';
+  else if (!F.salt) t = 'Open kennel P-9 and let Salt out.';
   else if (!F.ccDead) t = 'Get Salt to the MAIN LOBBY. RUN.';
   else t = 'Open the front doors with the master key.';
   $('obj').textContent = t;
@@ -578,8 +578,8 @@ function closePaper() { if (!overlay) return; $('paper').style.display = 'none';
 $('paper').onclick = closePaper;
 function fadeTo(fn, hold = 700) { $('fade').style.opacity = 1; setTimeout(() => { fn(); setTimeout(() => $('fade').style.opacity = 0, hold); }, 750); }
 const PAPERS = {
-  wren: `<h2>DR. A. WREN</h2><span class="hand">"Theo! You made it. Keep your voice down.<br><br>That thing out there is the first Copycat. It was made on floor 10. It copies anything that might help you. Right now it is copying <b>me</b>. But it always gets one thing wrong. Look at my badge. <b>Mine is blue.</b><br><br>Nothing in this building can stop it, except one. G-58. <b>Salt</b>. Pepper's sister. She was born in the Gray Zone like him, and she can change like him. She is smaller than he was, but smarter. She can even talk. She is in the adoption kennels.<br><br>Take my master key. Her kennel code is on her adoption papers. Once she is out, it will know, and it will come for you. Get her to the <b>main lobby</b>. Go."</span>`,
-  salt: `<h2>ADOPTION PAPERS · G-58 · "SALT"</h2>Animal: dog (mixed breed). White, with a <b>black spot</b> on top of her head.<br>Born: floor 5, the Gray Zone. Sister of <b>P-7 "Pepper"</b>.<br>Change: yes, like her brother. She grows smaller than he did. Pepper was bigger.<br>Smart: <b>smarter than her brother</b>. She understands everything, and she can <b>talk</b>.<br><br>Status: waiting for the right person.<br><br>Kennel code: <b>5 - 8 - 1 - 3</b><span class="hand">She keeps looking at the door, like she is waiting for someone. — A.W.</span>`,
+  wren: `<h2>DR. A. WREN</h2><span class="hand">"Theo! You made it. Keep your voice down.<br><br>That thing out there is the first Copycat. It was made on floor 10. It copies anything that might help you. Right now it is copying <b>me</b>. But it always gets one thing wrong. Look at my badge. <b>Mine is blue.</b><br><br>Nothing in this building can stop it, except one. P-9. <b>Salt</b>. Pepper's sister. She was born in the Gray Zone like him, and she can change like him. She is smaller than he was, but smarter. She can even talk. She is in the adoption kennels.<br><br>Take my master key. Her kennel code is on her adoption papers. Once she is out, it will know, and it will come for you. Get her to the <b>main lobby</b>. Go."</span>`,
+  salt: `<h2>ADOPTION PAPERS · P-9, 9 · "SALT"</h2><div style="font:bold 20px Courier New,monospace;color:#b3261e;margin:-4px 0 10px">STRENGTH: 9 out of 10 &nbsp;&#9632;&#9632;&#9632;&#9632;&#9632;&#9632;&#9632;&#9632;&#9632;&#9633;</div>Animal: dog (mixed breed). White, with a <b>black spot</b> on top of her head.<br>Born: floor 5, the Gray Zone. Sister of <b>P-7 "Pepper"</b>. Made only a few days after him.<br>Change: yes, like her brother. She grows smaller than he did. Pepper was bigger.<br>Smart: <b>smarter than her brother</b>. She understands everything, and she can <b>talk</b>.<br><br>Status: waiting for the right person.<br><br>Kennel code: <b>5 - 8 - 1 - 3</b><span class="hand">She keeps looking at the door, like she is waiting for someone. — A.W.</span>`,
 };
 const anims = [];
 function anim(dur, fn, done) { anims.push({ t: 0, dur, fn, done }); }
@@ -657,7 +657,7 @@ thing(5, 1.3, 15.8, () => F.key ? 'Unlock the adoption wing' : 'Adoption wing', 
 }, () => !F.wingOpen);
 thing(2.2, .85, 17.4, 'Read Salt\'s adoption papers', () => paper(PAPERS.salt, () => { if (!F.code) { F.code = true; updObj(); } }));
 thing(9.6, 1.3, 23.2, () => F.code ? 'Enter 5-8-1-3' : 'Kennel code lock', () => {
-  if (!F.code) { sfx.deny(); say('A code lock for kennel G-58. You don\'t know the code.', 3); return; }
+  if (!F.code) { sfx.deny(); say('A code lock for kennel P-9. You don\'t know the code.', 3); return; }
   freeSalt();
 }, () => !F.salt);
 for (const [i, n] of [[0, 'G-55'], [1, 'G-56'], [2, 'G-57']]) thing(kennels[i].x, 1.0, 23.4, n, () => say(n + ': empty. The bed is still warm.', 2.5), () => true, 2);

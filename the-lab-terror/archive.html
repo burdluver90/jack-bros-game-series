@@ -26,6 +26,7 @@ p{margin:0 0 1em}
 .file.dark{border-left-color:#c0392b}
 .file.gray{border-left-color:#8a8f93}
 .file b{color:#fff}
+.str{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 10px;font:bold 13px "Courier New",monospace;letter-spacing:.12em;color:#ff8a7a}.str b{font-size:22px;color:#fff}.bar{display:inline-flex;gap:3px}.bar i{width:14px;height:12px;border-radius:2px;background:#273036}.bar i.on{background:linear-gradient(#ffcf5a,#ff6a3a)}.bar i.q{background:#3a1512}
 .file .t{display:block;margin-bottom:6px;color:#ffb347;font-weight:bold;letter-spacing:.08em}
 .red{color:#ff6a5a}
 .sealed{background:#000;color:#000;padding:0 .2em;border-radius:2px;user-select:none}
@@ -68,9 +69,10 @@ body.locked .wrap{display:none}
   <a href="#p4">Part 4 · How Halvern Works</a>
   <a href="#p5">Part 5 · Every Floor, 1 to 10</a>
   <a href="#p6">Part 6 · The Dark Lab</a>
-  <a href="#p7">Part 7 · The Copycats</a>
-  <a href="#p8">Part 8 · Pepper and Salt</a>
-  <a href="#p9">Part 9 · What Comes Next</a>
+  <a href="#p7">Part 7 · The Ones You Never Met</a>
+  <a href="#p8">Part 8 · The Copycats</a>
+  <a href="#p9">Part 9 · Pepper and Salt</a>
+  <a href="#p10">Part 10 · What Comes Next</a>
 </nav>
 
 <p>This archive was put together by Dr. A. Wren after the breach, from security tapes, subject files, Theo's own words, and things Salt remembered. Dr. Wren left it on Theo's desk with a sticky note on the front.</p>
@@ -132,8 +134,8 @@ body.locked .wrap{display:none}
 
 <h4>Level 5 · Floor 1 · the main lobby · the first Copycat</h4>
 <p>And then, on the very bottom floor, Theo met Dr. Wren. Two of her. One wore a <b>blue</b> badge. One wore a <b>red</b> one.</p>
-<p>The red one was <b>the first Copycat</b>, the original, made on floor 10. It had broken out during the breach and walked all the way down, wearing Dr. Wren's face. It knew Theo. It remembered him from floor 13. (Part 7 explains how.)</p>
-<p>The real Dr. Wren told him the only thing in the building that could stop it was <b>G-58, Salt</b>: Pepper's little sister, waiting in the adoption kennels. Theo freed her, and from that moment the Copycat always knew where they were. They ran for the lobby. At the front doors, Salt changed, the way her brother once had, and she <b>tore the Copycat in half</b>. Its two halves went flat and papery, like old paper dolls, and crumbled away into flakes.</p>
+<p>The red one was <b>the first Copycat</b>, the original, made on floor 10. It had broken out during the breach and walked all the way down, wearing Dr. Wren's face. It knew Theo. It remembered him from floor 13. (Part 8 explains how.)</p>
+<p>The real Dr. Wren told him the only thing in the building that could stop it was <b>P-9, Salt</b>: Pepper's little sister, waiting in the adoption kennels. Theo freed her, and from that moment the Copycat always knew where they were. They ran for the lobby. At the front doors, Salt changed, the way her brother once had, and she <b>tore the Copycat in half</b>. Its two halves went flat and papery, like old paper dolls, and crumbled away into flakes.</p>
 <p>Then Salt shrank back down, trotted over, and leaned on Theo's leg. "Can I come home with you?" she asked.</p>
 <p>Dr. Wren signed the adoption papers against the wall and stamped them <b>ADOPTED</b>. Salt went home with Theo.</p>
 <p>High up on floor 10, something was still awake.</p>
@@ -161,9 +163,18 @@ body.locked .wrap{display:none}
 <h4>Subject numbers</h4>
 <div class="file"><span class="t">HOW TO READ A SUBJECT NUMBER</span>
 <b>L-</b> &nbsp;Light Lab subject. Example: L-112.<br>
-<b>G-</b> &nbsp;Gray Zone subject. Example: G-58 (Salt).<br>
-<b>P-</b> &nbsp;the OLD Gray Zone numbers, from before the floor was called the Gray Zone. Only the first 20 were ever given out. Example: P-7 (Pepper).<br>
+<b>G-</b> &nbsp;Gray Zone subject. Example: G-57 (Hazel, a hedgehog).<br>
+<b>P-</b> &nbsp;the OLD Gray Zone numbers, from before the floor was called the Gray Zone. Only the first 20 were ever given out. Examples: P-7 (Pepper) and P-9 (Salt).<br>
 <b>D-</b> &nbsp;Dark Lab subject. The first number is the FLOOR, the second is the ORDER it was made.<br>&nbsp;&nbsp;&nbsp;&nbsp;D-6.4 = the 4th creature on floor 6 (the Digger).<br>&nbsp;&nbsp;&nbsp;&nbsp;D-8.2 = the 2nd creature on floor 8 (the Wolfbear).</div>
+
+<h4>The strength ranking</h4>
+<p>Every subject also gets a <b>strength ranking from 1 to 10</b>, written right after its subject number with a comma. So <b>P-9, 9</b> means subject <b>P-9</b> (Salt), with a strength of <b>9</b>. <b>P-7, 10</b> means subject P-7 (Pepper), strength 10. It measures how strong a creature is when it is pushed to its limit.</p>
+<div class="floors">
+  <div class="fl l"><div class="n">1–3</div><div><b>Most Light Lab subjects.</b> Gentle and safe. A strong Light Lab dog might be a 3.</div></div>
+  <div class="fl g"><div class="n">5–7</div><div><b>Most Gray Zone subjects.</b> Strong enough that someone has to keep an eye on them.</div></div>
+  <div class="fl d"><div class="n">6–10</div><div><b>Dark Lab subjects.</b> The higher the floor, the higher the number usually goes.</div></div>
+</div>
+<p>Two Gray Zone subjects broke the scale. <b>Pepper was a 10</b>, the highest strength ranking Halvern had ever given anything. <b>Salt is a 9.</b> No other Gray Zone subject has ever ranked higher than a 7.</p>
 
 <h4>Capture pods and the freight elevator</h4>
 <p>Every floor has a <b>capture pod</b> next to the freight elevator, and a <b>backup generator</b> at the end of the hall. If a subject gets loose: start the generator, press CALL (the pod plays a tone), wait until the subject is all the way inside, pull the DOOR lever, and press SEND. The freight elevator carries the pod straight back to the subject's own floor. It only goes up. It does not have a button for floor 1.</p>
@@ -208,42 +219,70 @@ body.locked .wrap{display:none}
 8. If you hear your own voice from inside a pod, do not answer it.</div>
 
 <h4>Known Dark Lab subjects</h4>
-<div class="file dark"><span class="t">SUBJECT D-6.1 · "THE STILT"</span>
+<div class="file dark"><span class="t">SUBJECT D-6.1, 7 · "THE STILT"</span><span class="str">STRENGTH <b>7</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span>
 Floor 6. Bunny (mostly), with bat hearing and tiger teeth and claws. White and fluffy. About 9 ft tall to the ear tips, about 15 ft long.<br>
 Blind. Hears everything. Creeps low with long strides; hops when it chases.<br>
 <b>Hesitates</b> before it attacks. If you back away while it hesitates, it lets you go.<br>
 Capture: capture pod tone.<br>
 <b>Status:</b> returned to floor 6.</div>
 
-<div class="file dark"><span class="t">SUBJECT D-6.4 · "THE DIGGER"</span>
+<div class="file dark"><span class="t">SUBJECT D-6.4, 6 · "THE DIGGER"</span><span class="str">STRENGTH <b>6</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></span>
 Floor 6. Mole + owl. About 6 ft tall when it comes up.<br>
 Blind. Swims through floors like water. Feels footsteps. Head turns all the way around. Cannot dig through steel. Soft carpet hides your steps from it.<br>
 Capture: the THUMPER, in a steel-floored cage.<br>
 <b>Status:</b> returned to floor 6. Ms. Holloway visits it on Fridays.</div>
 
-<div class="file dark"><span class="t">SUBJECT D-8.2 · "THE WOLFBEAR"</span>
+<div class="file dark"><span class="t">SUBJECT D-8.2, 9 · "THE WOLFBEAR"</span><span class="str">STRENGTH <b>9</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
 Floor 8. Wolf + bear. About 9 ft tall standing up.<br>
 Sharp eyes, sharper nose up close. Faster than a running person. Never hesitates.<br>
 Capture: a whole sack of food in the Big Animal Room lift.<br>
 <b>Status:</b> returned to floor 8.</div>
 
-<div class="file dark"><span class="t">SUBJECT D-8.5 · "THE SHEDDER"</span>
+<div class="file dark"><span class="t">SUBJECT D-8.5, 8 · "THE SHEDDER"</span><span class="str">STRENGTH <b>8</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
 Floor 8. Snake + gorilla. About 7 ft tall, walks on its knuckles.<br>
 Sheds its whole skin every hour; the skins look exactly like it, except the eyes are empty. Moves only when no one is looking.<br>
 Capture: heat lamp in Large Animal Recovery.<br>
 <b>Status:</b> returned to floor 8. Its 10 old skins were burned. The cleaning crew counted 11.</div>
 
-<div class="file dark"><span class="t">SUBJECT D-10.1 · "THE FIRST COPYCAT"</span>
+<div class="file dark"><span class="t">SUBJECT D-10.1, 10 · "THE FIRST COPYCAT"</span><span class="str">STRENGTH <b>10</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
 Floor 10. Animal: <span class="sealed">unknown unknown</span> <span class="red">(no one remembers what it started as)</span>.<br>
 Copies anything that might help you: a voice, a note, a pet, a person, an elevator. Always gets <b>one thing wrong</b>.<br>
 In its true shape, it is faster than a running person.<br>
-<b>Status:</b> DESTROYED, floor 1 main lobby, by G-58.</div>
+<b>Status:</b> DESTROYED, floor 1 main lobby, by P-9.</div>
 
-<div class="file dark"><span class="t">SUBJECTS D-7.?, D-9.?, D-10.2 and up</span>
-<span class="red">RECORDS SEALED BY ORDER OF FLOOR 10.</span></div>
+<div class="file dark"><span class="t">MORE DARK LAB SUBJECTS</span>
+A few more are in Part 7. <span class="red">The rest are sealed by order of floor 10.</span></div>
 
 <!-- ============ PART 7 ============ -->
 <h2 id="p7">PART 7</h2>
+<h3>The Ones You Never Met</h3>
+<p>Theo only saw a handful of Halvern's creations during the breach. The records room holds hundreds of files. These are some of the ones Dr. Wren thought he should see. Some are sweet. Some are not.</p>
+
+<h4>Light Lab (floors 1–4)</h4>
+<div class="file file"><span class="t">SUBJECT L-88, 2 · "PIP AND SQUEAK"</span><span class="str">STRENGTH <b>2</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>Two mice that share <b>one mind</b>. If you show one of them a maze, the other one can solve it from another room.<br>Floor: 4, the learning floor.<br><b>Status:</b> happy. Hates being apart.</div>
+<div class="file file"><span class="t">SUBJECT L-112, 2 · "BUTTON"</span><span class="str">STRENGTH <b>2</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>Guinea pig. Can count to 100 and answers math questions by tapping her foot. Gets the answer wrong on purpose if she wants a treat.<br>Floor: 4.<br><b>Status:</b> adopted by Ms. Holloway.</div>
+<div class="file file"><span class="t">SUBJECT L-140, 1 · "LANTERN"</span><span class="str">STRENGTH <b>1</b> out of 10 <span class="bar"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>A moth about the size of a dinner plate that glows softly when someone is scared. The animal hospital keeps a few in every recovery room as night-lights.<br>Floor: 2, the animal hospital.<br><b>Status:</b> 31 of them now.</div>
+<div class="file file"><span class="t">SUBJECT L-203, 3 · "CAPTAIN"</span><span class="str">STRENGTH <b>3</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>Labrador. Can smell when a person or animal is sick, days before anyone feels it. Sits down next to them and will not move until a doctor comes.<br>Floor: 2.<br><b>Status:</b> working. Very good boy.</div>
+
+<h4>Gray Zone (floor 5)</h4>
+<div class="file file gray"><span class="t">SUBJECT G-55, 5 · "BISCUIT"</span><span class="str">STRENGTH <b>5</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></span>Goat. Can eat <b>anything</b>: wood, rope, wire, a whole office chair. Nobody knows where it goes.<br><b>Status:</b> watching. Keep her away from the keycards.</div>
+<div class="file file gray"><span class="t">SUBJECT G-56, 5 · "TULLY"</span><span class="str">STRENGTH <b>5</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></span>Owl. Can see a little bit <b>through walls</b>, about one wall deep. Hoots twice when someone is on the other side of a door.<br><b>Status:</b> safe so far. Moving down to the Light Lab next month.</div>
+<div class="file file gray"><span class="t">SUBJECT G-57, 6 · "HAZEL"</span><span class="str">STRENGTH <b>6</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></span>Hedgehog. When she gets scared, her quills grow, fast, up to 3 feet long. When she calms down they shrink back.<br><b>Status:</b> watching. Do NOT sneak up on her.</div>
+<div class="file file gray"><span class="t">SUBJECT G-61, 7 · "MISTER LANKY"</span><span class="str">STRENGTH <b>7</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span>Black cat. Can stretch his body long and flat enough to slide under a closed door. He is very friendly. He is also never in the room you left him in.<br><b>Status:</b> watching. Found on floor 9 once. Nobody knows how. He would not say.</div>
+<div class="file file gray"><span class="t">SUBJECT P-3, 7 · "ASH"</span><span class="str">STRENGTH <b>7</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span>Dog. One of the very first P subjects, made long before Pepper and Salt. Gray fur, one blue eye. Could change shape a little, but not like Pepper.<br><b>Status:</b> <span class="red">MISSING.</span> Her kennel was found open, with the bars bent <i>outward</i>, the night before the breach.</div>
+
+<h4>Dark Lab (floors 6–10)</h4>
+<div class="file file dark"><span class="t">SUBJECT D-6.2, 6 · "THE HUM"</span><span class="str">STRENGTH <b>6</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></span>A swarm of about 4,000 bees that moves and thinks like <b>one animal</b>. It can make itself into shapes: an arm, a face, a person standing in a doorway.<br>It calms down when someone hums a song. It does not like it when the song stops.<br><b>Status:</b> floor 6.</div>
+<div class="file file dark"><span class="t">SUBJECT D-6.3, 7 · "THE LEANER"</span><span class="str">STRENGTH <b>7</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span>Very tall and very thin. It cannot walk away from a wall. It slides along the walls and leans its long neck around corners to look at you. If you are in the middle of a big room, it cannot reach you.<br>That is why floor 6 has no big rooms.<br><b>Status:</b> floor 6.</div>
+<div class="file file dark"><span class="t">SUBJECT D-7.1, 8 · "TANK 12"</span><span class="str">STRENGTH <b>8</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>Has never come out of its growth tank. Nobody remembers what it was supposed to become. It is still growing. Last month the tank had to be made bigger. Again.<br>When the floor 7 lights go off, it knocks on the glass. Three knocks.<br><b>Status:</b> floor 7, tank 12. Still in the tank.</div>
+<div class="file file dark"><span class="t">SUBJECT D-8.1, 8 · "THE GRINNER"</span><span class="str">STRENGTH <b>8</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>Hyena + crocodile. Long jaw, spotted scales. It laughs, almost like a person. It follows <b>laughter</b>, so nobody on floor 8 is allowed to laugh. Ever.<br><b>Status:</b> floor 8.</div>
+<div class="file file dark"><span class="t">SUBJECT D-8.3, 9 · "THE QUIET ONE"</span><span class="str">STRENGTH <b>9</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>Nobody has a picture of it. It <b>eats sound</b>. When it is close, everything goes silent: your footsteps, your breathing, the alarms. If the floor 8 hallway ever goes perfectly quiet, the rule is: <b>walk to the stairs. Do not run.</b><br><b>Status:</b> floor 8. Probably.</div>
+<div class="file file dark"><span class="t">SUBJECT D-8.4, 8 · "VELVET"</span><span class="str">STRENGTH <b>8</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>A huge moth + bat, gray and soft, with a wingspan of 12 feet. The dust from its wings makes people sleepy. It only hunts things that are asleep.<br><b>Status:</b> floor 8. Staff on floor 8 drink a lot of coffee.</div>
+<div class="file file dark"><span class="t">SUBJECT D-9.?, ? · "RECORD SEALED"</span><span class="str">STRENGTH <b>?</b> <span class="bar"><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></span></span><span class="red">THIS FILE HAS BEEN REMOVED BY ORDER OF FLOOR 10.</span><br>Only one line was left at the bottom of the empty folder, in pencil: <i>"Do not let it hear the elevator."</i></div>
+<div class="file file dark"><span class="t">SUBJECT D-10.2, ? · "RECORD SEALED"</span><span class="str">STRENGTH <b>?</b> <span class="bar"><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></span></span><span class="red">ACCESS DENIED.</span><br>Someone filled in the strength box with an 11, then scribbled it out, then wrote it again.<br>The scale only goes up to 10.</div>
+
+<!-- ============ PART 8 ============ -->
+<h2 id="p8">PART 8</h2>
 <h3>The Copycats</h3>
 
 <p>The first Copycat was made on floor 10, more than twenty years ago. The scientists wanted a creature that could copy any animal, so they could study how animals look, sound, and act without ever hurting the real ones. It worked too well. It started copying the <i>scientists</i>.</p>
@@ -252,31 +291,31 @@ In its true shape, it is faster than a running person.<br>
 <p>When Pepper destroyed the floor 13 Copycat, everything it had seen went back up to the first one on floor 10: the babysitter, the rules, the elevator, and a little boy named <b>Theo</b>. The first Copycat waited sixteen years. When Theo walked into the building as a scientist, it knew him. Some people at Halvern think it was the first Copycat that started the breach, the moment Theo opened P-7's file.</p>
 <div class="note">Salt destroyed the first one. We think that means the others are gone too. We think.<small>— A.W.</small></div>
 
-<!-- ============ PART 8 ============ -->
-<h2 id="p8">PART 8</h2>
+<!-- ============ PART 9 ============ -->
+<h2 id="p9">PART 9</h2>
 <h3>Pepper and Salt</h3>
 
-<div class="file gray"><span class="t">SUBJECT P-7 · "PEPPER"</span>
+<div class="file gray"><span class="t">SUBJECT P-7, 10 · "PEPPER"</span><span class="str">STRENGTH <b>10</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
 Dog (mixed breed). White spot on top of his head.<br>
 Born: floor 5, the Gray Zone. Watched for one year. Gentle every single day. Moved down to the Light Lab.<br>
 Understands spoken words and short written words. Learned to write by scratching letters.<br>
-Change: yes. Becomes something large and strong when someone he loves is in danger. Bigger and stronger than any Gray Zone subject before or since. Every change costs part of his life.<br>
+Change: yes. Becomes something large and strong when someone he loves is in danger. Strength 10: the highest Halvern has ever given. Bigger and stronger than any Gray Zone subject before or since. Every change costs part of his life.<br>
 Chosen because: the only one we were sure would protect his person until the very end of his life.<br>
 <b>Status:</b> ADOPTED, the Jack family, floor 13. Died protecting Theo Jack, age 6. A good boy to the end.</div>
 
-<div class="file gray"><span class="t">SUBJECT G-58 · "SALT"</span>
+<div class="file gray"><span class="t">SUBJECT P-9, 9 · "SALT"</span><span class="str">STRENGTH <b>9</b> out of 10 <span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
 Dog (mixed breed). White, with a <b>black spot</b> on top of her head: the opposite of her brother.<br>
-Born: floor 5, the Gray Zone, from the same line as P-7, years after him.<br>
-Change: yes. Grows smaller than her brother did. He was bigger and stronger.<br>
+Born: floor 5, the Gray Zone. Made only <b>a few days after P-7</b>, her brother.<br>
+Change: yes. Grows smaller than her brother did. He was bigger and stronger (10 to her 9).<br>
 Smart: smarter than her brother. Understands everything. <b>She can talk.</b><br>
-Waited in the adoption kennels for a long time. Kept looking at the door, like she was waiting for someone.<br>
+Halvern dogs from the P line age very slowly. Because she could talk, the scientists kept her in the Gray Zone to study her for years. She was moved to the adoption kennels only last year, and waited there a long time. Kept looking at the door, like she was waiting for someone.<br>
 <b>Status:</b> ADOPTED by Theo Jack.</div>
 
 <p>Salt says she always knew about her brother. The scientists used to talk about P-7 in front of her, thinking she couldn't understand. She knew he had protected a boy until the very end. When she saw Theo for the first time, she says, she knew who he was right away. "You smell like his collar," she told him.</p>
 <p>Theo still has the collar. Now it hangs on a hook by his front door, right above Salt's.</p>
 
-<!-- ============ PART 9 ============ -->
-<h2 id="p9">PART 9</h2>
+<!-- ============ PART 10 ============ -->
+<h2 id="p10">PART 10</h2>
 <h3>What Comes Next</h3>
 
 <p>This is where Dr. Wren's archive ends. But Theo's story doesn't.</p>
