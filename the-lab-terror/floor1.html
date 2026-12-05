@@ -698,12 +698,180 @@ function disguise() { C.form = 'wren'; C.state = 'roam'; C.path = []; CC.g.visib
 // ---------- Salt ----------
 const D = { x: 8.75, z: 26.5, yaw: Math.PI, on: false, path: [], repath: 0, holdCD: 0, holdT: 0, ph: 0, growlT: 0, scale: 1 };
 
+// ---------- the very end: the Seeker, and Pepper ----------
+// Built outside the stretched building, around the world origin. The camera sits at (0, 1.65, 0) looking down -z.
+const SEEK = { on: false, i: -1, t: 0, lineT: 0, speaking: null };
+const SEEKS = (() => {
+  const g = new THREE.Group(); g.visible = false; sceneAdd(g);
+  const add = THREE.AdditiveBlending, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const cols = [[1, 1, 1], [.7, .8, 1], [.8, .6, 1], [1, .85, .6]];
+  // the sky: thousands of stars all around, and soft clouds of colour far away
+  const SN = 3500, sp = new Float32Array(SN * 3), sc = new Float32Array(SN * 3);
+  for (let i = 0; i < SN; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 30, q = Math.sqrt(1 - u * u); sp.set([Math.cos(a) * q * r, u * r, Math.sin(a) * q * r], i * 3); const c = cols[i % 4], b = .4 + Math.random() * .6; sc.set([c[0] * b, c[1] * b, c[2] * b], i * 3); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('color', new THREE.BufferAttribute(sc, 3));
+  const sky = new THREE.Points(sg, new THREE.PointsMaterial({ size: .45, map: dot, vertexColors: true, transparent: true, blending: add, depthWrite: false })); g.add(sky);
+  const neb = (col, x, y, z, s0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s0, s0), new THREE.MeshBasicMaterial({ map: dot, color: col, transparent: true, opacity: .32, blending: add, depthWrite: false })); m.position.set(x, y, z); m.lookAt(0, 1.6, 0); g.add(m); };
+  neb(0x5a2bd0, -18, 10, -45, 50); neb(0x2050c0, 22, -4, -40, 44); neb(0xc04080, 6, 22, -50, 36); neb(0x3a20a0, -30, -12, -20, 40);
+  // a soft circle of light for Pepper to sit on, so he is not sitting on nothing
+  const pad = new THREE.Mesh(new THREE.CircleGeometry(1.1, 48), new THREE.MeshBasicMaterial({ map: dot, color: 0x9fb4ff, transparent: true, opacity: .45, blending: add, depthWrite: false })); pad.rotation.x = -Math.PI / 2; pad.position.set(-1.05, .01, -3.7); g.add(pad);
+  // the Seeker: a tall floating figure in a dark green hooded robe. No face under the hood, only deep space.
+  const seeker = new THREE.Group(); seeker.position.set(1.05, 2.2, -4.9); g.add(seeker);
+  const sway = { value: 0 };
+  // woven cloth: dark green threads, a little worn, with a faint pale pattern stitched into it
+  const fab = ctex(512, 512, (x, w, h) => {
+    x.fillStyle = '#163d23'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < w; i += 2) { x.fillStyle = `rgba(0,0,0,${.06 + Math.random() * .08})`; x.fillRect(i, 0, 1, h); }
+    for (let j = 0; j < h; j += 2) { x.fillStyle = `rgba(120,170,120,${.02 + Math.random() * .04})`; x.fillRect(0, j, w, 1); }
+    for (let i = 0; i < 14000; i++) { const v = Math.random(); x.fillStyle = v < .5 ? `rgba(0,0,0,${.12 * Math.random()})` : `rgba(140,190,140,${.06 * Math.random()})`; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 3); }
+    for (let i = 0; i < 26; i++) { const gr = x.createRadialGradient(Math.random() * w, Math.random() * h, 0, Math.random() * w, Math.random() * h, 40 + Math.random() * 80); gr.addColorStop(0, 'rgba(0,0,0,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); }
+  });
+  fab.repeat.set(4, 3); fab.anisotropy = 8;
+  const clothM = new THREE.MeshStandardMaterial({ map: fab, bumpMap: fab, bumpScale: 2.2, roughness: .93, side: THREE.DoubleSide });
+  clothM.onBeforeCompile = sh => { sh.uniforms.uT = sway;
+    sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  float lowk = clamp((1.0 - position.y) / 2.4, 0.0, 1.0); lowk *= lowk;\n  transformed.x += sin(uT * 1.1 + position.y * 2.3 + position.z * 3.0) * .05 * lowk;\n  transformed.z += cos(uT * .9 + position.y * 1.7 + position.x * 2.5) * .06 * lowk;'); };
+  // the robe: turned on a lathe, then pressed into deep folds that hang and widen toward the hem
+  const foldGeo = (prof, seg, amp, freq) => {
+    const g0 = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+    const pa = g0.attributes.position, y0 = prof[0][1], y1 = prof[prof.length - 1][1];
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), r = Math.hypot(x, z); if (r < .001) continue; const an = Math.atan2(z, x), hk = 1 - (y - y0) / (y1 - y0);
+      const f = 1 + (Math.sin(an * freq + hk * 1.7) * amp + Math.sin(an * freq * 2.3 + 1.1) * amp * .35 + Math.sin(an * 3 + 2) * amp * .5) * Math.pow(hk, .8) / Math.max(.2, r);
+      pa.setXYZ(i, x * f, y, z * f); }
+    g0.computeVertexNormals(); return g0; };
+  const robe = new THREE.Mesh(foldGeo([[.8, -1.4], [.76, -1.15], [.68, -.8], [.58, -.4], [.49, 0], [.43, .3], [.4, .55], [.38, .85], [.36, 1.05], [.31, 1.18], [.2, 1.27], [.08, 1.31], [0, 1.32]], 160, .055, 11), clothM);
+  robe.castShadow = true; seeker.add(robe);
+  // a short cape over the shoulders, layered on top
+  const cape = new THREE.Mesh(foldGeo([[.56, .62], [.53, .75], [.47, .92], [.41, 1.06], [.36, 1.17], [.26, 1.27], [.12, 1.33], [0, 1.35]], 140, .03, 9), clothM); seeker.add(cape);
+  // a pale stitched border of runes along the hem and the cape, glowing faintly
+  const runes = ctex(1024, 64, (x, w, h) => { x.fillStyle = '#0b1c12'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b8ffd0'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(0, 8); x.lineTo(w, 8); x.moveTo(0, h - 8); x.lineTo(w, h - 8); x.stroke();
+    for (let i = 0; i < 40; i++) { const cx = 14 + i * 25.4, cy = h / 2; x.beginPath(); const n = 2 + (i * 7) % 4; for (let k = 0; k < n; k++) { const a0 = (i * 1.7 + k * 2.1), r0 = 6 + (k % 2) * 5; x.moveTo(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0); x.lineTo(cx - Math.cos(a0 + .8) * r0, cy - Math.sin(a0 + .8) * r0); } x.stroke(); x.beginPath(); x.arc(cx, cy, 2.2, 0, 7); x.stroke(); } });
+  runes.repeat.set(3, 1);
+  const runeM = new THREE.MeshStandardMaterial({ map: runes, emissive: 0x9affc0, emissiveMap: runes, emissiveIntensity: .55, roughness: .7, side: THREE.DoubleSide });
+  const band = (r0, r1, y0, y1, amp, freq) => { const m = new THREE.Mesh(foldGeo([[r0, y0], [r1, y1]], 160, 0, freq), runeM); const pa = m.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), r = Math.hypot(x, z), an = Math.atan2(z, x), f = 1 + (Math.sin(an * freq) * amp + Math.sin(an * freq * 2.3 + 1.1) * amp * .35 + Math.sin(an * 3 + 2) * amp * .5) / Math.max(.2, r) * 1.02 + .006 / Math.max(.2, r); pa.setXYZ(i, x * f, pa.getY(i), z * f); } m.geometry.computeVertexNormals(); return m; };
+  seeker.add(band(.805, .79, -1.4, -1.28, .055, 11)); seeker.add(band(.565, .55, .62, .7, .03, 9));
+  // the hood: deep, with a pointed back, and an opening in front that holds no face at all
+  const hoodG = new THREE.SphereGeometry(.34, 96, 64, Math.PI / 2 + .78, Math.PI * 2 - 1.56, 0, 2.35);
+  { const pa = hoodG.attributes.position; for (let i = 0; i < pa.count; i++) { let x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); if (z < 0 && y > 0) { const k = (-z / .34) * (y / .34); y += k * .16; z -= k * .1; } const an = Math.atan2(z, x); const f = 1 + Math.sin(an * 7 + y * 6) * .02 + Math.sin(an * 13) * .008; x *= f; z *= f * 1.12; pa.setXYZ(i, x, y, z); } hoodG.computeVertexNormals(); }
+  const hood = new THREE.Mesh(hoodG, clothM); hood.position.set(0, 1.62, .02); hood.rotation.x = .12; seeker.add(hood);
+  // a thick folded rim around the hood opening
+  const rimG = new THREE.TorusGeometry(.2, .03, 20, 96); rimG.scale(.9, 1.5, 1); const hoodRim = new THREE.Mesh(rimG, clothM); hoodRim.position.set(0, 1.6, .3); hoodRim.rotation.x = -.08; 
+  const rimRunes = new THREE.Mesh(new THREE.TorusGeometry(.215, .012, 8, 96), runeM); rimRunes.geometry.scale(.9 * .93, 1.5 * .93, 1); rimRunes.position.set(0, 1.6, .335); 
+  // inside the hood: black, with a few slow stars, as if you are looking out into space
+  const voidM = new THREE.MeshBasicMaterial({ color: 0x010104 }); const voidS = new THREE.Mesh(new THREE.SphereGeometry(.27, 32, 24), voidM); voidS.position.set(0, 1.58, .05); voidS.scale.set(.85, 1.3, 1); seeker.add(voidS);
+  const VN = 90, vp = new Float32Array(VN * 3), vc = new Float32Array(VN * 3); for (let i = 0; i < VN; i++) { const a0 = Math.random() * Math.PI * 2, r0 = Math.sqrt(Math.random()) * .17; vp.set([Math.cos(a0) * r0, 1.6 + Math.sin(a0) * r0 * 1.3, .29 + Math.random() * .02], i * 3); vc.set(cols[i % 4], i * 3); }
+  const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.BufferAttribute(vp, 3)); vg.setAttribute('color', new THREE.BufferAttribute(vc, 3));
+  const faceStars = new THREE.Points(vg, new THREE.PointsMaterial({ size: .035, map: dot, vertexColors: true, transparent: true, blending: add, depthWrite: false })); seeker.add(faceStars);
+  const faceGlow = new THREE.Mesh(new THREE.CircleGeometry(.2, 40), new THREE.MeshBasicMaterial({ map: dot, color: 0x5a3cff, transparent: true, opacity: .2, blending: add, depthWrite: false })); faceGlow.scale.y = 1.3; faceGlow.position.set(0, 1.6, .3); seeker.add(faceGlow);
+  // a bigger, deeper hood: gather its parts and scale them up together
+  { const H = new THREE.Group(); H.position.set(0, 1.42, .02); seeker.add(H); [hood, voidS, faceStars, faceGlow].forEach(o => { o.position.y -= 1.42; o.position.z -= .02; H.add(o); }); H.scale.set(1.42, 1.42, 1.3);
+    // the front of the hood droops forward and down, hiding the top half of where a face would be
+    const browG = new THREE.SphereGeometry(.31, 96, 48, Math.PI / 2 - 1.15, 2.3, 0, 1.3);
+    { const pa = browG.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), an = Math.atan2(z, x); const f = 1 + Math.sin(an * 9 + y * 8) * .018; pa.setXYZ(i, x * f, y, z * f * 1.15); } browG.computeVertexNormals(); }
+    const brow = new THREE.Mesh(browG, clothM); brow.position.set(0, .19, .07); brow.rotation.x = .55; brow.scale.set(1.02, .95, 1); H.add(brow);
+    const browEdge = new THREE.Mesh(new THREE.TorusGeometry(.262, .022, 12, 64, 2.3), clothM); browEdge.rotation.set(Math.PI / 2 + .55 + 1.05, 0, Math.PI / 2 - 1.15); browEdge.position.set(0, .19, .07); H.add(browEdge);
+    // a deep shadow under the brim
+    const shade = new THREE.Mesh(new THREE.CircleGeometry(.2, 40), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .85 })); shade.scale.set(.95, .55, 1); shade.position.set(0, .3, .27); H.add(shade);
+    faceStars.position.y -= .07; faceGlow.position.y -= .06; faceGlow.scale.y = .9; }
+  // a rope belt with a knot and two hanging cords
+  const ropeTex = ctex(256, 32, (x, w, h) => { x.fillStyle = '#5a4a2e'; x.fillRect(0, 0, w, h); x.strokeStyle = '#2a2014'; x.lineWidth = 3; for (let i = -h; i < w; i += 9) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + h, h); x.stroke(); } }); ropeTex.repeat.set(8, 1);
+  const ropeM = new THREE.MeshStandardMaterial({ map: ropeTex, bumpMap: ropeTex, bumpScale: 3, roughness: .95 });
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(.475, .026, 14, 120), ropeM); belt.rotation.x = Math.PI / 2; belt.position.y = .22; belt.scale.set(1, 1.02, 1); seeker.add(belt);
+  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(.035, .016, 64, 10, 2, 3), ropeM); knot.position.set(.12, .22, .47); seeker.add(knot);
+  [[.1, .02], [.15, -.03]].forEach(([x0, rz]) => { const cord = new THREE.Mesh(new THREE.CylinderGeometry(.013, .013, .55, 10), ropeM); cord.position.set(x0, -.06, .5); cord.rotation.z = rz; seeker.add(cord); const tassel = new THREE.Mesh(new THREE.ConeGeometry(.028, .09, 12), ropeM); tassel.position.set(x0 - rz * .3, -.36, .5); seeker.add(tassel); });
+  // a clasp at the throat: a green stone that holds a tiny galaxy
+  const clasp = new THREE.Mesh(new THREE.OctahedronGeometry(.045, 1), new THREE.MeshStandardMaterial({ color: 0x2aff8a, emissive: 0x18c060, emissiveIntensity: 1.6, roughness: .15, metalness: .3 })); clasp.position.set(0, 1.2, .37); clasp.scale.set(1, 1.3, .6); seeker.add(clasp);
+  const claspRing = new THREE.Mesh(new THREE.TorusGeometry(.058, .009, 10, 40), new THREE.MeshStandardMaterial({ color: 0xc8b070, metalness: .9, roughness: .3 })); claspRing.position.copy(clasp.position); claspRing.position.z += .005; seeker.add(claspRing);
+  // the hem never touches anything: it comes apart into drifting green and white stardust
+  const HN = 420, hpz = new Float32Array(HN * 3), hc = new Float32Array(HN * 3), hv = [];
+  for (let i = 0; i < HN; i++) { hv.push({ a: Math.random() * 7, y: -1.4 - Math.random() * 1.2, sp: .15 + Math.random() * .35, r: .7 + Math.random() * .15 }); hc.set(i % 3 ? [.6, 1, .75] : [1, 1, 1], i * 3); }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hpz, 3)); hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
+  const hemDust = new THREE.Points(hg, new THREE.PointsMaterial({ size: .05, map: dot, vertexColors: true, transparent: true, opacity: .8, blending: add, depthWrite: false })); hemDust.frustumCulled = false; seeker.add(hemDust);
+  // a faint halo behind the hood, and light on the cloth
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .012, 10, 120), new THREE.MeshBasicMaterial({ color: 0xc8ffd8, transparent: true, opacity: .55, blending: add, depthWrite: false })); ring.position.set(0, 1.75, -.55); ring.scale.setScalar(1.35); seeker.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.9, .01, 8, 160), new THREE.MeshBasicMaterial({ color: 0x8fb0ff, transparent: true, opacity: .22, blending: add, depthWrite: false })); ring2.position.set(0, .4, -.8); ring2.rotation.x = .25; seeker.add(ring2);
+  const rim = faceGlow;
+  const key = new THREE.PointLight(0xfff1dc, 6.5, 12, 1.5); key.position.set(-2.2, 3.4, 3.2); seeker.add(key);
+  const back = new THREE.PointLight(0x5aff9a, 7, 8, 1.4); back.position.set(.4, 2.2, -1.6); seeker.add(back);
+  // stars orbiting all around it
+  const ON = 500, op = new Float32Array(ON * 3), oc = new Float32Array(ON * 3), ov = [];
+  for (let i = 0; i < ON; i++) { ov.push({ a: Math.random() * 7, r: 1.1 + Math.random() * 1.6, y: -1.8 + Math.random() * 4.2, s: (.2 + Math.random() * .5) * (Math.random() < .5 ? 1 : -1) }); oc.set(cols[i % 4], i * 3); }
+  const og = new THREE.BufferGeometry(); og.setAttribute('position', new THREE.BufferAttribute(op, 3)); og.setAttribute('color', new THREE.BufferAttribute(oc, 3));
+  const orbit = new THREE.Points(og, new THREE.PointsMaterial({ size: .07, map: dot, vertexColors: true, transparent: true, blending: add, depthWrite: false })); orbit.frustumCulled = false; seeker.add(orbit);
+  const sl = new THREE.PointLight(0xc8ffdc, 6, 10, 1.6); sl.position.set(0, .5, 1.5); seeker.add(sl);
+  // Pepper, built the same way as in The Quiet Floor, sitting
+  const pep = saltModel(true, {});
+  pep.g.position.set(-1.05, 0, -3.7); pep.g.rotation.y = .35; g.add(pep.g);
+  pep.body.rotation.x = -.5; pep.body.position.set(0, .16, -.12);
+  pep.legs.forEach(l => { if (l.front) { l.hip.rotation.x = .5; } else { l.hip.rotation.x = -1.25 + .5; l.knee.rotation.x = 1.9; } });
+  pep.head.rotation.x = .38;
+  const pl = new THREE.PointLight(0xfff2e0, 9, 7, 1.6); pl.position.set(-.6, 2, -2.6); g.add(pl);
+  g.add(new THREE.AmbientLight(0x6070a0, .55));
+  return { g, seeker, ring, ring2, rim, orbit, op, ov, ON, og, pep, sky, sway, hemDust, hpz, hv, HN, hg, faceStars };
+})();
+const SEEK_LINES = [
+  ['', 'The lobby lights fold in on themselves. When they unfold, there is no lobby. No floor. No walls. <b>Only stars.</b>', 6],
+  ['', 'In front of you, a tall figure in a <b>dark green hooded robe</b> floats above nothing. Under the hood there is no face, only deep space and a few slow stars. The bottom of its robe never ends. It just comes apart into stardust. <b>The Seeker.</b>', 8],
+  ['', 'And next to it, sitting the way he always sat, with a white spot right on top of his head... <b>Pepper.</b>', 6],
+  ['s', 'Here. Speak to him, pure child.', 4.5],
+  ['s', 'You are a good-souled person.', 4.5],
+  ['p', 'Hi, Theo. You got big.', 4.5],
+  ['t', 'Pepper? ...Is it really you?', 4.5],
+  ['p', 'It is really me. I can talk here. I always wanted to tell you things.', 6],
+  ['p', 'You came back for my sister. You got her out. I watched the whole thing. I was so proud I could not sit still. I am still not sitting still.', 8],
+  ['t', 'I miss you, buddy. Every day.', 4.5],
+  ['p', 'I know. I am never far. I am in the stars now. Look up sometimes.', 6],
+  ['p', 'Take care of Salt. She is smarter than me, and she will tell you so. A lot.', 6],
+  ['p', '...Good boy, Theo.', 5],
+  ['s', 'That is all the time I can give. Go home now.', 5],
+  ['', 'Pepper wags his tail one more time. Then the stars fold back up around you, gently, like a blanket.', 6],
+];
+function seekLine(i) {
+  SEEK.i = i; SEEK.lineT = 0;
+  if (i >= SEEK_LINES.length) { SEEK.on = false; finishWin(); return; }
+  const [who, text, dur] = SEEK_LINES[i]; SEEK.speaking = who;
+  const tag = who === 's' ? '<span style="color:#c9b6ff;font-weight:bold;letter-spacing:.08em">THE SEEKER:</span> <i style="color:#e8e0ff">"' + text + '"</i>'
+    : who === 'p' ? '<span style="color:#ffcf8a;font-weight:bold;letter-spacing:.08em">PEPPER:</span> <i style="color:#fff1dc">"' + text + '"</i>'
+    : who === 't' ? '<span style="color:#9fd3ee;font-weight:bold;letter-spacing:.08em">THEO:</span> <i>"' + text + '"</i>' : text;
+  say(tag + '<br><span style="opacity:.45;font-size:12px">tap or press E to go on</span>', dur + 30); SEEK.dur = dur;
+}
+function startSeeker() {
+  SEEK.on = true; SEEK.t = 0; frozen = true;
+  WORLD.visible = false; SEEKS.g.visible = true; scene.fog = null; scene.background = new THREE.Color(0x020108);
+  if (torchOn) { torchOn = false; torch.intensity = 0; }
+  P.x = 0; P.z = 0; P.eye = 1.65; P.yaw = 0; P.pitch = -.02; P.shake = 0;
+  ['hud', 'hint', 'dot', 'red', 'slits'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
+  seekLine(0);
+}
+function seekTick(dt) {
+  SEEK.t += dt; SEEK.lineT += dt; const t = SEEK.t, S = SEEKS;
+  P.x = 0; P.z = 0; P.yaw = Math.sin(t * .15) * .03; P.pitch = -.02 + Math.sin(t * .2) * .015;
+  S.seeker.position.y = 2.2 + Math.sin(t * .9) * .1; S.seeker.rotation.y = Math.sin(t * .3) * .12;
+  S.ring.rotation.z += dt * .4; S.ring2.rotation.z -= dt * .25; S.sky.rotation.y += dt * .004;
+  const talkS = SEEK.speaking === 's' ? 1 : 0; S.ring.material.opacity = .45 + talkS * (.35 + Math.sin(t * 9) * .1); S.rim.material.opacity = .18 + talkS * (.25 + Math.sin(t * 7) * .08);
+  for (let i = 0; i < S.ON; i++) { const o = S.ov[i]; o.a += dt * o.s; S.op[i * 3] = Math.cos(o.a) * o.r; S.op[i * 3 + 1] = o.y + Math.sin(t + i) * .05; S.op[i * 3 + 2] = Math.sin(o.a) * o.r * .7; }
+  S.og.attributes.position.needsUpdate = true;
+  S.sway.value = t;
+  for (let i = 0; i < S.HN; i++) { const h = S.hv[i]; h.y -= dt * h.sp; h.a += dt * .2; if (h.y < -2.7) { h.y = -1.38; h.a = Math.random() * 7; } const k = (-1.38 - h.y); S.hpz[i * 3] = Math.cos(h.a) * (h.r + k * .25); S.hpz[i * 3 + 1] = h.y; S.hpz[i * 3 + 2] = Math.sin(h.a) * (h.r + k * .25); }
+  S.hg.attributes.position.needsUpdate = true; S.faceStars.rotation.z = Math.sin(t * .2) * .2;
+  const p = S.pep, talkP = SEEK.speaking === 'p';
+  p.jaw.rotation.x = talkP ? .12 + Math.abs(Math.sin(t * 11)) * .22 : .03;
+  p.tailRoot.rotation.z = Math.sin(t * (SEEK.i === 8 || SEEK.i >= 14 ? 14 : 6)) * (SEEK.i === 8 || SEEK.i >= 14 ? .7 : .3);
+  p.head.rotation.y = talkP ? Math.sin(t * 1.3) * .08 : -.15 + Math.sin(t * .5) * .05;
+  if (SEEK.lineT > SEEK.dur) seekLine(SEEK.i + 1);
+}
+function seekNext() { if (SEEK.on && SEEK.lineT > .6) seekLine(SEEK.i + 1); }
+addEventListener('keydown', e => { if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') seekNext(); });
+addEventListener('pointerdown', () => seekNext());
+
 // ---------- endings ----------
 function win() {
   if (won) return; won = true;
   try { localStorage.setItem('lt_done', '1'); } catch (e) {}
+  fadeTo(startSeeker, 900);
+}
+function finishWin() {
   fadeTo(() => endScreen('THE LAB TERROR · THE END', 'Salt goes home',
-    'The front doors slide open. It is the middle of the day, and the street is full of people who have no idea what just happened inside.<br><br>Dr. Wren comes out behind you, blue badge and all. Salt sits on your foot and will not move.<br><br><i>"She picked you,"</i> Dr. Wren says. <i>"Just like her brother did."</i> She pulls the adoption papers for Salt out of her coat, signs them against the wall, and stamps them: <b>ADOPTED</b>.<br><br>Salt is going home with Theo.<br><br>Salt looks up at you. <i>"Pepper would have liked this,"</i> she says.<br><br>High up on floor 10, something is still awake.',
+    'The stars fade, and you are standing at the front doors again. They slide open. It is the middle of the day, and the street is full of people who have no idea what just happened inside.<br><br>Dr. Wren comes out behind you, blue badge and all. Salt sits on your foot and will not move.<br><br><i>"She picked you,"</i> Dr. Wren says. <i>"Just like her brother did."</i> She pulls the adoption papers for Salt out of her coat, signs them against the wall, and stamps them: <b>ADOPTED</b>.<br><br>Salt is going home with Theo.<br><br>Salt looks up at you. <i>"Pepper would have liked this,"</i> she says.<br><br>High up on floor 10, something is still awake.',
     'Play again from Level 1', () => location.href = 'index.html')); $('lore').style.display = 'inline-block';
 }
 function endScreen(pre, h, p, btn, fn) {
@@ -1103,6 +1271,7 @@ function frame(dt) {
   for (const l of lamps) { if (l.fl > .7) { const f = R() < .05 ? .1 : 1; l.L.intensity = l.base * f; l.pm.emissiveIntensity = 1.4 * f; } }
   TX.noise.offset.set(R(), R());
   for (const b of bubbles) { if (b.b) { let y = b.b.position.y + b.sp * (1 / 60); if (y > 2.15) y = .5; b.b.position.y = y; } else b.sil.rotation.y = Math.sin(T * .3 + b.ph) * .4; }
+  if (SEEK.on) seekTick(dt);
   const bob = Math.sin(P.bob) * (P.run ? .045 : .025), sh = P.shake || 0;
   camera.position.set(K * P.x + (R() - .5) * sh, P.eye + bob + (R() - .5) * sh, K * P.z + (R() - .5) * sh);
   camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ');
@@ -1184,7 +1353,7 @@ function present(t) {
   pa.needsUpdate = true;
   composer.render();
 }
-window.__tg = { P, C, D, F, FIN, CC, FAKE, SALT, WREN, frame, keys, things, solids, route, regionOf, los, lockers, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera };
+window.__tg = { win, SEEK, SEEKS, P, C, D, F, FIN, CC, FAKE, SALT, WREN, frame, keys, things, solids, route, regionOf, los, lockers, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera };
 </script>
 <script>window.TOUCH_CFG = {"look": 1, "help": "<b>Left thumb</b> walk &nbsp; <b>Right thumb</b> look &nbsp; <b>USE</b> use, read, hide &nbsp; <b>LIGHT</b> flashlight &nbsp; <b>RUN</b> run on/off &nbsp; <b>CROUCH</b> crouch", "buttons": [{"label": "USE", "code": "KeyE", "key": "e"}, {"label": "LIGHT", "code": "KeyF", "key": "f"}, {"label": "RUN", "code": "ShiftLeft", "key": "Shift", "toggle": true}, {"label": "CROUCH", "code": "KeyC", "key": "c"}]};</script>
 <script>/* Touch controls for The Black Screen Games (built for a 720p phone held sideways).
