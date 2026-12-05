@@ -56,7 +56,7 @@
   <button class="btn sec" id="gfx">Graphics: Standard</button>
   <button class="btn" id="go">Start Level 3</button>
   <a class="btn sec" id="loreS" href="archive.html" style="display:none;text-decoration:none">Read the Halvern Archive</a>
-  <script>try { if (localStorage.getItem('lt_done') === '1') document.getElementById('loreS').style.display = 'inline-block'; } catch (e) {}</script>
+  <script>try { if (localStorage.getItem('lt_done') === '1' || localStorage.getItem('lt_archive') === '1') document.getElementById('loreS').style.display = 'inline-block'; } catch (e) {}</script>
   <button class="btn sec" id="restart" style="display:none">Start the level over</button>
   <p style="font-size:13px;color:#777">Rated M &middot; best with headphones</p>
 </div>

@@ -55,8 +55,8 @@
   <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>C</b> crouch &nbsp; <b>F</b> flashlight &nbsp; <b>E</b> use / read</div>
   <button class="btn sec" id="gfx">Graphics: Standard</button>
   <button class="btn" id="go">Start Level 1</button>
-  <a class="btn sec" id="lore" href="archive.html" style="display:none;text-decoration:none">Read the Halvern Archive</a>
-  <script>try { if (localStorage.getItem('lt_done') === '1') document.getElementById('lore').style.display = 'inline-block'; } catch (e) {}</script>
+  <a class="btn sec" id="lore" href="archive.html" style="display:inline-block;text-decoration:none">&#128274; The Halvern Archive</a>
+  <script>try { if (localStorage.getItem('lt_done') === '1' || localStorage.getItem('lt_archive') === '1') document.getElementById('lore').innerHTML = 'Read the Halvern Archive'; } catch (e) {}</script>
   <button class="btn sec" id="restart" style="display:none">Start the level over</button>
   <p style="font-size:13px;color:#777">Rated M &middot; best with headphones</p>
 </div>
@@ -311,7 +311,7 @@ for (let i = 0; i < 4; i++) {
 }
 const DENS = [
   ['G-51 · BRAMBLE', 'fox · safe so far', 'L', 0, 0xb5652e], ['G-52 · OTIS', 'crow · safe so far', 'R', 0, 0x222222], ['G-53 · MAPLE', 'cat · watching', 'L', 1, 0xc89a5a], ['G-54 · JUNO', 'rabbit · safe so far', 'R', 1, 0xe8e2d6],
-  ['G-55 · BISCUIT', 'goat · watching', 'L', 2, 0xd8cdb8], ['G-56 · TULLY', 'owl · safe so far', 'R', 2, 0x8a6a48], ['G-57 · HAZEL', 'hedgehog · watching', 'L', 3, 0x6e5a48], ['G-58', 'empty · moved down to floor 3', 'R', 3, 0],
+  ['G-55 · BISCUIT', 'goat · watching', 'L', 2, 0xd8cdb8], ['G-56 · TULLY', 'owl · safe so far', 'R', 2, 0x8a6a48], ['G-57 · HAZEL', 'hedgehog · watching', 'L', 3, 0x6e5a48], ['G-59', 'empty · moved down to floor 3', 'R', 3, 0],
 ];
 const sleepers = [];
 for (const [name, kind, side, i, col] of DENS) {
@@ -609,7 +609,7 @@ function updObj() {
     else if (!F.recOpen) t = F.hasCard ? 'Open the records room with Dr. Wren\'s keycard.' : F.recTried ? 'Dr. Wren\'s keycard should be in her office, by the elevators.' : 'The records room is at the end of the lab. Pepper\'s file might be in there.';
     else t = 'Find Pepper\'s file.';
   } else if (!F.binderRead) t = 'Find the safety breach procedure in Dr. Wren\'s office.';
-  else if (!F.fuel) t = 'The generator needs fuel. There is a fuel can stored in the empty den, G-58.';
+  else if (!F.fuel) t = 'The generator needs fuel. There is a fuel can stored in the empty den, G-59.';
   else if (!F.genOn) t = 'Start the backup generator at the end of the lab.';
   else if (!F.trapped) t = F.callOn ? 'When it is all the way inside the pod, pull the DOOR lever.' : 'Press CALL on the capture pod.';
   else if (!F.sent) t = 'Press SEND to put it back on floor 6.';
