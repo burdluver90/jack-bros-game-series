@@ -51,6 +51,7 @@
 <div id="start" class="screen">
   <div class="pre">THE BLACK SCREEN GAMES · THE DARK SHIFT</div>
   <h1>LEVEL 1 · FLOOR 9</h1>
+  <div style="font:bold 15px 'Courier New',monospace;letter-spacing:.3em;color:#ff6a50;margin:.2rem 0 .9rem;text-shadow:0 0 10px #ff6a50">THE YEAR 2017</div>
   <p><b>March 2017.</b> Forty-seven years before the breach. <b>Joseph Jack</b> is 25, and his wife is going to have their first baby in three months. He has worked at the Halvern Institute in Bear City for <b>two years</b>, in the creation labs on floor 1... until he got caught making an animal he was not supposed to make.</p>
   <p>Now he has been moved to the job nobody wants: <b>night containment on floors 9 and 10</b>, alone, while everyone else is asleep. Tonight he starts on <b>floor 9, the joining floor</b>. There is a storm coming.</p>
   <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>C</b> crouch &nbsp; <b>F</b> flashlight &nbsp; <b>E</b> use / read</div>
@@ -65,6 +66,7 @@
   <p id="endP"></p>
   <button class="btn" id="again"></button>
 </div>
+
 
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">
@@ -197,7 +199,6 @@ function emLight(x, z) {
   const bm = M({ color: 0x330000, emissive: 0xff2a14, emissiveIntensity: 0 });
   const b = new THREE.Mesh(new THREE.BoxGeometry(.3, .12, .18), bm); b.position.set(x, H - .07, z); scene.add(b);
   emerg.push({ L, bm });
-}
 
 // ---------- FLOOR 9 · THE JOINING FLOOR · 2017 (x 0..30, z 0..22) ----------
 TX.lino = ctex(512, 512, (g, w, h) => { const s = w / 8; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? rgb([92, 110, 96], R() * 10 - 5) : rgb([170, 176, 152], R() * 10 - 5); g.fillRect(i * s, j * s, s, s); } speckle(g, w, h, 7000, .07); grime(g, w, h, .2, 50); });
@@ -434,6 +435,7 @@ function buildUnfinished() {
 
 const UF = buildUnfinished(); scene.add(UF.g); unstretch(UF.g);
 
+
 // ---------- audio ----------
 let AC = null, master = null, hum = null, noiseBuf = null, genHum = null;
 function audio() {
@@ -485,7 +487,6 @@ Object.assign(sfx, {
   burst: (pan, v) => { noise(.6, v, 500, .7, pan, 'lowpass'); noise(.3, v * .6, 2200, 1, pan); tone(60, .5, 'sine', v * .6, pan, 0, 35); },
   rumble: (pan, v) => noise(.4, v, 90, .6, pan, 'lowpass'),
   thump: (pan, v) => { tone(72, .18, 'sine', v, pan, 0, 45); noise(.06, v * .5, 300, 1, pan, 'lowpass'); },
-});
 Object.assign(sfx, {
   thunder: v => { noise(3.5, .9 * v, 90, .5, 0, 'lowpass'); noise(1.2, .6 * v, 400, .6, 0, 'lowpass'); tone(38, 2.5, 'sine', .3 * v, 0, 0, 25); },
   flutter: (pan, v) => { for (let i = 0; i < 3; i++) noise(.06, v, 900 + R() * 300, 1.5, pan, 'bandpass', i * .07); },
@@ -706,6 +707,7 @@ function pickThing() {
 }
 function useThing() { if (!playing || dead || frozen) return; if (cur && cur.on()) cur.act(); }
 
+
 // ---------- input ----------
 const keys = {};
 addEventListener('keydown', e => {
@@ -746,7 +748,6 @@ function collide(o, r, stilt = false) {
     if (d2 > 1e-8) { const d = Math.sqrt(d2); o.x = cx + dx / d * r; o.z = cz + dz / d * r; }
     else { const l = o.x - s.x0, rr = s.x1 - o.x, t = o.z - s.z0, b = s.z1 - o.z, m = Math.min(l, rr, t, b); if (m === l) o.x = s.x0 - r; else if (m === rr) o.x = s.x1 + r; else if (m === t) o.z = s.z0 - r; else o.z = s.z1 + r; }
   }
-}
 function movePlayer(dt) {
   edgeTurn(dt);
   let mx = 0, mz = 0;
@@ -826,6 +827,7 @@ $('go').onclick = () => {
   if (!CP) say('Floor 9. 2:10 AM. The freight elevator doors slide shut behind you. It is very quiet. Somewhere, something big is breathing in its sleep.', 6);
 };
 
+};
 // ---------- ULTRA graphics ----------
 try { $('gfx').textContent = 'Graphics: ' + (ULTRA ? 'Ultra' : 'Standard'); $('gfx').onclick = () => { try { localStorage.setItem('lt_gfx', ULTRA ? 'standard' : 'ultra'); } catch (e) {} location.reload(); }; } catch (e) {}
 if (ULTRA) (async () => {
@@ -875,8 +877,8 @@ function present(t) {
   for (let i = 0; i < pa.count; i++) { let x = pa.getX(i), y = pa.getY(i) + .0015, z = pa.getZ(i); if (x - cx > 4) x -= 8; if (x - cx < -4) x += 8; if (y - cy > 2) y -= 4; if (y - cy < -2) y += 4; if (z - cz > 4) z -= 8; if (z - cz < -4) z += 8; pa.setXYZ(i, x, y, z); }
   pa.needsUpdate = true;
   composer.render();
-}
 window.__ds = { MH, UF, P, F, MS, US, frame, keys, things, solids, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera, findPath, get BK() { return BK; }, set BK(v) { BK = v; } };
+</script>
 </script>
 <script>window.TOUCH_CFG = {"look": 1, "help": "<b>Left thumb</b> walk &nbsp; <b>Right thumb</b> look &nbsp; <b>USE</b> use, read, hide &nbsp; <b>LIGHT</b> flashlight &nbsp; <b>RUN</b> run on/off &nbsp; <b>CROUCH</b> crouch", "buttons": [{"label": "USE", "code": "KeyE", "key": "e"}, {"label": "LIGHT", "code": "KeyF", "key": "f"}, {"label": "RUN", "code": "ShiftLeft", "key": "Shift", "toggle": true}, {"label": "CROUCH", "code": "KeyC", "key": "c"}]};</script>
 <script>/* Touch controls for The Black Screen Games (built for a 720p phone held sideways).
@@ -1014,6 +1016,5 @@ window.__ds = { MH, UF, P, F, MS, US, frame, keys, things, solids, get cur() { r
     el.requestFullscreen().then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (x) {} }).catch(() => {});
   }, true);
 })();
-</script>
 </body>
 </html>
