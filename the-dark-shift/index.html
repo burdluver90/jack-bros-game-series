@@ -274,6 +274,8 @@ sign(1, .2, textDraw([['LAB MACHINE', 'bold 46px Courier New', '#fff']], { bg: '
 const machSw = mesh(new THREE.BoxGeometry(.16, .26, .06), MAT.dark, 28.5, 1.45, 4.86); const machLed = mesh(new THREE.BoxGeometry(.06, .06, .02), M({ color: 0x220000, emissive: 0xff3020, emissiveIntensity: 1.5 }), 28.8, 1.6, 4.85);
 // the joining table's clamps, and the lever that closes them
 const clamps = []; for (const x of [16.4, 17.6]) { const c0 = new THREE.Group(); c0.position.set(x, .95, 14.55); scene.add(c0); mesh(new THREE.BoxGeometry(.08, .06, 1.0), MAT.metal, 0, 0, .45, c0); c0.rotation.x = -1.4; clamps.push(c0); }
+// the red emergency case on the lab wall, with one syringe in it
+box(18.9, 14.0, 19.0, 14.8, 1.0, 1.6, M({ color: 0xa01810, roughness: .5 })); sign(.7, .16, textDraw([['EMERGENCY', 'bold 40px Courier New', '#fff']], { bg: '#a01810' }), 18.88, 1.75, 14.4, -Math.PI / 2, 0, 256);
 const clLever = new THREE.Group(); clLever.position.set(18.0, .95, 14.46); scene.add(clLever); mesh(new THREE.CylinderGeometry(.025, .025, .3, 10), MAT.metal, 0, .15, 0, clLever); mesh(new THREE.SphereGeometry(.05, 12, 10), MAT.red, 0, .3, 0, clLever);
 sign(.6, .14, textDraw([['CLAMPS', 'bold 44px Courier New', '#fff']], { bg: '#222' }), 18.0, .82, 14.44, Math.PI, 0, 256);
 box(20.6, .1, 22.6, .3, .8, 2.0, M({ color: 0x4a5048, roughness: .5, metalness: .5 }));
@@ -500,7 +502,7 @@ Object.assign(sfx, {
 
 // ---------- state ----------
 const P = { x: 5, z: 1.6, yaw: Math.PI, pitch: 0, eye: 1.65, crouch: false, run: false, noise: 0, stepT: 0, bob: 0 };
-const F = { checked: false, storm: false, binder: false, lampOn: false, mhIn: false, machine: false, ufIn: false, circuit: false };
+const F = { checked: false, storm: false, binder: false, lampOn: false, mhIn: false, machine: false, ufIn: false, poisoned: false, circuit: false };
 let playing = false, overlay = false, dead = false, frozen = false, deadT = 0, bestCP = CP, won = false, killer = null;
 let BK = 100;
 const timers = [];
@@ -513,6 +515,7 @@ function updObj() {
   else if (!F.binder) t = 'The power is out. Read the red containment binder in the joining lab.';
   else if (!F.mhIn) t = !F.lampOn ? 'Turn on the PEN LAMP in the pumps and power room.' : 'Turn your light off. When the Moth Hound flies into its pen, pull the SHUTTER lever.';
   else if (!F.ufIn) t = !F.machine ? 'Switch on the LAB MACHINE in the pumps and power room.' : 'Be silent. When it climbs back onto the joining table, close the TABLE CLAMPS.';
+  else if (!F.poisoned) t = 'It is clamped to the table. Take the syringe from the red emergency case and give it the poison.';
   else if (!F.circuit) t = 'Reset the MAIN CIRCUIT in the control room before the backup runs out.';
   else t = 'Take the freight elevator up to floor 10.';
   $('obj').textContent = t;
@@ -599,6 +602,7 @@ function updateUF(dt) {
   const d = Math.hypot(P.x - US.x, P.z - US.z); let sp = 0;
   if (US.state === 'table') { ufOnTable(T, US.wake); return; }
   if (US.state === 'in') { ufOnTable(T, false); UF.head.rotation.z = Math.sin(T * 1.3) * .08; return; }
+  if (US.state === 'dead') { const k = Math.min(1, (T - US.deadT) / 3); ufOnTable(T, k < .6); UF.jaw.rotation.x = .7 + k * .3; UF.head.rotation.set(0, 0, k * .6); UF.sLegs.forEach(l => { l.up.rotation.x = -k * .9; }); return; }
   // it listens: footsteps carry further to it than to anything else
   const hears = P.noise > 0 && d < P.noise * 1.3;
   if (hears) { if (US.mem <= 0) { sfx.clicks(panTo(US.x, US.z), .6); } US.mem = 4; US.hx = P.x; US.hz = P.z; }
@@ -647,8 +651,8 @@ function resetCircuit() {
 function win() {
   if (won) return; won = true;
   fadeTo(() => endScreen('LEVEL 1 COMPLETE · FLOOR 9', 'Floor 10 called',
-    'Floor 9 is quiet again. The Moth Hound is asleep under its purple lamp. On the joining table, the machine is still sewing, slowly, and the Unfinished lies under it without moving.<br><br>Nobody ever finds Dr. Pell. Only his glasses.<br><br>But floor 10 called the elevator, and nobody on floor 10 has ever called the night staff before.<br><br>Joseph Jack steps into the freight elevator. The doors close. The button for <b>10</b> is already lit.<br><br><b>Level 2 · Floor 10 is coming next.</b>',
-    'Play again', () => location.href = location.pathname));
+    'Floor 9 is quiet again. The Moth Hound is asleep under its purple lamp. On the joining table, the Unfinished lies under the stopped machine, and it will never move again.<br><br>Nobody ever finds Dr. Pell. Only his glasses.<br><br>But floor 10 called the elevator, and nobody on floor 10 has ever called the night staff before.<br><br>Joseph Jack steps into the freight elevator. The doors close. The button for <b>10</b> is already lit.',
+    'Play Level 2 · Floor 10', () => location.href = 'floor10.html'));
 }
 function endScreen(pre, h, p, btn, fn) {
   playing = false; $('endPre').textContent = pre; $('endH').textContent = h; $('endP').innerHTML = p; $('again').textContent = btn; $('again').onclick = fn;
@@ -678,7 +682,11 @@ thing(21.6, 1.4, .35, 'Switch on the PEN LAMP', () => { F.lampOn = true; uvM.emi
 thing(7.3, 1.4, 9.86, 'Pull the SHUTTER lever', pullShutter, () => F.lampOn && !F.mhIn && shutter.userData.s.on === false);
 thing(28.5, 1.45, 4.86, 'Switch on the LAB MACHINE', () => { F.machine = true; machLed.material.emissive.set(0x33ff66); sfx.clunk(); sfx.whir(); updObj(); say('Down the hall in the joining lab, the big sewing machine <b>whirs to life</b>. Somewhere in the dark, something stops moving... and turns toward the sound.', 5); }, () => F.binder && !F.machine);
 thing(18.0, 1.1, 14.4, 'Close the TABLE CLAMPS', closeClamps, () => F.machine && !F.ufIn, 2.4);
-thing(19.25, 1.6, .3, 'Reset the MAIN CIRCUIT', () => { if (!F.mhIn || !F.ufIn) { sfx.deny(); say('The lever will not move. <b>A pen is still open.</b>', 3); return; } resetCircuit(); }, () => F.storm && !F.circuit);
+thing(17, 1.1, 14.2, 'Give it the poison', () => { F.poisoned = true; US.state = 'dead'; US.deadT = T; if (labArm) anim(1, k => labArm.position.y = H - .25 + k * .25); sfx.rasp(panTo(17, 15), .5); updObj();
+  say('Joseph takes the syringe out of the red emergency case. His hands are shaking. He finds a gap between the stitches, and pushes the plunger all the way down.', 6);
+  later(6.2, () => { sfx.crack(panTo(17, 15), .6); say('It shudders. Every spider leg curls in. The long jaw slowly closes. <b>Then it is still.</b>', 5); });
+  later(11.5, () => say('Joseph stands there for a long time. Then, under his breath: <i>"Damn this company... and all of the terror it creates."</i>', 6.5)); }, () => F.ufIn && !F.poisoned, 2.4);
+thing(19.25, 1.6, .3, 'Reset the MAIN CIRCUIT', () => { if (!F.mhIn || !F.ufIn || !F.poisoned) { sfx.deny(); say('The lever will not move. <b>A pen is still open.</b>', 3); return; } resetCircuit(); }, () => F.storm && !F.circuit);
 thing(15.6, .3, 16.2, "Dr. Pell's notebook", () => paper(PAPERS.notebook), () => AFTER.visible, 2.2);
 thing(16.2, .3, 16.6, "Dr. Pell's glasses", () => say('His glasses, one lens cracked. The straps on the table are <b>snapped clean through</b>. There is no sign of Dr. Pell. Only one shoe, over by the shelves.', 5.5), () => AFTER.visible, 2.2);
 thing(15, 1, 15, 'Joining table', () => say('A steel table with straps, and a machine overhead like a giant sewing machine. Spools of thick black thread. You decide not to think about it.', 5));
