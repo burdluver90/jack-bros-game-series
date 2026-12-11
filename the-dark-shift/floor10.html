@@ -740,9 +740,18 @@ function present(t) {
 // ---------- graphics: Low / Standard / Ultra ----------
 (() => {
   let Q = 'standard'; try { Q = ULTRA ? 'ultra' : (localStorage.getItem('ds_gfx') === 'low' ? 'low' : 'standard'); } catch (e) {}
-  if (Q === 'low') {   // faster: lower resolution, no shadows
-    renderer.setPixelRatio(renderer.getPixelRatio() * .6); renderer.setSize(innerWidth, innerHeight);
+  if (Q === 'low') {   // much faster: chunky low resolution, no shadows, simple flat materials, thicker fog
+    renderer.setPixelRatio(Math.min(1, renderer.getPixelRatio()) * .68); renderer.setSize(innerWidth, innerHeight);
     renderer.shadowMap.enabled = false;
+    const cache = new Map();
+    scene.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const swap = m => { if (!m || !m.isMeshStandardMaterial) return m; if (cache.has(m)) return cache.get(m);
+        const n = new THREE.MeshLambertMaterial({ map: m.map, color: m.color, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaMap: m.alphaMap, vertexColors: m.vertexColors, depthWrite: m.depthWrite });
+        cache.set(m, n); return n; };
+      o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
+    });
+    scene.fog.density *= 1.3;
   }
   const NAME = { low: 'Low', standard: 'Standard', ultra: 'Ultra' }, NEXT = { low: 'standard', standard: 'ultra', ultra: 'low' };
   const btn = $('gfx'); btn.textContent = 'Graphics: ' + NAME[Q];
