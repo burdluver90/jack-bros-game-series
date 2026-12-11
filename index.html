@@ -34,6 +34,20 @@ h1{margin:0}
 .quiet .play{background:#d9b48a;color:#140c06}
 .quiet .play:hover,.quiet .play:focus-visible{background:#f0d2ac}
 .quiet .num{position:absolute;top:1rem;right:1.2rem;font:bold 1.4rem "Courier New",monospace;color:#ff3b2a;text-shadow:0 0 12px #ff2a10;opacity:.85}
+/* The Dark Shift: a dark green Dark Lab hall in red emergency light, 2017 */
+.shift{background:
+  radial-gradient(ellipse 60% 30% at 50% 0%,rgba(255,30,20,.32),transparent 70%),
+  radial-gradient(ellipse 10% 16% at 50% 52%,rgba(255,190,80,.45),transparent 70%),
+  repeating-linear-gradient(90deg,#141c14 0 40px,#182218 40px 80px);
+  border-color:#3e2a22;box-shadow:0 0 60px rgba(255,40,30,.14)}
+.shift::before{background:radial-gradient(ellipse at 50% 55%,transparent 22%,rgba(0,0,0,.84) 78%)}
+.shift .tag{color:#ff5a48;text-shadow:0 0 10px rgba(255,60,40,.7)}
+.shift h2{color:#dfe8d8;letter-spacing:.08em}
+.shift .sub{color:#b8c8a0}
+.shift .blurb{color:#d0d8c8}
+.shift .play{background:#c8d8b8;color:#0e140c}
+.shift .play:hover,.shift .play:focus-visible{background:#e8f4d8}
+.shift .num{position:absolute;top:1rem;right:1.2rem;font:bold 1.4rem "Courier New",monospace;color:#ff6a50;text-shadow:0 0 12px #ff2a10;opacity:.9}
 /* The Lab Terror: a cold lab corridor under a red alarm light, with a tall floor number */
 .terror{background:
   radial-gradient(ellipse 70% 35% at 50% 0%,rgba(255,45,30,.38),transparent 70%),
@@ -85,6 +99,16 @@ a.jcard:hover,a.jcard:focus-visible{border-color:#fff;transform:translateY(-2px)
 <section class="series">
 <h1 class="bsg-title">THE BLACK SCREEN GAMES</h1>
 <p class="bsg-sub">HORROR</p>
+
+<div class="card shift">
+<span class="num">2017</span>
+<p class="tag">NEW · PREQUEL</p>
+<h2>THE DARK SHIFT</h2>
+<p class="sub">Level 1 out now</p>
+<p class="blurb">Thirty years before The Lab Terror. Joseph Jack, Theo's grandfather, works the night shift on Halvern's most dangerous floors. Tonight, a storm hits, and every lock runs on one circuit.</p>
+<a class="play" href="the-dark-shift/">Play now</a>
+<p class="rating">RATED M</p>
+</div>
 
 <div class="card terror">
 <span class="num">5</span>
