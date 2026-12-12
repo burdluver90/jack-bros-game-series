@@ -814,7 +814,7 @@ function buildCut() {
     const eyeM = new THREE.MeshPhysicalMaterial({ color: 0x140a06, roughness: .06, clearcoat: 1 }), shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const body = A(new THREE.CapsuleGeometry(.085, .13, 12, 22), fur, 0, .085, -.1, g); body.rotation.x = Math.PI / 2;
     A(new THREE.SphereGeometry(.08, 18, 14), cream, 0, .1, .035, g).scale.set(.95, 1, .8);
-    [-1, 1].forEach(s => { A(new THREE.CapsuleGeometry(.024, .09, 8, 12), fur, s * .05, .025, .1, g).rotation.x = Math.PI / 2; A(new THREE.SphereGeometry(.03, 14, 10), cream, s * .05, .026, .155, g).scale.set(1, .8, 1.15); A(new THREE.SphereGeometry(.058, 14, 12), fur, s * .085, .055, -.17, g).scale.set(.7, 1, 1.2); });
+    const legs = []; [-1, 1].forEach(s => { const lg = new THREE.Group(); lg.position.set(s * .05, .025, .05); lg.rotation.order = 'YXZ'; g.add(lg); legs.push(lg); A(new THREE.CapsuleGeometry(.024, .09, 8, 12), fur, 0, 0, .05, lg).rotation.x = Math.PI / 2; A(new THREE.SphereGeometry(.03, 14, 10), cream, 0, .001, .105, lg).scale.set(1, .8, 1.15); A(new THREE.SphereGeometry(.058, 14, 12), fur, s * .085, .055, -.17, g).scale.set(.7, 1, 1.2); });
     const tail = new THREE.Group(); tail.position.set(0, .1, -.25); g.add(tail); A(new THREE.CapsuleGeometry(.017, .12, 6, 10), fur, 0, .05, -.04, tail).rotation.x = -.7; A(new THREE.SphereGeometry(.024, 10, 8), cream, 0, .105, -.085, tail);
     const head = new THREE.Group(); head.position.set(0, .18, .06); g.add(head);
     A(new THREE.SphereGeometry(.09, 24, 20), fur, 0, .03, 0, head).scale.set(1.06, .95, .95);
@@ -828,7 +828,7 @@ function buildCut() {
       const lid = new THREE.Group(); lid.position.set(s * .041, .045, .073); lid.rotation.y = s * .42; head.add(lid); A(new THREE.SphereGeometry(.021, 18, 14), fur, 0, 0, 0, lid); const ln = A(new THREE.TorusGeometry(.0135, .0019, 6, 16, Math.PI), M({ color: 0x2a1610 }), 0, .004, .0165, lid); ln.rotation.z = Math.PI; ln.castShadow = false; lids.push(lid);
     });
     const ears = [-1, 1].map(s => { const e = new THREE.Group(); e.position.set(s * .06, .085, -.01); head.add(e); A(new THREE.SphereGeometry(.1, 22, 16), fur, 0, .075, 0, e).scale.set(.8, 1.0, .17); A(new THREE.SphereGeometry(.085, 20, 14), pink, 0, .07, .011, e).scale.set(.68, .95, .1); const tip = new THREE.Group(); tip.position.set(s * .012, .145, .004); tip.rotation.set(1.75, 0, -s * .25); e.add(tip); A(new THREE.SphereGeometry(.066, 18, 14), fur, 0, .035, 0, tip).scale.set(.86, 1, .2); e.userData.tip = tip; return e; });
-    const t = { g, head, tail, ears, lids, ear: 0, look: 0, turn: 0, shut: 0, wag: 0 };
+    const t = { legs, g, head, tail, ears, lids, ear: 0, look: 0, turn: 0, shut: 0, wag: 0 };
     t.pose = time => {
       ears.forEach((e, i) => { const s = i ? 1 : -1, dn = 1 - t.ear; e.rotation.set(dn * .25, s * .25 * t.ear, -s * (.5 + dn * 1.75 + Math.sin(time * 2.1 + i) * .03)); e.userData.tip.rotation.x = 1.75 - Math.max(0, t.ear) * .55; });
       head.rotation.set(-t.look, t.turn, Math.sin(time * .8) * .04);
@@ -905,6 +905,46 @@ function buildCut() {
   const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xe8dcc4, size: .007, transparent: true, opacity: .75, depthWrite: false })); dust.frustumCulled = false; lab.add(dust);
   dust.userData.drop = () => { for (let i = 0; i < dustN; i++) dp[i * 3 + 1] = 2.1 + R() * .85; };
   dust.userData.fall = dt => { for (let i = 0; i < dustN; i++) { dp[i * 3 + 1] -= dv[i] * dt; dp[i * 3] += Math.sin(i + dp[i * 3 + 1] * 5) * .0012; if (dp[i * 3 + 1] < .95) dp[i * 3 + 1] = -5; } dg.attributes.position.needsUpdate = true; };
+  // a practice heart from the lab, and the screen that watches it
+  const prac = new THREE.Group(); prac.position.set(-.15, .1, .115); bed.add(prac); prac.visible = false;
+  A(new THREE.CylinderGeometry(.075, .06, .016, 28), steel, 0, .004, 0, prac);
+  const heart = new THREE.Group(); heart.position.y = .04; heart.rotation.z = .3; prac.add(heart);
+  // the heart itself: a real heart's shape, leaning to one side, with muscle, fat, veins and the big vessels on top
+  const hTx = (bump) => ctex(1024, 1024, (g, w, h) => {
+    const rr = (() => { let q = 77; return () => (q = (q * 16807) % 2147483647) / 2147483647; })();   // the same veins on the color and the bumps
+    g.fillStyle = bump ? '#707070' : '#7c1c1e'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+    for (let i = 0; i < 5200; i++) { const x = rr() * w, y = rr() * h, l = 14 + rr() * 46, v = rr(); g.strokeStyle = bump ? (v < .5 ? 'rgba(40,40,40,.16)' : 'rgba(170,170,170,.14)') : v < .5 ? 'rgba(58,8,12,.2)' : 'rgba(196,74,66,.14)'; g.lineWidth = 1 + rr() * 2.4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * .35, y + l * .5, x + l * .55, y + l); g.stroke(); }
+    const fat = (x, y, r) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); const c = bump ? '190,190,190' : '222,178,112'; gr.addColorStop(0, `rgba(${c},.62)`); gr.addColorStop(.6, `rgba(${c},.3)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    for (let i = 0; i < 210; i++) fat(rr() * w, h * (.3 + (rr() + rr() - 1) * .07), 9 + rr() * 24);                                   // a belt of fat near the top
+    for (let i = 0; i < 80; i++) { const k = rr(); fat(w * (.235 + k * .075) + (rr() - .5) * 26, h * (.32 + k * .5), 6 + rr() * 14 * (1.2 - k)); }   // and down the front groove
+    const vein = (x, y, ang, wd, n, c) => { for (let i = 0; i < n; i++) { const x2 = x + Math.cos(ang) * 15, y2 = y + Math.sin(ang) * 15; g.strokeStyle = bump ? '#e6e6e6' : c; g.lineWidth = wd; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); if (!bump) { g.strokeStyle = 'rgba(255,170,150,.16)'; g.lineWidth = wd * .3; g.beginPath(); g.moveTo(x - wd * .2, y); g.lineTo(x2 - wd * .2, y2); g.stroke(); } x = x2; y = y2; ang += (rr() - .5) * .42; wd *= .968; if (wd > 2 && rr() < .24) vein(x, y, ang + (rr() < .5 ? -1 : 1) * (.5 + rr() * .5), wd * .6, n * .55 | 0, c); } };
+    const red = '#a5252a', blue = '#4a2440';
+    vein(w * .235, h * .31, 1.35, 13, 36, red); vein(w * .25, h * .31, 1.3, 11, 36, blue); vein(w * .13, h * .33, 1.75, 9, 26, red); vein(w * .36, h * .33, 1.45, 10, 28, blue); vein(w * .42, h * .34, 1.6, 8, 24, red); vein(w * .05, h * .34, 1.6, 8, 24, blue);
+    for (let i = 0; i < 6; i++) vein(w * (.5 + i * .085), h * .33, 1.5 + rr() * .3, 8, 22, i % 2 ? red : blue);
+  }, false);
+  const hCol = hTx(false), hBmp = hTx(true), flesh = (o) => new THREE.MeshPhysicalMaterial({ roughness: .42, clearcoat: .55, clearcoatRoughness: .25, emissive: 0x7a0a10, emissiveIntensity: 0, ...o });
+  const hParts = [], hp = (geo, mat, live) => { const m = A(geo, mat, 0, 0, 0, heart); m.userData.live = new THREE.Color(live); hParts.push(m); return m; };
+  const hGeo = new THREE.SphereGeometry(1, 96, 72), hv = hGeo.attributes.position;
+  for (let i = 0; i < hv.count; i++) {
+    let x = hv.getX(i), y = hv.getY(i), z = hv.getZ(i); const low = Math.max(0, -y), y0 = y;
+    const r = 1 - .38 * Math.pow(low, 1.7) + .05 * Math.sin(x * 4 + y * 3) * Math.cos(z * 3.4); const gx = -.12 + low * .3, gr = z > 0 ? .09 * Math.exp(-Math.pow((x - gx) / .1, 2)) * (1 - low * .7) : 0, belt = .06 * Math.exp(-Math.pow((y0 - .5) / .1, 2));
+    x *= (r - gr * .4 - belt) * .98; z *= (r - gr - belt) * .8; y = y0 < 0 ? y0 * 1.32 : y0 * .86; x += .34 * Math.pow(low, 1.5); hv.setXYZ(i, x * .036, y * .036, z * .036);
+  }
+  hGeo.computeVertexNormals(); hp(hGeo, flesh({ map: hCol, bumpMap: hBmp, bumpScale: 3 }), 0xffffff);
+  const tube = (pts, r, col, live) => { const cv = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q))); hp(new THREE.TubeGeometry(cv, 30, r, 18), flesh({ color: col, bumpMap: hBmp, bumpScale: 1 }), live); const e = cv.getPoint(1), t = cv.getTangent(1), rim = hp(new THREE.TorusGeometry(r * .86, r * .2, 8, 20), flesh({ color: col }), live), hole = A(new THREE.CircleGeometry(r * .8, 18), new THREE.MeshBasicMaterial({ color: 0x14040a }), 0, 0, 0, heart); for (const m of [rim, hole]) { m.position.copy(e); m.lookAt(heart.localToWorld(e.clone().add(t))); } hole.position.addScaledVector(t, .0004); };
+  root.updateMatrixWorld(true);
+  tube([[.002, .018, -.004], [-.004, .04, -.002], [.002, .056, -.004], [.017, .058, -.012], [.026, .044, -.02]], .0105, 0x8e3630, 0x8e3630);      // the aorta, arching over
+  for (const x of [-.002, .007, .015]) tube([[x, .054, -.006], [x - .001, .066, -.005], [x + .001, .075, -.005]], .0036, 0x8e3630, 0x8e3630);       // three small branches
+  tube([[-.004, .02, .016], [.002, .034, .014], [.013, .042, .004], [.028, .044, -.004]], .009, 0x7c4a60, 0x7c4a60);                                  // the lung artery
+  tube([[-.022, .012, -.004], [-.0225, .034, -.005], [-.022, .058, -.005]], .0075, 0x5a3c58, 0x5a3c58);                                               // the big vein
+  for (const [x, y, z, sx, sy, sz, rz] of [[-.025, .016, .009, .0125, .016, .014, .4], [.027, .017, .003, .011, .0135, .013, -.5]]) {                  // two little upper rooms, with wrinkled edges
+    const g0 = new THREE.SphereGeometry(1, 36, 26), v = g0.attributes.position; for (let i = 0; i < v.count; i++) { const k = 1 + .07 * Math.sin(v.getY(i) * 11 + v.getX(i) * 3) * Math.abs(v.getX(i)); v.setXYZ(i, v.getX(i) * k * sx, v.getY(i) * k * sy, v.getZ(i) * k * sz); } g0.computeVertexNormals(); const m = hp(g0, flesh({ color: 0x84282a, bumpMap: hBmp, bumpScale: 2 }), 0x84282a); m.position.set(x, y, z); m.rotation.z = rz;
+  }
+  heart.position.y = .058; heart.rotation.set(-.1, -.1, .12);
+  const dead = new THREE.Color(0x8d8488), heartSet = (on, glow) => hParts.forEach(m => { const q = m.material; q.color.copy(m.userData.live); if (!on) { if (q.map) q.color.set(0x4f8494); else q.color.lerp(dead, .75).multiplyScalar(.55); } q.emissiveIntensity = glow; });
+  const hScr = new THREE.Group(); hScr.position.set(-.27, .05, -.06); hScr.rotation.y = -.12; bed.add(hScr); hScr.visible = false;
+  A(new THREE.BoxGeometry(.2, .16, .05), black, 0, .09, 0, hScr); const hPic = pic(.18, .135, () => {}, 0, .09, .026, hScr, { px: 256, emit: 1.1 });
+  const drawHeart = (t, on) => { const u = hPic.userData.tx.userData, g = u.g, w = u.c.width, h = u.c.height, c = on ? '#4dff9a' : '#ff5a4a'; g.fillStyle = '#03100a'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = c; g.lineWidth = 5; g.beginPath(); for (let x = 0; x <= w; x += 3) g.lineTo(x, 140 - (on ? beat(((x / 85 - t / .6) % 1 + 1) % 1, 50, 70) : 0)); g.stroke(); g.textAlign = 'center'; g.font = 'bold 62px Arial'; g.fillText(on ? '100' : '0', w / 2, 62); g.font = 'bold 16px Arial'; g.fillText('BEATS A MINUTE', w / 2, 84); hPic.userData.tx.needsUpdate = true; };
   // Joseph, from behind
   const joe = person({}); joe.g.position.set(-.1, 0, -1.55); joe.g.rotation.y = Math.PI; lab.add(joe.g);
   // Joseph's hand, for the close shots
@@ -947,7 +987,7 @@ function buildCut() {
   const eLampM = M({ color: 0x333333, emissive: 0xffe9b8, emissiveIntensity: 1.6 }); const eLamp = B(-.5, -.15, .5, .15, 2.66, 2.7, eLampM, elv, { cast: false });
   const joe2 = person({ hair: 0x080402, coat: 0x39465a, pants: 0x22262e, long: false, bag: true }); joe2.g.position.set(0, 0, -.35); joe2.g.rotation.y = Math.PI; elv.add(joe2.g);
   B(-1.5, -6, 1.5, -1.7, -.1, 0, MAT.lino, elv, { cast: false });
-  return { dust, root, lab, nur, elv, key, pt, amb, joe, joe2, hand, tock, bed, phone, drawPhone, drawMon, get monM() { return screen.material; }, nurse, cribAt, req, photo, get panelM() { return panels[0].material; }, doors, glow, dir, gd, bubbles, drawNum, eDoor, get eLampM() { return eLamp.material; } };
+  return { prac, heart, hScr, drawHeart, heartSet, dust, root, lab, nur, elv, key, pt, amb, joe, joe2, hand, tock, bed, phone, drawPhone, drawMon, get monM() { return screen.material; }, nurse, cribAt, req, photo, get panelM() { return panels[0].material; }, doors, glow, dir, gd, bubbles, drawNum, eDoor, get eLampM() { return eLamp.material; } };
 }
 
 // sounds for the cutscene
@@ -970,7 +1010,7 @@ function cutShots() {
   };
   const night = () => {
     set('lab', [0xffd9a0, 34, [-.47, 1.46, -2.42], [-.3, .85, -2.2], 1.15], [[0x3affa0, 2.6, [-3.0, 1.3, -.5]], [0x7fa8ff, 2.4, [3.4, 1.8, -.6]], [0xffb870, 1.5, [1, 1.55, -2.05]]], .16);
-    c.joe.g.visible = true; c.hand.visible = c.phone.visible = c.dir.g.visible = c.gd[0].g.visible = c.gd[1].g.visible = c.glow.visible = false;
+    c.joe.g.visible = true; c.tock.legs.forEach(l => l.rotation.set(0, 0, 0)); c.tock.head.position.y = .18; c.prac.visible = c.hScr.visible = c.hand.visible = c.phone.visible = c.dir.g.visible = c.gd[0].g.visible = c.gd[1].g.visible = c.glow.visible = false;
     Object.assign(c.tock, { ear: 0, look: 0, turn: 0, shut: 0, wag: 0 }); c.panelM.emissiveIntensity = 0;
   };
   const close = () => { night(); c.joe.g.visible = false; c.key.intensity = ULTRA ? 6.5 : 11; c.key.position.set(.1, 1.95, -1.3); c.key.target.position.set(.95, .95, -2.4); c.key.angle = .6; };
@@ -1008,6 +1048,15 @@ function cutShots() {
         c.hand.visible = t > 18; if (t > 18) { const m = ease((t - 18) / 1.6), s = Math.sin((t - 18) * 2.4) * .035; c.hand.position.set(1.22 - m * .24, 1.5 - m * .115, -1.72 - m * .56 + s); c.hand.rotation.set(.38, .42, 0); if (t > 20) q.shut = Math.sin(t * .7) > .2 ? 1 : 0; }
       },
       say: [[.8, 4.2, 0, 'So I made him anyway.'], [5.4, 12, 0, 'His name is Tock. He can hear a heart skip one beat from three rooms away.'], [12.8, 18, 0, 'When he hears it, he barks until somebody comes.'], [18.8, 23, 0, 'No plug. No battery. He just cares.'], [23.8, 29.4, 0, 'Someday, there could be one next to every crib in the city.']] },
+    { d: 26, a: () => { close(); c.prac.visible = c.hScr.visible = true; c.tock.ear = .35; c.tock.look = -.35; CUT.on = false; c.heartSet(false, 0); c.drawHeart(0, false); c.pt[2].color.set(0xff3040); c.pt[2].position.set(.9, 1.2, -2.05); c.pt[2].intensity = 0; },
+      cam: [V(.86, 1.34, -1.72), V(.8, 1.2, -1.93), V(.88, 1.07, -2.34), V(.85, 1.085, -2.33)], fov: 44, rain: 1,
+      u: (k, t) => {   // his paw comes up, touches the heart, and it starts at once: 100 beats a minute
+        const q = c.tock, up = ease((t - 8) / .9), dn = ease((t - 9.3) / .5), lift = up - dn * .42; q.legs[0].rotation.x = -lift * .95; q.legs[0].rotation.y = -up * .85; q.turn = -up * .22; toward(q, 'ear', t > 10 ? .9 : .35, 4); toward(q, 'look', -.35, 2); toward(q, 'wag', t > 10.5 ? 1 : 0, 3);
+        if (t > 9.8 && !CUT.on) { CUT.on = true; CUT.bp = 0; CUT.hb = 0; csfx.yip(); }
+        if (CUT.on) { pulse(.6, () => { csfx.baby(); CUT.hb = 1; }); CUT.hb = Math.max(0, CUT.hb - CUT.dt * 3.4); c.heart.scale.set(1 + CUT.hb * .1, 1 - CUT.hb * .05, 1 + CUT.hb * .1); c.heartSet(true, CUT.hb * .28); c.pt[2].intensity = CUT.hb * (ULTRA ? .12 : .35); } else pulse(1.5, () => tone(440, 1.6, 'sine', .012));
+        c.drawHeart(t, CUT.on);
+      },
+      say: [[.8, 5.4, 0, 'Then he did something I never planned.'], [6, 11.6, 0, 'This practice heart had stopped. Tock put his paw on it.'], [12.4, 18.6, 0, 'It started again. Instantly. One hundred beats a minute.'], [19.2, 25.4, 0, 'It would work on anybody. A baby, a grown-up, anybody. He just has to touch their heart.']] },
     { d: 18, a: () => { close(); c.phone.visible = true; c.pt[2].color.set(0xff90a8); c.pt[2].position.set(1.0, 1.25, -2.0); c.pt[2].intensity = ULTRA ? .08 : .25; c.tock.ear = .2; c.tock.wag = .3; }, cam: [V(1.35, 1.3, -1.72), V(1.2, 1.2, -1.82), V(.95, 1.08, -2.32), V(.96, 1.1, -2.32)], fov: 46, rain: 1, music: 1,
       u: (k, t) => { const q = c.tock; c.drawPhone(t); pulse(.43, csfx.baby); toward(q, 'ear', t < 7 ? 1 : .3, 3); toward(q, 'look', t < 7 ? -.35 : -.62, 2); q.head.position.y = .18 - ease((t - 7) / 2) * .045; q.shut = t > 9.5 ? 1 : 0; },
       say: [[.8, 6, 0, 'Tonight I played him a recording of my son\'s heart.'], [7, 12.4, 0, 'He put his head down next to the phone, and he didn\'t move.'], [13.2, 17.6, 0, 'He was listening to him. Just in case.']] },
@@ -1028,7 +1077,7 @@ function cutShots() {
         const o = Math.min(1, t / .5), s = ease(t / 4); c.doors[0].rotation.y = -o * 1.75; c.doors[1].rotation.y = o * 1.75; c.dir.g.position.z = 3.6 - s * 1.5; c.gd[0].g.position.z = 4.1 - s * 1.3; c.gd[1].g.position.z = 4.2 - s * 1.3;
         c.joe.arms[1].sh.rotation.x = t > 5.5 && t < 11 ? -.9 + Math.sin(t * 3) * .12 : -.15; toward(c.joe.head.rotation, 'x', t > 17 && t < 21 ? -.5 : 0, 4); booms(1); toward(c.dir.head.rotation, 'x', t > 22 && t < 24.8 ? -.45 : 0, 4);
       },
-      say: [[1, 5, D, 'Step away from the animal, Mr. Jack.'], [5.6, 10.8, J, 'He can save babies. Please. Just let me show you.'], [11.4, 16, D, 'I believe you. Why is it looking at the ceiling?'], [16.6, 21, J, 'He hears a heart. A really big one. What is up there?'], [25.4, 32.6, D, 'You work nights now, Mr. Jack. Floors 9 and 10. <b>Alone.</b>']] },
+      say: [[1, 5, D, 'Step away from the animal, Mr. Jack.'], [5.6, 10.8, J, 'He can start a stopped heart! Please. Just let me show you.'], [11.4, 16, D, 'I believe you. Why is it looking at the ceiling?'], [16.6, 21, J, 'He hears a heart. A really big one. What is up there?'], [25.4, 32.6, D, 'You work nights now, Mr. Jack. Floors 9 and 10. <b>Alone.</b>']] },
     { d: 10, a: () => {
         c.joe.g.visible = c.dir.g.visible = c.gd[1].g.visible = false; const g0 = c.gd[0]; g0.g.rotation.y = 0; c.lab.add(c.tock.g); Object.assign(c.tock, { ear: 1, look: .9, turn: 0, shut: 0 });
         c.key.intensity = 42; c.pt[2].position.set(0, 2.4, 2.4); c.pt[2].intensity = 2.6; g0.arms[0].sh.rotation.x = -1.5; g0.arms[0].el.rotation.x = -1.35;
