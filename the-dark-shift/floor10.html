@@ -217,15 +217,16 @@ wall(10, 0, 20, 0, MAT.wall10); wall(10, 0, 10, 4, MAT.wall10); wall(20, 0, 20, 
 wallRun('x', 4, 4, 26, [[13, 17]], MAT.wall10);
 wallRun('z', 4, 4, 22, [[12, 14]], MAT.wall10);       // the cell door
 wallRun('z', 26, 4, 22, [[12, 14]], MAT.wall10);      // the staff room
-wallRun('x', 22, 0, 26, [[7, 9], [14, 16]], MAT.wall10);
+wallRun('x', 22, 0, 26, [[2, 3.6], [7, 9], [14, 16]], MAT.wall10);   // hatch room -> storage, storage -> hall, the office
 wall(0, 8, 0, 26, MAT.wall10); wall(0, 8, 4, 8, MAT.wall10); wall(9, 22, 9, 26, MAT.wall10); wall(0, 26, 9, 26, MAT.wall10);
 wallRun('x', 18, 0, 4, [[1, 2.6]], MAT.wall10);        // the back hatch into the cell
 wall(12, 22, 12, 26, MAT.wall10); wall(18, 22, 18, 26, MAT.wall10); wall(12, 26, 18, 26, MAT.wall10);
 wall(26, 8, 30, 8, MAT.wall10); wall(26, 18, 30, 18, MAT.wall10); wall(30, 8, 30, 18, MAT.wall10);
 // the hatch is small: Joseph can crawl through it. The Sleepwalker is far too tall.
 const hatchS = { x0: 1, x1: 2.6, z0: 17.9, z1: 18.1, on: true, npc: true }; solids.push(hatchS);
-box(1, 17.9, 2.6, 18.1, 1.1, 2.6, MAT.wall10);
+const hatchTop = box(1, 17.9, 2.6, 18.1, 1.1, 2.6, MAT.wall10).userData.s; hatchTop.pOnly = true;   // only in your way while you are standing up
 sign(.9, .2, textDraw([['HATCH', 'bold 46px Courier New', '#ffd060']], { bg: '#222' }), 1.8, 1.3, 18.12, 0, 0, 256);
+sign(.9, .2, textDraw([['HATCH', 'bold 46px Courier New', '#ffd060']], { bg: '#222' }), 1.8, 1.3, 17.88, Math.PI, 0, 256);
 // the round room: a ring of wall around the Cradle's pool
 const RC = { x: 15, z: 13, r: 5.6, pool: 3.9 };
 for (let i = 0; i < 28; i++) { const a0 = i / 28 * Math.PI * 2, a1 = (i + 1) / 28 * Math.PI * 2, am = (a0 + a1) / 2; if (Math.abs(am - Math.PI * 1.5) < .13) continue;   // the doorway faces south
@@ -431,7 +432,7 @@ function updObj() {
   let t;
   if (!F.saw) t = 'Something on floor 10 called the elevator. Follow the arm.';
   else if (!F.proto) t = 'Read the floor 10 night rules on the wall by the round room door.';
-  else if (!F.swIn) t = 'Lead the Sleepwalker back into Room 10-3. Crawl out the HATCH at the back, then pull the CELL DOOR lever.';
+  else if (!F.swIn) t = 'Lead the Sleepwalker back into Room 10-3. Crouch, crawl out the HATCH at the back, then run round and pull the CELL DOOR lever.';
   else if (!F.breaker) t = 'Reset the FLOOR 10 BREAKER in the round room, on the far side of the pool.';
   else t = '...';
   $('obj').textContent = t;
@@ -484,8 +485,10 @@ function updateSW(dt) {
   const d = Math.hypot(P.x - SS.x, P.z - SS.z); let sp = 0;
   if (SS.state === 'in') { SW.g.position.set(SS.x, 0, SS.z); return; }
   const held = LIGHT.on || inBeam();
+  // you crawled out while it was in the cell: it goes to the hatch and reaches through after you, instead of walking round
+  const out = P.x < 4 && P.z > 18.05 && P.z < 22; if (out && !SS.wasOut && SS.state === 'hunt' && inCell(SS.x, SS.z)) { SS.lure = T + 32; SS.re = 0; say('It folds itself down against the hatch, and one long arm reaches through after you. It is <b>too tall to follow</b>. Run round and pull the <b>CELL DOOR</b> lever!', 6); } SS.wasOut = out;
   if (SS.state === 'hunt' && !held) {
-    SS.re -= dt; if (SS.re <= 0) { SS.re = .3; SS.path = findPath(SS.x, SS.z, P.x, P.z); }
+    SS.re -= dt; if (SS.re <= 0) { SS.re = .3; const h = SS.lure > T; SS.path = findPath(SS.x, SS.z, h ? 1.8 : P.x, h ? 17.3 : P.z); }
     sp = stepAlong(SS, 5.5, dt, .45);
     SS.stepT = (SS.stepT || 0) - dt; if (SS.stepT <= 0 && sp > .2) { SS.stepT = .28; sfx.patter(panTo(SS.x, SS.z), Math.min(.5, 3 / Math.max(1, d))); }
     if (d < 1.2 && !dead) catchPlayer('sw');
@@ -543,7 +546,7 @@ function endScreen(pre, h, p, btn, fn) {
   $('end').style.display = 'flex'; $('hud').style.display = 'none'; $('hint').style.display = 'none'; $('dot').style.display = 'none'; $('msg').style.display = 'none';
   if (document.pointerLockElement) document.exitPointerLock();
 }
-const DEATH = { sw: ['The Sleepwalker', 'It can <b>only move in the dark</b>. While the lights are on, it cannot move at all. Every flicker is a step closer.<br><br>Keep your <b>flashlight right on it</b> and it stays frozen, even in the dark. Look away, and it comes.<br><br>Lead it into Room 10-3, crawl out the small <b>HATCH</b> at the back (it is far too tall to follow), and pull the <b>CELL DOOR</b> lever out in the hall.'] };
+const DEATH = { sw: ['The Sleepwalker', 'It can <b>only move in the dark</b>. While the lights are on, it cannot move at all. Every flicker is a step closer.<br><br>Keep your <b>flashlight right on it</b> and it stays frozen, even in the dark. Look away, and it comes.<br><br>Lead it into Room 10-3, <b>crouch</b> and crawl out the small <b>HATCH</b> at the back (it is far too tall to follow), and pull the <b>CELL DOOR</b> lever out in the hall.'] };
 function catchPlayer(who) {
   if (dead) return; dead = true; deadT = 0; killer = who; sfx.screech();
   const dx = SS.x - P.x, dz = SS.z - P.z, L = Math.hypot(dx, dz) || 1; SS.x = P.x + dx / L * .9; SS.z = P.z + dz / L * .9; catchPlayer.yaw = Math.atan2(-dx, -dz); setLights(false);
@@ -628,7 +631,7 @@ function movePlayer(dt) {
     const l = Math.hypot(mx, mz); mx /= l; mz /= l;
     const s = Math.sin(P.yaw), c = Math.cos(P.yaw);
     P.x += (mx * c + mz * s) * sp / K * dt; P.z += (-mx * s + mz * c) * sp / K * dt;
-    collide(P, .3);
+    hatchTop.on = !P.crouch; collide(P, .3);
     P.stepT -= dt; P.bob += dt * sp * 2.6;
     if (P.stepT <= 0) { P.stepT = P.crouch ? .8 : P.run ? .34 : .52; sfx.step(P.crouch ? .012 : P.run ? .16 : .06); }
   }
