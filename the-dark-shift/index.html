@@ -814,28 +814,98 @@ function buildCut() {
     const eyeM = new THREE.MeshPhysicalMaterial({ color: 0x140a06, roughness: .06, clearcoat: 1 }), shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const body = A(new THREE.CapsuleGeometry(.085, .13, 12, 22), fur, 0, .085, -.1, g); body.rotation.x = Math.PI / 2;
     A(new THREE.SphereGeometry(.08, 18, 14), cream, 0, .1, .035, g).scale.set(.95, 1, .8);
-    const legs = []; [-1, 1].forEach(s => { const lg = new THREE.Group(); lg.position.set(s * .05, .025, .05); lg.rotation.order = 'YXZ'; g.add(lg); legs.push(lg); A(new THREE.CapsuleGeometry(.024, .09, 8, 12), fur, 0, 0, .05, lg).rotation.x = Math.PI / 2; A(new THREE.SphereGeometry(.03, 14, 10), cream, 0, .001, .105, lg).scale.set(1, .8, 1.15); A(new THREE.SphereGeometry(.058, 14, 12), fur, s * .085, .055, -.17, g).scale.set(.7, 1, 1.2); });
+    // a real puppy paw: a furry foot, four toes with gaps between them, little claws, and soft pads underneath
+    const cT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#f3e6cd'; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { c.strokeStyle = R() < .5 ? `rgba(150,115,75,${.08 + R() * .16})` : `rgba(255,252,240,${.15 + R() * .3})`; c.lineWidth = .8; const x = R() * w, y = R() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (R() - .5) * 2, y + 4 + R() * 4); c.stroke(); } });
+    const pawM = M({ map: cT, bumpMap: cT, bumpScale: 2, roughness: 1 }), gapM = M({ color: 0x8a6a48, roughness: 1 }), clawM = M({ color: 0x2c211b, roughness: .35 }), padM = M({ color: 0x6a4444, roughness: .75, bumpMap: cT, bumpScale: 3 });
+    const paw = (par, x, y, z, sd) => {
+      const p = new THREE.Group(); p.position.set(x, y, z); p.rotation.y = sd * .1; par.add(p); const sp = (r0, m, px, py, pz, sx, sy, sz) => { const o = A(new THREE.SphereGeometry(r0, 20, 16), m, px, py, pz, p); o.scale.set(sx, sy, sz); return o; };
+      sp(.0265, pawM, 0, .002, -.006, 1.02, .8, 1.1); sp(.0235, pawM, 0, .006, .007, 1.02, .72, 1);                       // the foot, sloping down to the toes
+      for (let i = 0; i < 4; i++) { const k = i - 1.5, mid = i === 1 || i === 2, tx = k * .0128, tz = .0235 + (mid ? .0065 : 0), ry = k * .16;
+        const t0 = sp(.0082, pawM, tx, -.0035, tz, .88, 1.02, 1.5); t0.rotation.y = ry; const kn = sp(.0068, pawM, tx * .97, .0035, tz - .006, .92, .85, 1.25); kn.rotation.y = ry;   // toe and knuckle
+        const cl = A(new THREE.ConeGeometry(.0021, .0095, 10), clawM, tx + Math.sin(ry) * .013, -.0065, tz + .0135, p); cl.rotation.set(Math.PI / 2 + .5, 0, -ry);
+        sp(.0052, padM, tx, -.0112, tz + .002, .95, .45, 1.2); if (i < 3) { const g0 = sp(.0052, gapM, (k + .5) * .0128, .0005, .0235 + (i === 1 ? .006 : .002), .13, .95, 1.5); g0.castShadow = false; } }
+      sp(.0135, padM, 0, -.0172, .003, 1.15, .42, .9); for (const q of [-1, 1]) sp(.0085, padM, q * .0085, -.0168, -.0035, 1, .42, .95);   // the big pad, shaped like a soft triangle
+      const dw = A(new THREE.ConeGeometry(.0018, .008, 8), clawM, -sd * .0245, .004, -.004, p); dw.rotation.x = Math.PI / 2 + .4; return p;
+    };
+    const legs = []; [-1, 1].forEach(s => { const lg = new THREE.Group(); lg.position.set(s * .05, .025, .05); lg.rotation.order = 'YXZ'; g.add(lg); legs.push(lg); A(new THREE.CapsuleGeometry(.024, .09, 8, 12), fur, 0, 0, .05, lg).rotation.x = Math.PI / 2; A(new THREE.SphereGeometry(.0245, 18, 14), fur, 0, 0, .088, lg); paw(lg, 0, -.002, .108, s); paw(g, s * .098, .019, -.098, s * 2); A(new THREE.SphereGeometry(.058, 14, 12), fur, s * .085, .055, -.17, g).scale.set(.7, 1, 1.2); });
+    const furB = M({ map: fT, bumpMap: fT, bumpScale: 2, roughness: 1, color: 0xf6dcb4 }), creamB = M({ color: 0xf4e6cc, map: cT, roughness: 1 });
     const tail = new THREE.Group(); tail.position.set(0, .1, -.25); g.add(tail); A(new THREE.CapsuleGeometry(.017, .12, 6, 10), fur, 0, .05, -.04, tail).rotation.x = -.7; A(new THREE.SphereGeometry(.024, 10, 8), cream, 0, .105, -.085, tail);
     const head = new THREE.Group(); head.position.set(0, .18, .06); g.add(head);
-    A(new THREE.SphereGeometry(.09, 24, 20), fur, 0, .03, 0, head).scale.set(1.06, .95, .95);
-    A(new THREE.SphereGeometry(.045, 18, 14), cream, 0, .002, .085, head).scale.set(1.08, .78, 1.2);
-    A(new THREE.SphereGeometry(.014, 12, 10), M({ color: 0x1a0f0c, roughness: .25 }), 0, .02, .135, head).scale.set(1.35, .9, .85);
-    A(new THREE.TorusGeometry(.016, .0022, 6, 14, Math.PI), M({ color: 0x3a2018 }), 0, .0, .134, head).rotation.z = Math.PI;
-    const lids = [];
+    // ---- a real puppy face: skull, brows, cheeks and muzzle sculpted as one piece, then covered in short fur ----
+    const rnd = (() => { let a = 71; return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; })(), hyp = Math.hypot, sst = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+    const ell = (x, y, z, cx, cy, cz, rx, ry, rz) => { const a = (x - cx) / rx, b = (y - cy) / ry, c2 = (z - cz) / rz, k = hyp(a, b, c2), q = hyp(a / rx, b / ry, c2 / rz); return q < 1e-6 ? -Math.min(rx, ry, rz) : k * (k - 1) / q; };
+    const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; }, smax = (a, b, k) => -smin(-a, -b, k);
+    const EX = .0395, EY = .041, ER = .0198, FLAT = .5, fz = z => z < .055 ? z : .055 + (z - .055) * FLAT, uz = z => z < .055 ? z : .055 + (z - .055) / FLAT, OY = .014, OZ = .03;
+    const faceD = (x, y, z) => { const ax = Math.abs(x); z = uz(z);   // everything in front of his eyes is squashed, for a flat puppy face
+      let d = ell(x, y, z, 0, .034, -.006, .092, .08, .084);                         // skull
+      d = smin(d, ell(ax, y, z, .044, .002, .032, .042, .04, .044), .03);            // cheeks
+      d = smin(d, ell(x, y, z, 0, .012, .086, .0245, .023, .05), .026);              // top of the muzzle
+      d = smin(d, ell(ax, y, z, .0155, -.004, .1, .0215, .0205, .031), .012);        // the two soft upper lips
+      d = smin(d, ell(x, y, z, 0, -.021, .084, .0235, .0135, .036), .007);           // chin and lower jaw
+      d = smin(d, ell(ax, y, z, .03, .072, .05, .022, .012, .018), .026);            // brows
+      d = smax(d, -ell(ax, y, z, .041, .041, .112, .016, .015, .02), .014);      // eye sockets
+      d = smax(d, -ell(ax, y, z, 0, .08, .09, .006, .03, .02), .024);               // the dip between the brows
+      return smax(d, -ell(ax, y, z, 0, -.006, .137, .0016, .018, .012), .004); };    // the little groove under the nose
+    const hit = (dx, dy, dz, f, oy, oz, far) => { const l = hyp(dx, dy, dz); dx /= l; dy /= l; dz /= l; let t = far; for (let n = 0; n < 110; n++) { const e = f(dx * t, oy + dy * t, oz + dz * t); t -= e * .5; if (Math.abs(e) < 1e-5) break; } return [dx * t, oy + dy * t, oz + dz * t]; };
+    const sculpt = (f, su, sv, oy, oz, far) => { const pos = [], uv = [], idx = [];   // the poles point forward and back, so the fur flows away from the nose like a real dog's
+      for (let i = 0; i <= sv; i++) { const ph = .0001 + (Math.PI - .0002) * Math.pow(i / sv, 1.25); for (let k = 0; k <= su; k++) { const a = k / su * Math.PI * 2; pos.push(...hit(Math.sin(ph) * Math.cos(a), Math.sin(ph) * Math.sin(a), Math.cos(ph), f, oy, oz, far)); uv.push(k / su, i / sv); } }
+      for (let i = 0; i < sv; i++) for (let k = 0; k < su; k++) { const a = i * (su + 1) + k, b = a + su + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+      const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(idx);
+      const no = [], e = .0004; for (let i = 0; i < pos.length; i += 3) { const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]], n = [f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e)], l = hyp(...n) || 1; no.push(n[0] / l, n[1] / l, n[2] / l); }
+      ge.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); return ge; };
+    const fg = sculpt(faceD, 120, 110, OY, OZ, .2), fp = fg.attributes.position, fn = fg.attributes.normal, cols = [], lens = [], cc = new THREE.Color(), TAN = new THREE.Color(0xcf9f62), SAND = new THREE.Color(0xe0be8c), CRM = new THREE.Color(0xfaf0dc), BRN = new THREE.Color(0x7a4c28);
+    for (let i = 0; i < fp.count; i++) { const x = fp.getX(i), y = fp.getY(i), z = uz(fp.getZ(i)), ax = Math.abs(x), nz = Math.sin(x * 420 + y * 260) * .0016 + Math.sin(y * 510 - z * 330) * .0016;
+      cc.copy(TAN).lerp(SAND, sst(.06, -.02, y));
+      cc.lerp(CRM, Math.max(sst(.062, .084, z + nz) * sst(.034, .02, y - (z - .07) * .1 + nz), sst(.012, -.014, y + nz) * sst(.02, .05, z)));          // cream muzzle, cheeks and chin
+      cc.lerp(CRM, sst(.011, .004, ax + nz) * sst(.02, .03, y) * sst(.108, .092, y) * .85);                                                           // a thin cream blaze up his forehead
+      const ed = hyp((ax - EX - .002) / 1.15, y - EY); if (z > .03) { cc.lerp(BRN, sst(.027, .016, ed) * .45); cc.lerp(BRN, sst(.005, .001, Math.abs(ax - .029 + (y - .034) * -.55 - (z > .08 ? 1 : 0))) * sst(.018, .026, y) * sst(.04, .034, y) * .3); }
+      cc.lerp(CRM, sst(.0095, .004, hyp(ax - .031, (y - .077) * 1.3)) * (z > .02 ? .75 : 0));                                                           // pale eyebrow dots
+      cols.push(cc.r, cc.g, cc.b);
+      lens.push((z > .03 ? sst(.017, .027, ed) : 1) * (.32 + .68 * sst(.12, .04, z)) * sst(.0, .012, hyp(x, y - .0125, z - .1385) - .014)); }
+    fg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    const hairT = ctex(512, 512, (c, w, h) => { c.fillStyle = '#dcd4ca'; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { c.strokeStyle = rnd() < .5 ? `rgba(90,60,35,${.06 + rnd() * .14})` : `rgba(255,252,246,${.1 + rnd() * .25})`; c.lineWidth = .9; const x = rnd() * w, y = rnd() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd() - .5) * 3, y + 6 + rnd() * 8); c.stroke(); } });
+    const tuft = ctex(512, 512, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'lighten'; for (let i = 0; i < 5200; i++) { const x = rnd() * w, y = rnd() * h, v = 110 + rnd() * 145 | 0, q = 2.2 + rnd() * 2.2; for (const ox of [0, -w, w]) { if (ox && x > 6 && x < w - 6) continue; const gr = c.createRadialGradient(x + ox, y, 0, x + ox, y, q); gr.addColorStop(0, `rgb(${v},${v},${v})`); gr.addColorStop(1, '#000'); c.fillStyle = gr; c.fillRect(x + ox - q, y - q, q * 2, q * 2); } } });
+    const rep = (t0, u, v) => { const t1 = t0.clone(); t1.wrapS = t1.wrapT = THREE.RepeatWrapping; t1.repeat.set(u, v); t1.needsUpdate = true; return t1; };
+    const shells = (mesh, len, n, u, v, opt = {}) => { const P0 = mesh.geometry.attributes.position, N0 = mesh.geometry.attributes.normal, aT = rep(tuft, u, v), mT = opt.map || rep(hairT, u, v), bk = opt.back || [0, -.5, 0];
+      for (let k = 1; k <= n; k++) { const q = k / n, ge = mesh.geometry.clone(), pa = ge.attributes.position; for (let i = 0; i < pa.count; i++) { const L = len * q * (opt.lens ? opt.lens[i] : 1), w = q * .9; pa.setXYZ(i, P0.getX(i) + (N0.getX(i) + bk[0] * w) * L, P0.getY(i) + (N0.getY(i) + bk[1] * w) * L, P0.getZ(i) + (N0.getZ(i) + bk[2] * w) * L); }
+        const m = M({ map: mT, alphaMap: aT, alphaTest: .12 + q * .5, roughness: 1, vertexColors: !!opt.lens, color: new THREE.Color(opt.color ?? 0xffffff).multiplyScalar(.7 + q * .36), side: THREE.DoubleSide }); const sh = new THREE.Mesh(ge, m); sh.castShadow = false; sh.receiveShadow = true; sh.onBeforeRender = (a, b, c2, d, mt) => { if (mt !== m) ge.setDrawRange(0, 0); }; sh.onAfterRender = () => ge.setDrawRange(0, Infinity); mesh.add(sh); /* the soft shadows on Ultra can not see the gaps in fur, so they skip it */ } };
+    const faceM = A(fg, M({ map: rep(hairT, 3, 3), bumpMap: rep(hairT, 3, 3), bumpScale: 1.5, roughness: 1, vertexColors: true }), 0, 0, 0, head); shells(faceM, .0085, ULTRA ? 14 : 9, 3, 2.4, { lens, back: [0, -.25, -.9] });
+    // the nose: dark wet leather with two nostrils
+    const noseD = (x, y, z) => { const ax = Math.abs(x); let d = ell(x, y, z, 0, .0015, 0, .0165, .0105, .0105); d = smin(d, ell(ax, y, z, .0095, -.002, .0015, .0082, .0075, .0085), .005); d = smax(d, -ell(ax, y, z, .0072, -.002, .0122, .0036, .003, .006), .002); d = smax(d, -ell(ax - .0105, y, z, 0, -.0048, .0085, .004, .0013, .005), .0015); return smax(d, -ell(x, y, z, 0, -.007, .0115, .0008, .0085, .004), .0015); };
+    const lea = ctex(256, 256, (c, w, h) => { c.fillStyle = '#777'; c.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(190,190,190,.5)`; c.beginPath(); c.arc(rnd() * w, rnd() * h, 2.6 + rnd() * 1.6, 0, 7); c.fill(); c.strokeStyle = 'rgba(30,30,30,.6)'; c.lineWidth = .8; c.stroke(); } });
+    const nose = A(sculpt(noseD, 90, 70, 0, -.001, .03), new THREE.MeshPhysicalMaterial({ color: 0x1d1413, roughness: .42, bumpMap: lea, bumpScale: .6, clearcoat: .35, clearcoatRoughness: .3 }), 0, .0135, fz(.1335) + .001, head); nose.rotation.x = -.12;
+    for (const s of [-1, 1]) A(new THREE.SphereGeometry(.003, 12, 10), new THREE.MeshBasicMaterial({ color: 0x050202 }), s * .0072, .0115, fz(.1335) + .0083, head).scale.set(1, .85, .5);
+    // the mouth line, following the lips
+    const on = (x, y, z, out = 0) => { z = fz(z); const q = hit(x, y - OY, z - OZ, faceD, OY, OZ, .2), l = hyp(x, y - OY, z - OZ); return new THREE.Vector3(q[0] + x / l * out, q[1] + (y - OY) / l * out, q[2] + (z - OZ) / l * out); };
+    const line = (pts, rad, m, seg = 40) => { const o = A(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, rad, 8, false), m, 0, 0, 0, head); o.castShadow = false; return o; }, lipM = M({ color: 0x3a211b, roughness: .6 });
+    line([on(0, .001, .14, .0002), on(0, -.006, .135, .0002), on(0, -.0135, .128, .0002)], .0009, lipM, 14);
+    for (const s of [-1, 1]) line([[0, -.0135, .128], [.007, -.0185, .126], [.0155, -.0205, .118], [.0235, -.0185, .104], [.0295, -.0135, .088], [.0335, -.0085, .077]].map(q => on(s * q[0], q[1], q[2], .0003)), .00115, lipM);
+    // whiskers, and the little dots they grow from
+    const wM = M({ color: 0xefe6d6, roughness: .5 }), dotM = M({ color: 0x6b4a34, roughness: 1 });
+    for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const row = i % 3, cI = i / 3 | 0, p0 = on(s * (.017 + cI * .0045), .0035 - row * .0058, .122 - cI * .0075 - row * .001, .0002); const dt0 = A(new THREE.SphereGeometry(.0009, 6, 5), dotM, p0.x, p0.y, p0.z, head); dt0.castShadow = false;
+      if (i !== 4) { const L = .032 + cI * .007 + rnd() * .007, en = new THREE.Vector3(p0.x + s * L, p0.y + (1 - row) * .009 - .006, p0.z - .008 - cI * .004), md = p0.clone().lerp(en, .5); md.y += .004; const wh = line([p0, md, en], .00024, wM, 12); wh.material = wM; } }
+    // the eyes: big, round, shiny and dark, with just a little brown in them
+    const iris = ctex(256, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); for (const [p, q] of [[0, '#060302'], [.17, '#060302'], [.22, '#2a1409'], [.3, '#1f0f07'], [.36, '#0a0503'], [1, '#0a0503']]) gr.addColorStop(p, q); c.fillStyle = gr; c.fillRect(0, 0, w, h); }); iris.flipY = false;
+    const eyeG = new THREE.SphereGeometry(ER, 36, 28); { const uu = eyeG.attributes.uv; for (let i = 0; i < uu.count; i++) uu.setY(i, 1 - uu.getY(i)); } eyeG.rotateX(Math.PI / 2);
+    const ballM = new THREE.MeshPhysicalMaterial({ map: iris, roughness: .08, clearcoat: 1, clearcoatRoughness: .03 }), rimM = M({ color: 0x2a1811, roughness: .55 }), lidM = M({ map: rep(hairT, 1, 1), bumpMap: rep(hairT, 1, 1), color: 0xd0a468, roughness: 1 });
+    const hitZ = (x, y) => { let z = .13; for (let n = 0; n < 160; n++) z -= faceD(x, y, z) * .4; return z; }, lids = [];
     [-1, 1].forEach(s => {
-      A(new THREE.SphereGeometry(.02, 18, 14), eyeM, s * .041, .045, .073, head);
-      A(new THREE.SphereGeometry(.0045, 8, 8), shine, s * .041 + .006, .054, .0915, head).castShadow = false;
-      const lid = new THREE.Group(); lid.position.set(s * .041, .045, .073); lid.rotation.y = s * .42; head.add(lid); A(new THREE.SphereGeometry(.021, 18, 14), fur, 0, 0, 0, lid); const ln = A(new THREE.TorusGeometry(.0135, .0019, 6, 16, Math.PI), M({ color: 0x2a1610 }), 0, .004, .0165, lid); ln.rotation.z = Math.PI; ln.castShadow = false; lids.push(lid);
+      const ey = new THREE.Group(); ey.position.set(s * EX, EY, hitZ(EX, EY) + .0062 - ER); ey.rotation.y = s * .24; head.add(ey);
+      A(eyeG, ballM, 0, 0, 0, ey).scale.set(.96, 1, 1); const gl = A(new THREE.SphereGeometry(.0036, 12, 10), shine, .0052 - s * .002, .0072, .0172, ey); gl.castShadow = false; const g2 = A(new THREE.SphereGeometry(.0014, 8, 6), shine, -.0045 - s * .002, -.0055, .0184, ey); g2.castShadow = false;
+      const lid = new THREE.Group(); lid.userData.eye = ey; lid.position.copy(ey.position); lid.rotation.y = ey.rotation.y; head.add(lid); A(new THREE.SphereGeometry(ER + .0008, 28, 22), lidM, 0, 0, 0, lid);
+      const cl = []; for (let i = 0; i <= 12; i++) { const x = (i / 6 - 1) * .0128, y = -.004 + (x / .0128) ** 2 * .004, k = ER + .001; cl.push(new THREE.Vector3(x, y, Math.sqrt(k * k - x * x - y * y))); } const ln = A(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cl), 30, .001, 8, false), rimM, 0, 0, 0, lid); ln.castShadow = false; lids.push(lid);
     });
     const ears = [-1, 1].map(s => { const e = new THREE.Group(); e.position.set(s * .06, .085, -.01); head.add(e); A(new THREE.SphereGeometry(.1, 22, 16), fur, 0, .075, 0, e).scale.set(.8, 1.0, .17); A(new THREE.SphereGeometry(.085, 20, 14), pink, 0, .07, .011, e).scale.set(.68, .95, .1); const tip = new THREE.Group(); tip.position.set(s * .012, .145, .004); tip.rotation.set(1.75, 0, -s * .25); e.add(tip); A(new THREE.SphereGeometry(.066, 18, 14), fur, 0, .035, 0, tip).scale.set(.86, 1, .2); e.userData.tip = tip; return e; });
-    const stand = [[-1, .02], [1, .02], [-1, -.17], [1, -.17]].map(([s, z]) => { const l = new THREE.Group(); l.position.set(s * .052, .055, z); g.add(l); A(new THREE.CapsuleGeometry(.022, .09, 8, 12), fur, 0, -.055, 0, l); A(new THREE.SphereGeometry(.027, 14, 10), cream, 0, -.115, .012, l).scale.set(1, .75, 1.2); l.visible = false; return l; });   // only for walking
+    const stand = [[-1, .02], [1, .02], [-1, -.17], [1, -.17]].map(([s, z]) => { const l = new THREE.Group(); l.position.set(s * .052, .055, z); g.add(l); A(new THREE.CapsuleGeometry(.022, .09, 8, 12), fur, 0, -.055, 0, l); paw(l, 0, -.115, .012, s); l.visible = false; return l; });   // only for walking
     const collar = new THREE.Group(); g.add(collar); collar.visible = false; const cr = A(new THREE.TorusGeometry(.064, .0085, 10, 30), M({ color: 0xa02018, roughness: .6 }), 0, .132, .036, collar); cr.rotation.x = Math.PI / 2 - .35;
     A(new THREE.CylinderGeometry(.021, .021, .004, 26), steel, 0, .098, .112, collar).rotation.x = Math.PI / 2; pic(.036, .036, (c2, w, h) => { c2.fillStyle = '#e8e6dc'; c2.fillRect(0, 0, w, h); c2.fillStyle = '#1a1a1a'; c2.font = `bold ${h * .46}px Arial`; c2.textAlign = 'center'; c2.fillText('P-2', w / 2, h * .66); }, 0, .098, .1146, collar, { px: 128 }).geometry = new THREE.CircleGeometry(.018, 26);
+    // the same short fur on the rest of him
+    const fuzzy = []; g.traverse(o => { if (o.isMesh && (o.material === fur || o.material === cream)) fuzzy.push(o); }); fuzzy.forEach(o => { o.geometry.computeBoundingSphere(); const q = o.geometry.boundingSphere.radius, big = q > .05; o.material = o.material === fur ? furB : creamB; shells(o, big ? .0075 : .0045, ULTRA ? 8 : big ? 6 : 4, big ? 3 : 1.5, big ? 2 : 1, { color: o.material === furB ? 0xd9ad72 : 0xf8ecd6, back: o.parent === g ? [0, 0, 0] : [0, -.3, 0] }); });
     const t = { collar, stand, legs, g, head, tail, ears, lids, ear: 0, look: 0, turn: 0, shut: 0, wag: 0 };
     t.pose = time => {
       ears.forEach((e, i) => { const s = i ? 1 : -1, dn = 1 - t.ear; e.rotation.set(dn * .25, s * .25 * t.ear, -s * (.5 + dn * 1.75 + Math.sin(time * 2.1 + i) * .03)); e.userData.tip.rotation.x = 1.75 - Math.max(0, t.ear) * .55; });
       head.rotation.set(-t.look, t.turn, Math.sin(time * .8) * .04);
-      const b = (time % 3.7) < .13 ? 1 : 0; lids.forEach(l => l.visible = Math.max(t.shut, b) > .5);
+      const b = (time % 3.7) < .13 ? 1 : 0; lids.forEach(l => { l.visible = Math.max(t.shut, b) > .5; l.userData.eye.visible = !l.visible; });
       tail.rotation.y = Math.sin(time * 11) * .6 * t.wag; body.scale.set(1.1 + Math.sin(time * 3) * .015, 1, 1 + Math.sin(time * 3) * .02);
     };
     return t;
@@ -1117,7 +1187,7 @@ function cutShots() {
         c.hand.visible = t > 18; if (t > 18) { const m = ease((t - 18) / 1.6), s = Math.sin((t - 18) * 2.4) * .035; c.hand.position.set(1.22 - m * .24, 1.5 - m * .115, -1.72 - m * .56 + s); c.hand.rotation.set(.38, .42, 0); if (t > 20) q.shut = Math.sin(t * .7) > .2 ? 1 : 0; }
       },
       say: [[.8, 4.2, 0, 'So I made him anyway.'], [5.4, 12, 0, 'His name is Tock. He can hear a heart skip one beat from three rooms away.'], [12.8, 18, 0, 'When he hears it, he barks and runs right to it.'], [18.8, 23, 0, 'No plug. No battery. He just cares.'], [23.8, 29.4, 0, 'Someday, there could be one next to every crib in the city.']] },
-    { d: 59, a: () => { close(); c.prac.visible = c.hScr.visible = true; c.tock.ear = .35; c.tock.look = -.35; CUT.hb = CUT.ph = CUT.bpm = CUT.lift = CUT.up = 0; c.heartSet(false, 0); c.drawHeart(0, 0); c.pt[2].color.set(0xff3040); c.pt[2].position.set(.9, 1.2, -2.05); c.pt[2].intensity = 0; },
+    { d: 66.5, a: () => { close(); c.prac.visible = c.hScr.visible = true; c.tock.ear = .35; c.tock.look = -.35; CUT.hb = CUT.ph = CUT.bpm = CUT.lift = CUT.up = 0; c.heartSet(false, 0); c.drawHeart(0, 0); c.pt[2].color.set(0xff3040); c.pt[2].position.set(.9, 1.2, -2.05); c.pt[2].intensity = 0; },
       cam: [V(.86, 1.34, -1.72), V(.8, 1.2, -1.93), V(.88, 1.07, -2.34), V(.85, 1.085, -2.33)], fov: 44, rain: 1,
       u: (k, t) => {   // every time his paw touches the heart, it is at 100 beats a minute at once: from stopped, from too slow, from too fast
         const q = c.tock, on = t > 9.3 && t < 18.6 || t > 21.9 && t < 24.9 || t > 28.1;
@@ -1126,9 +1196,9 @@ function cutShots() {
         const bpm = t < 9.8 ? 0 : t < 19.2 ? 100 : t < 22.3 ? 35 : t < 25.5 ? 100 : t < 28.5 ? 190 : 100;
         if (bpm !== CUT.bpm) { CUT.bpm = bpm; CUT.ph = 0; CUT.bp = 0; if (bpm === 100) csfx.yip(); }
         if (bpm) { pulse(60 / bpm, () => { csfx.baby(); CUT.hb = 1; }); CUT.ph += CUT.dt * bpm / 60; CUT.hb = Math.max(0, CUT.hb - CUT.dt * Math.max(3.4, bpm / 24)); c.heart.scale.set(1 + CUT.hb * .1, 1 - CUT.hb * .05, 1 + CUT.hb * .1); c.heartSet(true, CUT.hb * .28); c.pt[2].intensity = CUT.hb * (ULTRA ? .12 : .35); } else pulse(1.5, () => tone(440, 1.6, 'sine', .012));
-        c.drawHeart(CUT.ph, bpm, t > 48 ? 2 : t > 41.5 ? 1 : 0);
+        c.drawHeart(CUT.ph, bpm, t > 56 ? 2 : t > 49.5 ? 1 : 0);
       },
-      say: [[.8, 5.4, 0, 'But could he really do the job I made him for?'], [6, 11.6, 0, 'This practice heart had stopped. Tock put his paw on it.'], [12.2, 18.2, 0, 'It started again. Instantly. One hundred beats a minute.'], [19, 24.4, 0, 'If a heart is beating too slow, he sets it to a perfect 100.'], [25.2, 30.4, 0, 'If it is beating too fast, he sets it to a perfect 100.'], [31, 37.8, 0, 'He can restart any heart. A baby, a grown-up, anybody. He just has to touch it.'], [38.8, 46.8, 0, 'But he has to get there in time. Right now, he can only restart a heart that stopped less than 20 minutes ago.'], [47.6, 53, 0, 'When he is fully grown, it should be a whole hour.'], [53.6, 58.2, 0, 'Think how many people that could save.']] },
+      say: [[.8, 5.4, 0, 'But could he really do the job I made him for?'], [6, 11.6, 0, 'This practice heart had stopped. Tock put his paw on it.'], [12.2, 18.2, 0, 'It started again. Instantly. One hundred beats a minute.'], [19, 24.4, 0, 'If a heart is beating too slow, he sets it to a perfect 100.'], [25.2, 30.4, 0, 'If it is beating too fast, he sets it to a perfect 100.'], [31, 37.8, 0, 'He can restart any heart. A baby, a grown-up, anybody. He just has to touch them.'], [38.6, 46.4, 0, 'And he doesn\'t have to touch the heart itself. If he touches the skin over it, like somebody\'s chest, it still works.'], [47.2, 55, 0, 'But he has to get there in time. Right now, he can only restart a heart that stopped less than 20 minutes ago.'], [55.8, 60.8, 0, 'When he is fully grown, it should be a whole hour.'], [61.4, 65.6, 0, 'Think how many people that could save.']] },
     { d: 17, a: () => { alley(); c.joe3.g.visible = true; c.catPose(0, 0, 0, false, 0); c.tock.g.visible = false; c.tock.ear = .8; c.tock.look = -.1; }, cam: [V(118.7, 1.6, .7), V(119.25, 1.05, -.35), V(120.2, .6, -1.7), V(120.12, .25, -1.65)], fov: 46, rain: 1,
       u: (k, t) => {
         const q = c.tock, w = Math.max(0, Math.min(1, (t - 11) / 3.6)), go = w > 0 && w < 1; c.joe3.up.rotation.x = .34 + Math.sin(t * 1.1) * .015; c.joe3.arms.forEach((a, i) => { a.sh.rotation.x = -.8 - (i ? 0 : .12) + Math.sin(t * 1.6 + i) * .03; a.el.rotation.x = -.35; });

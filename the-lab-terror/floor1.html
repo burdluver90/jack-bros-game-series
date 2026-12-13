@@ -452,7 +452,7 @@ function loftGeo(st, ring = 28, sub = 6, colorFn = null) {
   const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g0.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g0.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g0.setIndex(idx); g0.computeVertexNormals(); return g0;
 }
 // a smooth tapered limb, turned on a lathe, its colour painted per vertex
-function limbGeo(prof, colorFn, sx = 1, sz = 1) { const g0 = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 22); g0.scale(sx, 1, sz); const pa = g0.attributes.position, col = []; for (let i = 0; i < pa.count; i++) { const cl = colorFn(pa.getY(i)); col.push(cl.r, cl.g, cl.b); } g0.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g0.computeVertexNormals(); return g0; }
+function limbGeo(prof, colorFn, sx = 1, sz = 1) { const g0 = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 22); g0.scale(sx, 1, sz); const pa = g0.attributes.position, col = []; for (let i = 0; i < pa.count; i++) { const cl = colorFn(pa.getY(i)); col.push(cl.r, cl.g, cl.b); } g0.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g0.computeVertexNormals(); const na = g0.attributes.normal; for (let i = 0; i < na.count; i++) if (!(Math.hypot(na.getX(i), na.getY(i), na.getZ(i)) > .5)) na.setXYZ(i, 0, pa.getY(i) > prof[prof.length >> 1][1] ? 1 : -1, 0); return g0; }
 const noseM = M({ color: 0x141012, roughness: .12, metalness: .2 }), tongueM = M({ color: 0xd8667a, roughness: .35 }), eyeW = M({ color: 0xf4eee6, roughness: .2 }), irisM = M({ color: 0x5a3416, roughness: .15 }), glintM = new THREE.MeshBasicMaterial({ color: 0xffffff }), gold = M({ color: 0xd4a83a, metalness: .9, roughness: .25 }), collarM = M({ color: 0xb02a2a, roughness: .5 });
 function dogModel(real, look = {}) {
   const coatC = new THREE.Color(look.coat ?? 0x8a5a3c), darkC = new THREE.Color(look.dark ?? 0x4a3020), whiteC = new THREE.Color(look.white ?? 0xf4efe6), mix = (a, b, k) => a.clone().lerp(b, Math.max(0, Math.min(1, k)));
@@ -491,7 +491,7 @@ function dogModel(real, look = {}) {
   // legs: smooth muscled upper legs, slim lower legs, paws with toes, nails and pads
   const legs = [], nailM = M({ color: 0x1a1612, roughness: .3 }), padM = M({ color: 0x2a1e1c, roughness: .7 });
   [[-1, .27, true], [1, .27, true], [-1, -.32, false], [1, -.32, false]].forEach(([sd, z, front]) => {
-    const sock = front && sd > 0 && !look.noWhite, lc = y => sock && y < -.12 ? mix(coatC, whiteC, (-.12 - y) / .05) : coatC;
+    const sock = (look.socks || front && sd > 0) && !look.noWhite, lc = y => sock && y < -.12 ? mix(coatC, whiteC, (-.12 - y) / .05) : coatC;
     const hip = new THREE.Group(); hip.position.set(sd * .115, front ? .52 : .55, z); body.add(hip);
     if (front) hip.add(new THREE.Mesh(limbGeo([[0, .07], [.08, .05], [.095, -.02], [.085, -.1], [.068, -.18], [.058, -.25], [.052, -.29], [0, -.305]], () => coatC, .85, 1.1), coatM));
     else { const th = new THREE.Mesh(limbGeo([[0, .08], [.1, .06], [.13, -.03], [.115, -.12], [.085, -.2], [.06, -.255], [.052, -.29], [0, -.305]], () => coatC, .78, 1.2), coatM); th.position.z = .02; th.rotation.x = .15; hip.add(th); }
@@ -634,6 +634,8 @@ function startGenHum() { if (!AC || genHum) return; const o = AC.createOscillato
 
 Object.assign(sfx, {
   roar: () => { tone(110, 1.2, 'sawtooth', .3, 0, 0, 60); noise(1.0, .6, 600, .6); },
+  yip: () => { tone(760, .09, 'triangle', .12, 0, 0, 1050); tone(700, .08, 'triangle', .08, 0, .14, 900); },
+  baby: () => { tone(70, .12, 'sine', .4, 0, 0, 50); tone(60, .1, 'sine', .26, 0, .16, 45); },
   bark: (pan) => { tone(520, .12, 'square', .1, pan, 0, 380); tone(470, .14, 'square', .09, pan, .16, 330); noise(.1, .2, 1500, 1, pan); },
   growlD: (pan) => { tone(88, .8, 'sawtooth', .07, pan, 0, 70); noise(.6, .1, 300, .8, pan, 'lowpass'); },
   thud: (v, pan) => { noise(.12, v, 180, .7, pan, 'lowpass'); tone(55, .25, 'sine', v * 1.2, pan, 0, 35); },
@@ -828,7 +830,7 @@ const SEEK_LINES = [
 ];
 function seekLine(i) {
   SEEK.i = i; SEEK.lineT = 0;
-  if (i >= SEEK_LINES.length) { SEEK.on = false; finishWin(); return; }
+  if (i >= SEEK_LINES.length) { SEEK.on = false; fadeTo(startHome, 500); return; }
   const [who, text, dur] = SEEK_LINES[i]; SEEK.speaking = who;
   const tag = who === 's' ? '<span style="color:#c9b6ff;font-weight:bold;letter-spacing:.08em">THE SEEKER:</span> <i style="color:#e8e0ff">"' + text + '"</i>'
     : who === 'p' ? '<span style="color:#ffcf8a;font-weight:bold;letter-spacing:.08em">PEPPER:</span> <i style="color:#fff1dc">"' + text + '"</i>'
@@ -864,6 +866,106 @@ function seekNext() { if (SEEK.on && SEEK.lineT > .6) seekLine(SEEK.i + 1); }
 addEventListener('keydown', e => { if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') seekNext(); });
 addEventListener('pointerdown', () => seekNext());
 
+// ---------- after the Seeker: Salt will not leave without Tock ----------
+// It happens in the real lobby. HSET is drawn in real feet-on-the-floor size, with (0, 0) just inside the front doors.
+const HOME = { on: false, i: -1, t: 0, lineT: 0, beat: 0, cam: [0, 1.65, 0], look: [0, 1.5, 4] };
+const HX = 19, HZ = 26.6;
+const furTex = (() => { let t; return () => t || (t = ctex(256, 256, (c, w, h) => { c.fillStyle = '#e6ded4'; c.fillRect(0, 0, w, h); for (let i = 0; i < 12000; i++) { c.strokeStyle = R() < .5 ? `rgba(90,60,35,${.1 + R() * .18})` : `rgba(255,250,240,${.15 + R() * .25})`; c.lineWidth = .8; const x = R() * w, y = R() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (R() - .5) * 2, y + 4 + R() * 4); c.stroke(); } })); })();
+const HSET = (() => {
+  const g = new THREE.Group(); g.position.set(HX * K, 0, HZ * K); g.visible = false; sceneAdd(g);
+  // Tock, all grown up, 47 years after The Dark Shift: as big as Pepper, orange, with his own giant ears
+  const tock = (() => {
+    const m = saltModel(true, { coat: 0xd9782a, dark: 0xf3dcb4, white: 0xfbeed6, spot: 0xd9782a, socks: true, crease: 0xb05c1c, tag: 'P-2', collarCol: 0xa02018, eye: 0x3a1c0a });
+    const fur = M({ color: 0xe08433, map: furTex(), roughness: 1 }), pink = M({ color: 0xe6a08c, roughness: .85 }), cream = M({ color: 0xf6e6c8, map: furTex(), roughness: 1 });
+    m.ears.forEach(e => e.visible = false); m.eyes.forEach(e => e.scale.setScalar(1.35)); m.body.scale.x = 1.07;
+    const ears = [-1, 1].map(s => { const e = new THREE.Group(); e.position.set(s * .095, .1, -.03); m.head.add(e); const z = new THREE.Group(); z.scale.setScalar(1.75); e.add(z);
+      mesh(new THREE.SphereGeometry(.1, 30, 22), fur, 0, .075, 0, z).scale.set(.8, 1, .17); mesh(new THREE.SphereGeometry(.085, 28, 20), pink, 0, .07, .011, z).scale.set(.68, .95, .1);
+      const tip = new THREE.Group(); tip.position.set(s * .012, .145, .004); z.add(tip); mesh(new THREE.SphereGeometry(.066, 26, 18), fur, 0, .035, 0, tip).scale.set(.86, 1, .2); e.userData.tip = tip; return e; });
+    mesh(new THREE.SphereGeometry(.075, 20, 16), cream, 0, .04, 0, m.tail[5]).scale.set(.8, 1.5, .8); m.tail.slice(1).forEach((b, i) => mesh(new THREE.SphereGeometry(.052 + i * .004, 16, 12), fur, 0, .02, 0, b).scale.set(.9, 1.2, .9));   // a fluffy tail with a cream tip
+    const t = { g: m.g, ear: .5, look: 0, turn: 0, wag: .3, sit: 0, paw: 0, run: 0 };
+    t.pose = time => {
+      const k = t.sit; m.body.rotation.x = -.5 * k; m.body.position.set(0, .16 * k + t.run * Math.abs(Math.sin(time * 9)) * .05, -.12 * k);
+      m.legs.forEach((l, i) => { const sw = Math.sin(time * 9 + (l.front ? 0 : Math.PI) + (l.sd > 0 ? .5 : 0)) * .75 * t.run; if (l.front) { const p = l.sd < 0 ? t.paw : 0; l.hip.rotation.x = .5 * k * (1 - p) - 1.12 * p + sw; l.knee.rotation.x = p * .12; } else { l.hip.rotation.x = -.75 * k + sw; l.knee.rotation.x = 1.9 * k; } });
+      ears.forEach((e, i) => { const s = i ? 1 : -1, dn = 1 - t.ear; e.rotation.set(dn * .25, s * .25, -s * (.42 + dn * .95 + Math.sin(time * 2.1 + i) * .03)); e.userData.tip.rotation.set(1.75 - t.ear * .65, 0, -s * .25); });
+      m.head.rotation.set(.42 * k - t.look, t.turn, Math.sin(time * .8) * .03); m.jaw.rotation.x = .1 + t.wag * (.14 + Math.sin(time * 7) * .03);
+      m.tailRoot.rotation.z = Math.sin(time * 13) * .7 * t.wag; const b = time % 3.7 < .13; m.lids.forEach((l, i) => { l.visible = b; m.eyes[i].visible = true; });
+    };
+    g.add(m.g); return t;
+  })();
+  const wren = buildPerson(0x2a6fd5); wren.g.position.set(-1.25, 0, -2.7); wren.g.rotation.y = .42; g.add(wren.g);
+  const clip = new THREE.Group(); clip.position.set(.02, 1.2, .42); clip.rotation.x = -.95; wren.g.add(clip); mesh(new THREE.BoxGeometry(.3, .015, .4), MAT.wood, 0, 0, 0, clip);
+  const sheet = (name, num) => ctex(384, 512, (c, w, h) => { c.fillStyle = '#f4f1e6'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.fillStyle = '#1d3b52'; c.font = 'bold 34px Arial'; c.fillText('ADOPTION PAPERS', w / 2, 60); c.font = 'bold 60px Arial'; c.fillText(name, w / 2, 150); c.font = 'bold 40px Courier New'; c.fillText(num, w / 2, 205); c.fillStyle = '#999'; for (let i = 0; i < 4; i++) c.fillRect(50, 250 + i * 26, w - 100, 4); c.save(); c.translate(w / 2, 425); c.rotate(-.12); c.strokeStyle = c.fillStyle = '#2f7d3b'; c.lineWidth = 8; c.strokeRect(-150, -42, 300, 84); c.font = 'bold 50px Arial'; c.fillText('ADOPTED', 0, 18); c.restore(); }, false);
+  const papers = [['SALT', 'P-9'], ['TOCK', 'P-2']].map(([n, k]) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(.42, .56), new THREE.MeshBasicMaterial({ map: sheet(n, k), color: 0xd8d8d8 })); p.visible = false; g.add(p); return p; });
+  const key = new THREE.SpotLight(0xfff0d4, 15, 14, .75, .7, 1.2); key.position.set(1.6, 2.9, 1.1); key.target.position.set(-.1, .3, -2.1); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0008; key.shadow.camera.near = .2; g.add(key); g.add(key.target);
+  const path = new THREE.CatmullRomCurve3([[4.7, -6.1], [4.6, -4.3], [3.2, -3.1], [1.8, -2.5], [.8, -2.15]].map(q => new THREE.Vector3(q[0], 0, q[1])));
+  return { g, tock, wren, papers, path, key: key };
+})();
+const HOME_LINES = [
+  ['', 'The stars fade. You are back in the lobby, and the front doors are open. It is the middle of the day, and the street is full of people who have no idea what just happened in here.', 8],
+  ['w', 'She picked you. Just like her brother did.', 5],
+  ['', 'Dr. Wren pulls out Salt\'s adoption papers, signs them, and stamps them: <b>ADOPTED</b>.', 5.5],
+  ['h', 'Come on, Salt. Let\'s go home.', 3.6],
+  ['d', 'Wait!', 2.4],
+  ['d', 'There\'s just one more. Take him.', 4.5],
+  ['', 'A big orange dog with enormous ears comes running around the desk. He is as big as Pepper was. The tag on his collar says <b>P-2</b>. It is <b>Tock</b>.', 7],
+  ['h', 'Tock? I know you! You are the dog I set free!', 5.5, 6.3],
+  ['', 'When you first came to Halvern, a guard and a camera watched him every second. You took one look at him and said he had to be used freely. He never forgot it. His whole back half is wagging.', 9.5, 6.6],
+  ['d', 'He is my friend. When I was all alone in my kennel, he used to come and sit by the bars. He can hear hearts. So he always knew when I was sad.', 8.5, 7],
+  ['d', 'You set him free, Theo. But he still does not have a <b>home</b>. He has lived in this building for <b>forty-seven years</b>.', 7.5, 8],
+  ['h', 'Salt, he is <b>huge</b>. I only have one dog bed.', 4.5, 9],
+  ['d', 'We will share! I will sleep on the floor! Please, Theo. Please please please <b>please</b>!', 6.5, 10],
+  ['', 'Tock walks up to you and puts his big paw on your chest. Your heart has been pounding all day long. Now it beats a perfect <b>one hundred</b>.', 8.5, 11],
+  ['h', 'Okay. Okay! You are <b>both</b> coming home.', 5, 12],
+  ['d', 'I <b>told</b> you he would say yes!', 4.5, 13],
+  ['w', 'I had a feeling. That is why I brought two sets of papers.', 5.5, 14],
+  ['', '<b>ADOPTED.</b> P-2 and P-9. Tock and Salt. They are both going home with Theo.', 7, 15],
+];
+function homeLine(n) {   // the 4th thing in a line is which part of the scene it belongs to
+  HOME.n = n; HOME.lineT = 0;
+  if (n >= HOME_LINES.length) { HOME.on = false; finishWin(); return; }
+  const [who, text, dur, part = n] = HOME_LINES[n], i = HOME.i = part, nm = { d: ['SALT', '#ffe6a8'], w: ['DR. WREN', '#9fe0b8'], h: ['THEO', '#9fd3ee'] }[who]; HOME.dur = dur;
+  say((nm ? `<span style="color:${nm[1]};font-weight:bold;letter-spacing:.08em">${nm[0]}:</span> <i>"${text}"</i>` : text) + '<br><span style="opacity:.45;font-size:12px">tap or press E to go on</span>', dur + 30);
+  if (i === 2 || i === 15) later(.7, () => { sfx.bang(0); });
+  if (i === 4) sfx.bark(0); if (i === 6) sfx.yip(); if (i === 13) { sfx.bark(-.2); sfx.yip(); }
+}
+function startHome() {
+  SEEKS.g.visible = false; WORLD.visible = true; HSET.g.visible = true; scene.fog = new THREE.FogExp2(0x1a2026, .02); scene.background = new THREE.Color(0x020304); if (composer && composer.dust) composer.dust.visible = false;
+  if (composer) { const b = composer.passes.find(p => p.strength !== undefined); if (b) { b.strength = .16; b.threshold = .95; } }   // a softer glow on Ultra, or the white fur shines like a lamp
+  for (const l of lamps) { l.fl = 0; l.L.intensity = l.base = Math.max(l.base, 3); } outMat.emissiveIntensity = 1.45; sunL.intensity = 6; if (torchOn) { torchOn = false; torch.intensity = 0; } ['hud', 'hint', 'dot', 'red', 'slits'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; }); frontL.position.x = 16.1; frontR.position.x = 21.9; frontLed.material.emissive.set(0x33ff66);
+  CC.g.visible = FAKE.g.visible = WREN.g.visible = false; SALT.change.visible = false; D.scale = 1; D.x = HX - .42 / K; D.z = HZ - 1.75 / K; D.yaw = .25; P.bob = 0; P.shake = 0; P.yaw = Math.PI; P.pitch = 0; HOME.cam = [0, 1.65, 0]; HOME.lk = null;
+  Object.assign(HSET.tock, { ear: .5, look: 0, turn: 0, wag: .3, sit: 0, paw: 0, run: 0 }); HOME.on = true; HOME.t = HOME.walk = 0; homeLine(0); homeTick(.001);
+}
+function homeTick(dt) {
+  HOME.t += dt; HOME.lineT += dt; const i = HOME.i, t = HOME.lineT, S = HSET, q = S.tock, ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  // where your eyes are, and what you are looking at
+  const V = i === 0 ? [[.66, 1.65, .55], [.66, 1.5, 4]] : i < 3 ? [[0, 1.6, .1], [-.75, 1.05, -2.5]] : i === 3 ? [[.66, 1.65, .55], [.66, 1.5, 4]] : i === 4 ? [[.5, 1.65, .4], t < .5 ? [.66, 1.5, 4] : [-.4, .75, -1.75]]
+    : i === 5 ? [[0, 1.2, 0], [-.42, .62, -1.75]] : i === 6 ? [[0, 1.5, .1], t < 2.8 ? [2.4, .9, -3.3] : [.45, .9, -2]] : i < 7 ? [[.2, 1.5, -.1], [.75, 1.2, -2.1]] : i < 9 ? [[0, 1.2, .1], [.25, .82, -1.95]] : i === 9 ? [[0, 1.5, .2], [.6, 1.1, -1.95]] : i === 10 ? [[-.1, 1.15, -.2], [-.25, .6, -1.8]]
+    : i < 13 ? [[0, 1.65, .1], [.02, 1.42, -1.05]] : i === 13 ? [[0, 1.5, .35], [.1, .9, -1.7]] : [[0, 1.6, .3], [-.35, 1.05, -2.3]];
+  const kp = Math.min(1, dt * 2.6); if (HOME.t < .01) { HOME.cam = [...V[0]]; HOME.lk = [...V[1]]; }
+  for (let a = 0; a < 3; a++) HOME.cam[a] += (V[0][a] - HOME.cam[a]) * kp;
+  const c = HOME.cam, yaw = Math.atan2(-(V[1][0] - c[0]), -(V[1][2] - c[2])), pit = Math.atan2(V[1][1] - c[1], Math.hypot(V[1][0] - c[0], V[1][2] - c[2]));
+  P.x = HX + c[0] / K; P.z = HZ + c[2] / K; P.eye = c[1]; P.yaw += angD(yaw, P.yaw) * Math.min(1, dt * 3.4); P.pitch += (pit - P.pitch) * Math.min(1, dt * 3.4);
+  // Salt: looks back at him, then hops and wags when she gets her way
+  const begging = i === 10, happy = i >= 12; D.yaw = .22 + (i === 5 ? Math.sin(Math.min(1, t / 1.4) * Math.PI) * .9 : 0); poseSalt(0, 0);
+  SALT.g.position.y = happy && i < 15 ? Math.abs(Math.sin(HOME.t * 8)) * .07 : begging ? Math.abs(Math.sin(HOME.t * 6)) * .035 : 0; SALT.tail.rotation.z = Math.sin(HOME.t * (happy ? 20 : begging ? 15 : 8)) * (happy ? .8 : .45); SALT.head.rotation.x = begging ? -.18 + Math.sin(HOME.t * 6) * .05 : -.06; SALT.head.rotation.z = i === 8 || i === 9 ? .16 : 0;
+  // Tock: runs in, sits down next to her, gets picked up
+  const near = i === 11 || i === 12, kk = Math.min(1, dt * 5); q.g.visible = i >= 6; HOME.walk = i === 6 ? Math.min(1, t / 3.8) : i > 6 ? 1 : 0; const w = HOME.walk; let moving = w > 0 && w < 1;
+  if (moving) { const p = S.path.getPointAt(w), v = S.path.getTangentAt(w); q.g.position.set(p.x, 0, p.z); q.g.rotation.y = Math.atan2(v.x, v.z); }
+  else { const to = near ? [.02, -.98, 0] : i > 12 ? [.72, -1.9, -.3] : [.8, -2.1, -.32], dx = to[0] - q.g.position.x, dz = to[1] - q.g.position.z, L = Math.hypot(dx, dz), st = Math.min(L, dt * 1.5); if (L > .001) { q.g.position.x += dx / L * st; q.g.position.z += dz / L * st; } moving = L > .08; q.g.rotation.y += angD(to[2], q.g.rotation.y) * kk; }
+  if (moving && (HOME.beat -= dt) <= 0) { HOME.beat = .24; sfx.thud(.12, 0); }
+  q.run += ((moving ? (i === 6 ? 1 : .5) : 0) - q.run) * kk; q.sit += ((moving ? 0 : 1) - q.sit) * Math.min(1, dt * 4); q.paw += ((near && t > 1.5 || i === 12 ? 1 : 0) - q.paw) * kk;
+  q.ear += ((i >= 11 ? .95 : i === 10 ? .1 : .6) - q.ear) * kk; q.look += ((near ? -.12 : .02) - q.look) * kk; q.turn += ((i === 7 || i === 8 ? -.5 : 0) - q.turn) * kk; q.wag += ((i >= 6 && i < 7 || i >= 11 ? 1 : .25) - q.wag) * kk; q.pose(HOME.t);
+  if (i === 11 && t > 2.3) { if ((HOME.beat -= dt) <= 0) { HOME.beat = .6; sfx.baby(); P.shake = .006; } else P.shake *= .9; } else P.shake = 0;
+  if (composer) S.key.intensity += ((near ? 5 : 9) - S.key.intensity) * kk;
+  // Dr. Wren and her papers
+  const wp = S.wren; wp.arms.forEach((a, n) => { a.rotation.x = -.95 + (n && (i === 2 || i === 14) ? Math.sin(HOME.t * 9) * .06 : 0); a.rotation.z = (n ? -1 : 1) * .22; }); wp.head.rotation.x = i === 2 || i === 14 ? .35 : .05; wp.g.rotation.z = Math.sin(HOME.t * .7) * .008;
+  S.papers.forEach((p, n) => { const on = n ? i === 15 : i === 2 || i === 15; p.visible = on; if (!on) return; const k = ease(t / .7), sx = i === 15 ? (n ? .25 : -.25) : 0; const f = new THREE.Vector3(sx, -.06 - (1 - k) * .7, -.95).applyEuler(new THREE.Euler(P.pitch, P.yaw, 0, 'YXZ')); p.position.set(c[0], c[1], c[2]).add(f); p.rotation.set(P.pitch, P.yaw, sx * -.25, 'YXZ'); });
+  if (t > HOME.dur) homeLine(HOME.n + 1);
+}
+function homeNext() { if (HOME.on && HOME.lineT > .6) homeLine(HOME.n + 1); }
+addEventListener('keydown', e => { if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') homeNext(); });
+addEventListener('pointerdown', () => homeNext());
+
 // ---------- endings ----------
 function win() {
   if (won) return; won = true;
@@ -871,8 +973,8 @@ function win() {
   fadeTo(startSeeker, 900);
 }
 function finishWin() {
-  fadeTo(() => endScreen('THE LAB TERROR · THE END', 'Salt goes home',
-    'The stars fade, and you are standing at the front doors again. They slide open. It is the middle of the day, and the street is full of people who have no idea what just happened inside.<br><br>Dr. Wren comes out behind you, blue badge and all. Salt sits on your foot and will not move.<br><br><i>"She picked you,"</i> Dr. Wren says. <i>"Just like her brother did."</i> She pulls the adoption papers for Salt out of her coat, signs them against the wall, and stamps them: <b>ADOPTED</b>.<br><br>Salt is going home with Theo.<br><br>Salt looks up at you. <i>"Pepper would have liked this,"</i> she says.<br><br>High up on floor 10, something is still awake.<br><br><span style="display:inline-block;margin-top:6px;padding:10px 16px;border:1px solid #c9b6ff;border-radius:10px;color:#e8e0ff">&#128275; <b>The Halvern Archive is now unlocked.</b><br>Read it to learn the whole story: Theo, Pepper, Salt, every floor of the lab, and the Seeker.</span>',
+  fadeTo(() => endScreen('THE LAB TERROR · THE END', 'Salt and Tock go home',
+    'You walk out through the front doors and into the sun, with Salt on one side and Tock on the other. <b>P-9 and P-2.</b><br><br>Tock still works. When somebody\'s heart is in trouble, the phone rings, and off he goes. But now, when he is done, he gets to come <b>home</b>.<br><br>They share one dog bed. It is much too small for both of them. They don\'t care.<br><br>That night, Salt looks up at you. <i>"Pepper would have liked this,"</i> she says.<br><br>High up on floor 10, something is still awake.<br><br><span style="display:inline-block;margin-top:6px;padding:10px 16px;border:1px solid #c9b6ff;border-radius:10px;color:#e8e0ff">&#128275; <b>The Halvern Archive is now unlocked.</b><br>Read it to learn the whole story: Theo, Pepper, Salt, Tock, every floor of the lab, and the Seeker.</span>',
     'Play again from Level 1', () => location.href = 'index.html')); $('lore').style.display = 'inline-block';
 }
 function endScreen(pre, h, p, btn, fn) {
@@ -1253,7 +1355,7 @@ function frame(dt) {
     for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; const k = Math.min(1, a.t / a.dur); a.fn(k); if (k >= 1) { anims.splice(i, 1); if (a.done) a.done(); } }
     if (!frozen) { movePlayer(dt); pickThing(); } else $('hint').style.display = 'none';
     if (F.final) updateFinale(dt);
-    else {
+    else if (!HOME.on && !SEEK.on) {
       updateCC(dt); updateSalt(dt);
       if (F.salt && !F.ccDead && !dead && P.x > 10.6 && P.x < 27.4 && P.z > 17.2 && Math.hypot(D.x - P.x, D.z - P.z) < 5) startFinale();
     }
@@ -1273,6 +1375,7 @@ function frame(dt) {
   TX.noise.offset.set(R(), R());
   for (const b of bubbles) { if (b.b) { let y = b.b.position.y + b.sp * (1 / 60); if (y > 2.15) y = .5; b.b.position.y = y; } else b.sil.rotation.y = Math.sin(T * .3 + b.ph) * .4; }
   if (SEEK.on) seekTick(dt);
+  if (HOME.on) homeTick(dt);
   const bob = Math.sin(P.bob) * (P.run ? .045 : .025), sh = P.shake || 0;
   camera.position.set(K * P.x + (R() - .5) * sh, P.eye + bob + (R() - .5) * sh, K * P.z + (R() - .5) * sh);
   camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ');
@@ -1329,6 +1432,9 @@ if (ULTRA) (async () => {
     const rt = new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio(), { samples: 4, type: THREE.HalfFloatType });
     const c = new EffectComposer(renderer, rt); c.addPass(new RenderPass(scene, camera));
     try { const { GTAOPass } = await import('three/addons/postprocessing/GTAOPass.js'); const ao = new GTAOPass(scene, camera, innerWidth, innerHeight); ao.updateGtaoMaterial({ radius: .5, distanceExponent: 1.6, thickness: 1.2, scale: 1.4, samples: 16 }); ao.blendIntensity = 1; c.addPass(ao); } catch (e) {}
+    // throw away any broken pixel before the glow can smear it over the whole screen
+    c.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; bool ok(vec4 c){ return c.r >= 0.0 && c.g >= 0.0 && c.b >= 0.0 && c.r < 6e4 && c.g < 6e4 && c.b < 6e4; } void main(){ vec4 c = texture2D(tDiffuse, vUv); if (!ok(c)) c = textureOffset(tDiffuse, vUv, ivec2(2, 0)); if (!ok(c)) c = vec4(0.0, 0.0, 0.0, 1.0); gl_FragColor = vec4(c.rgb, 1.0); }' }));
     c.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .45, .55, .8));
     c.addPass(new OutputPass());
     const grain = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -1354,7 +1460,7 @@ function present(t) {
   pa.needsUpdate = true;
   composer.render();
 }
-window.__tg = { win, SEEK, SEEKS, P, C, D, F, FIN, CC, FAKE, SALT, WREN, frame, keys, things, solids, route, regionOf, los, lockers, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera };
+window.__tg = { get composer() { return composer; }, renderer, HOME, HSET, startHome, homeLine, win, SEEK, SEEKS, P, C, D, F, FIN, CC, FAKE, SALT, WREN, frame, keys, things, solids, route, regionOf, los, lockers, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera };
 </script>
 <script>window.TOUCH_CFG = {"look": 1, "help": "<b>Left thumb</b> walk &nbsp; <b>Right thumb</b> look &nbsp; <b>USE</b> use, read, hide &nbsp; <b>LIGHT</b> flashlight &nbsp; <b>RUN</b> run on/off &nbsp; <b>CROUCH</b> crouch", "buttons": [{"label": "USE", "code": "KeyE", "key": "e"}, {"label": "LIGHT", "code": "KeyF", "key": "f"}, {"label": "RUN", "code": "ShiftLeft", "key": "Shift", "toggle": true}, {"label": "CROUCH", "code": "KeyC", "key": "c"}]};</script>
 <script>/* Touch controls for The Black Screen Games (built for a 720p phone held sideways).
