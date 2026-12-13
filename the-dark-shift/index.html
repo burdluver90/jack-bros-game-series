@@ -63,7 +63,7 @@
   <div class="pre">THE BLACK SCREEN GAMES · THE DARK SHIFT</div>
   <h1>LEVEL 1 · FLOOR 9</h1>
   <div style="font:bold 15px 'Courier New',monospace;letter-spacing:.3em;color:#ff6a50;margin:.2rem 0 .9rem;text-shadow:0 0 10px #ff6a50">THE YEAR 2017</div>
-  <p><b>March 2017.</b> Forty-seven years before the breach. <b>Joseph Jack</b> is 25, and his wife is going to have their first baby in three months. He has worked at the Halvern Institute in Bear City for <b>two years</b>, in the creation labs on floor 1... until he got caught making an animal he was not supposed to make.</p>
+  <p><b>March 2017.</b> Forty-seven years before the breach. <b>Joseph Jack</b> is 25, and his wife is going to have their first baby in three months. He has worked at the Halvern Institute in Bear City for <b>two years</b>, training the animals on floor 4... until he got caught making an animal he was not supposed to make.</p>
   <p>Now he has been moved to the job nobody wants: <b>night containment on floors 9 and 10</b>, alone, while everyone else is asleep. Tonight he starts on <b>floor 9, the joining floor</b>. There is a storm coming.</p>
   <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>C</b> crouch &nbsp; <b>F</b> flashlight &nbsp; <b>E</b> use / read</div>
   <button class="btn sec" id="gfx">Graphics: Standard</button>
@@ -538,7 +538,7 @@ function closePaper() { if (!overlay) return; $('paper').style.display = 'none';
 $('paper').onclick = closePaper;
 function fadeTo(fn, hold = 700) { $('fade').style.opacity = 1; setTimeout(() => { fn(); setTimeout(() => $('fade').style.opacity = 0, hold); }, 750); }
 const PAPERS = {
-  note: `<h2>HALVERN INSTITUTE · NIGHT CONTAINMENT · FLOOR 9</h2>Shift: <b>02:00 – 08:00</b> &nbsp; Floors: <b>9 and 10</b> &nbsp; Staff: <b>1</b><br>Name: <b>JOSEPH JACK</b> (moved from floor 1 creation, by order of the Director)<span class="hand">Joe,<br>I heard what happened on floor 1. Up here nobody cares what you made down there. Just do the job and keep your head down.<br>Floor 9 is quiet. They sleep most of the night. Walk the hall every hour, check the monitors, don't touch anything in the joining lab.<br>Dr. Pell is finishing a join in the lab tonight. Something new from the deep caves, an ape and a big spider. It doesn't even have a pen yet. He likes to be left alone while he works. Let him.<br>If anything gets out, the red binder is on the lab desk. It won't. Nothing has gotten out in six years.<br>Don't call the elevator up to 10 unless 10 calls you.<br>— Ray (days)</span>`,
+  note: `<h2>HALVERN INSTITUTE · NIGHT CONTAINMENT · FLOOR 9</h2>Shift: <b>02:00 – 08:00</b> &nbsp; Floors: <b>9 and 10</b> &nbsp; Staff: <b>1</b><br>Name: <b>JOSEPH JACK</b> (floor 4 trainer, caught creating on floor 1, moved by order of the Director)<span class="hand">Joe,<br>I heard what happened on floor 1. Up here nobody cares what you made down there. Just do the job and keep your head down.<br>Floor 9 is quiet. They sleep most of the night. Walk the hall every hour, check the monitors, don't touch anything in the joining lab.<br>Dr. Pell is finishing a join in the lab tonight. Something new from the deep caves, an ape and a big spider. It doesn't even have a pen yet. He likes to be left alone while he works. Let him.<br>If anything gets out, the red binder is on the lab desk. It won't. Nothing has gotten out in six years.<br>Don't call the elevator up to 10 unless 10 calls you.<br>— Ray (days)</span>`,
   notebook: `<h2>DR. PELL · JOINING LOG · NIGHT OF MARCH 14</h2>01:20 &nbsp;Cave ape and cave spider, both under. Starting the seam at the waist.<br>01:55 &nbsp;Seam half done. 109 stitches. My hands are tired. Stopping for coffee.<br>02:08 &nbsp;Heartbeat strong. Breathing slow. It should sleep for hours.<br>02:11 &nbsp;It turned its head toward me. It has no eyes. It heard me put the cup down.<br>02:11 &nbsp;Its mouth is opening. It keeps opening. I am not moving. I am not making a sound.<span class="hand">If you are reading this, do not make a sound. It is not finished. It knows it is not finished. It will want to go back to the table. I am going to try to</span>`,
   monitors: `<h2>CONTAINMENT SYSTEM · LOCK MAP</h2>PEN 1 ........ LOCK A ─┐<br>PEN 2 ........ LOCK B ─┤<br>POOL 1 ....... LOCK C ─┤<br>FLOOR 10 ..... LOCKS D–K ┤<br>FREIGHT ELEV . LOCK L ─┘<br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; │<br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; MAIN CIRCUIT (1)<br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; backup: 9 min<br><br><span class="hand">Wait. Every lock on floors 9 and 10 runs on ONE circuit? If that circuit goes down, every door up here opens at once. Somebody needs to know about this. I'll write it up in the morning.</span>`,
   binder: `<h2>RED BINDER · FLOOR 9 CONTAINMENT</h2><b>IF THE MAIN CIRCUIT FAILS:</b> every pen on 9 and 10 unlocks. The backup keeps the elevators and the circuit panel alive for about <b>9 minutes</b>. You cannot reset the circuit while any pen is open.<br><br><b>PEN 2 · D-9.1 · "THE MOTH HOUND"</b> &nbsp;<span class="stamp r">STRENGTH 8</span><br>Dog + giant moth. Flies. <b>It goes to light.</b> Any light. A flashlight in the dark is the brightest thing on the floor. In the dark it hunts by sound.<br>To pen it: turn on the <b>PEN LAMP</b> (power room). It loves that lamp more than anything. When it is inside, pull the <b>SHUTTER</b>.<br><br><b>JOINING LAB · D-9.3 · "THE UNFINISHED"</b> &nbsp;<span class="stamp r">STRENGTH 9</span><br><i>(handwritten, the ink still wet)</i><br>Cave ape + giant cave spider. Join not finished. <b>Blind.</b> It hunts by <b>sound</b>: footsteps, breathing, a dropped cup. It does not care about your light at all.<br>It moves in jerks: still, then <b>very fast</b>, then still.<br>The seam is open, and <b>it knows</b>. It wants to be finished. Switch the <b>LAB MACHINE</b> back on (power room) and it will climb back onto the joining table. Then close the <b>TABLE CLAMPS</b>.<br><br>Then reset the <b>MAIN CIRCUIT</b> in the control room.<span class="hand">They are not mean. They were made to be strong, and strong things get scared too. — floor 9 staff</span>`,
@@ -828,7 +828,10 @@ function buildCut() {
       const lid = new THREE.Group(); lid.position.set(s * .041, .045, .073); lid.rotation.y = s * .42; head.add(lid); A(new THREE.SphereGeometry(.021, 18, 14), fur, 0, 0, 0, lid); const ln = A(new THREE.TorusGeometry(.0135, .0019, 6, 16, Math.PI), M({ color: 0x2a1610 }), 0, .004, .0165, lid); ln.rotation.z = Math.PI; ln.castShadow = false; lids.push(lid);
     });
     const ears = [-1, 1].map(s => { const e = new THREE.Group(); e.position.set(s * .06, .085, -.01); head.add(e); A(new THREE.SphereGeometry(.1, 22, 16), fur, 0, .075, 0, e).scale.set(.8, 1.0, .17); A(new THREE.SphereGeometry(.085, 20, 14), pink, 0, .07, .011, e).scale.set(.68, .95, .1); const tip = new THREE.Group(); tip.position.set(s * .012, .145, .004); tip.rotation.set(1.75, 0, -s * .25); e.add(tip); A(new THREE.SphereGeometry(.066, 18, 14), fur, 0, .035, 0, tip).scale.set(.86, 1, .2); e.userData.tip = tip; return e; });
-    const t = { legs, g, head, tail, ears, lids, ear: 0, look: 0, turn: 0, shut: 0, wag: 0 };
+    const stand = [[-1, .02], [1, .02], [-1, -.17], [1, -.17]].map(([s, z]) => { const l = new THREE.Group(); l.position.set(s * .052, .055, z); g.add(l); A(new THREE.CapsuleGeometry(.022, .09, 8, 12), fur, 0, -.055, 0, l); A(new THREE.SphereGeometry(.027, 14, 10), cream, 0, -.115, .012, l).scale.set(1, .75, 1.2); l.visible = false; return l; });   // only for walking
+    const collar = new THREE.Group(); g.add(collar); collar.visible = false; const cr = A(new THREE.TorusGeometry(.064, .0085, 10, 30), M({ color: 0xa02018, roughness: .6 }), 0, .132, .036, collar); cr.rotation.x = Math.PI / 2 - .35;
+    A(new THREE.CylinderGeometry(.021, .021, .004, 26), steel, 0, .098, .112, collar).rotation.x = Math.PI / 2; pic(.036, .036, (c2, w, h) => { c2.fillStyle = '#e8e6dc'; c2.fillRect(0, 0, w, h); c2.fillStyle = '#1a1a1a'; c2.font = `bold ${h * .46}px Arial`; c2.textAlign = 'center'; c2.fillText('P-2', w / 2, h * .66); }, 0, .098, .1146, collar, { px: 128 }).geometry = new THREE.CircleGeometry(.018, 26);
+    const t = { collar, stand, legs, g, head, tail, ears, lids, ear: 0, look: 0, turn: 0, shut: 0, wag: 0 };
     t.pose = time => {
       ears.forEach((e, i) => { const s = i ? 1 : -1, dn = 1 - t.ear; e.rotation.set(dn * .25, s * .25 * t.ear, -s * (.5 + dn * 1.75 + Math.sin(time * 2.1 + i) * .03)); e.userData.tip.rotation.x = 1.75 - Math.max(0, t.ear) * .55; });
       head.rotation.set(-t.look, t.turn, Math.sin(time * .8) * .04);
@@ -883,9 +886,9 @@ function buildCut() {
   // his request, lying on the bench
   const reqDraw = st => (g, w0, h0) => { const w = 760, h = 760; g.setTransform(w0 / w, 0, 0, h0 / h, 0, 0);
     g.fillStyle = '#efece0'; g.fillRect(0, 0, w, h); g.fillStyle = '#1c1c1c'; g.textAlign = 'left'; g.font = 'bold 40px Arial'; g.fillText('HALVERN INSTITUTE', 50, 76); g.font = 'bold 30px Arial'; g.fillText('REQUEST TO MAKE A NEW ANIMAL', 50, 122); g.fillRect(50, 140, w - 100, 4); g.font = 'bold 26px Courier New';
-    ['Name:   Joseph Jack, floor 1', 'Animal: a small dog, very good ears', 'Job:    sleeps next to a baby crib.', '        If the heart skips, it barks', '        until somebody comes.', 'Why:    hospital machines need power.', '        An animal does not.'].forEach((l, i) => g.fillText(l, 50, 200 + i * 46));
-    g.font = 'bold 30px Arial'; g.fillText('ANSWER:', 50, 560);
-    if (st) { g.save(); g.translate(w * .56, 620); g.rotate(-.1); g.strokeStyle = g.fillStyle = '#b01c14'; g.lineWidth = 9; g.strokeRect(-250, -66, 500, 138); g.textAlign = 'center'; g.font = 'bold 80px Arial'; g.fillText('DENIED', 0, 14); g.font = 'bold 30px Arial'; g.fillText('THERE IS NO MONEY IN IT', 0, 54); g.restore(); }
+    ['Name:   Joseph Jack, floor 4 trainer', 'Animal: a small dog, very good ears', 'Job:    sleeps next to a baby crib.', '        If the heart goes wrong, it sets', '        the heart back to 100 beats', '        per minute, just by touching it.', 'Why:    hospital machines need power.', '        An animal does not.'].forEach((l, i) => g.fillText(l, 50, 196 + i * 44));
+    g.font = 'bold 30px Arial'; g.fillText('ANSWER:', 50, 566);
+    if (st) { g.save(); g.translate(w * .56, 620); g.rotate(-.1); g.strokeStyle = g.fillStyle = '#b01c14'; g.lineWidth = 9; g.strokeRect(-285, -66, 570, 138); g.textAlign = 'center'; g.font = 'bold 80px Arial'; g.fillText('DENIED', 0, 14); g.font = 'bold 27px Arial'; g.fillText('FLOOR 4 TRAINS. IT DOES NOT CREATE.', 0, 54); g.restore(); }
   };
   const req = pic(.4, .4, reqDraw(false), 0, .905, -2.3, lab, { px: 1024, rx: -Math.PI / 2 }); req.material.roughness = 1; req.material.color.set(0xd8d8d8);
   req.userData.stamp = () => { const u = req.userData.tx.userData; reqDraw(true)(u.g, u.c.width, u.c.height); req.userData.tx.needsUpdate = true; };
@@ -944,7 +947,7 @@ function buildCut() {
   const dead = new THREE.Color(0x8d8488), heartSet = (on, glow) => hParts.forEach(m => { const q = m.material; q.color.copy(m.userData.live); if (!on) { if (q.map) q.color.set(0x4f8494); else q.color.lerp(dead, .75).multiplyScalar(.55); } q.emissiveIntensity = glow; });
   const hScr = new THREE.Group(); hScr.position.set(-.27, .05, -.06); hScr.rotation.y = -.12; bed.add(hScr); hScr.visible = false;
   A(new THREE.BoxGeometry(.2, .16, .05), black, 0, .09, 0, hScr); const hPic = pic(.18, .135, () => {}, 0, .09, .026, hScr, { px: 256, emit: 1.1 });
-  const drawHeart = (ph, bpm) => { const u = hPic.userData.tx.userData, g = u.g, w = u.c.width, h = u.c.height, c = bpm === 100 ? '#4dff9a' : '#ff5a4a', gap = bpm ? 8500 / bpm : 1; g.fillStyle = '#03100a'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = c; g.lineWidth = 5; g.beginPath(); for (let x = 0; x <= w; x += 2) { const q = bpm ? ((x / gap - ph) % 1 + 1) % 1 * gap / 85 : 1; g.lineTo(x, 140 - (bpm ? beat(q, 50, 70) : 0)); } g.stroke(); g.textAlign = 'center'; g.font = 'bold 62px Arial'; g.fillText(bpm, w / 2, 62); g.font = 'bold 16px Arial'; g.fillText(bpm === 0 ? 'STOPPED' : bpm < 100 ? 'TOO SLOW' : bpm > 100 ? 'TOO FAST' : 'BEATS A MINUTE', w / 2, 84); hPic.userData.tx.needsUpdate = true; };
+  const drawHeart = (ph, bpm, lim = 0) => { const u = hPic.userData.tx.userData, g = u.g, w = u.c.width, h = u.c.height, c = bpm === 100 ? '#4dff9a' : '#ff5a4a', gap = bpm ? 8500 / bpm : 1; g.fillStyle = '#03100a'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = c; g.lineWidth = 5; g.beginPath(); for (let x = 0; x <= w; x += 2) { const q = bpm ? ((x / gap - ph) % 1 + 1) % 1 * gap / 85 : 1; g.lineTo(x, 140 - (bpm ? beat(q, 50, 70) : 0)); } g.stroke(); g.textAlign = 'center'; g.font = 'bold 62px Arial'; g.fillText(bpm, w / 2, 62); g.font = 'bold 16px Arial'; g.fillText(bpm === 0 ? 'STOPPED' : bpm < 100 ? 'TOO SLOW' : bpm > 100 ? 'TOO FAST' : 'BEATS A MINUTE', w / 2, 84); if (lim) { g.fillStyle = '#03100a'; g.fillRect(0, 0, w, h); g.textAlign = 'left'; g.fillStyle = '#4dff9a'; g.font = 'bold 20px Arial'; g.fillText('TIME LIMIT', 10, 40); g.font = 'bold 25px Arial'; g.fillText('NOW: 20 MIN', 10, 84); if (lim > 1) { g.fillStyle = '#ffd86a'; g.fillText('GROWN: 1 HOUR', 10, 126); } } hPic.userData.tx.needsUpdate = true; };
   // Joseph, from behind
   const joe = person({}); joe.g.position.set(-.1, 0, -1.55); joe.g.rotation.y = Math.PI; lab.add(joe.g);
   // Joseph's hand, for the close shots
@@ -978,6 +981,13 @@ function buildCut() {
   }
   const nurse = person({ coat: 0x7fb4c4, pants: 0x7fb4c4, hair: 0x3a2418, long: false }); nur.add(nurse.g); nurse.g.visible = false;
 
+  // where Tock works now: a cart between the cribs, with a camera pointed at him
+  const cart = new THREE.Group(); cart.position.set(0, 0, .5); nur.add(cart); cart.visible = false;
+  B(-.3, -.22, .3, .22, .76, .8, steel, cart); B(-.3, -.22, .3, .22, .3, .33, steel, cart); for (const [x, z] of [[-.28, -.2], [.28, -.2], [-.28, .2], [.28, .2]]) { A(new THREE.CylinderGeometry(.013, .013, .72, 10), steel, x, .42, z, cart); A(new THREE.SphereGeometry(.035, 12, 10), black, x, .035, z, cart); }
+  A(new THREE.SphereGeometry(.28, 28, 12), M({ map: blk, roughness: 1 }), 0, .8, 0, cart).scale.set(1, .09, .74);
+  pic(.56, .25, textDraw([['P-2 · TOCK · STRENGTH 2', 'bold 46px Arial', '#f4f0e4'], ['WATCH HIM AT ALL TIMES', 'bold 40px Arial', '#ffcf40'], ['HOSPITAL USE ONLY', 'bold 40px Arial', '#f4f0e4']], { bg: '#7a1a14' }), 0, .625, .235, cart, { px: 640 });
+  A(new THREE.CylinderGeometry(.016, .016, 1.5, 10), steel, .43, .75, -.25, cart); const spy = new THREE.Group(); spy.position.set(.43, 1.5, -.25); spy.rotation.set(0, .75 + Math.PI, 0); cart.add(spy); const sb0 = new THREE.Group(); sb0.rotation.x = .55; spy.add(sb0); sb0.rotation.y = Math.PI; A(new THREE.BoxGeometry(.09, .08, .18), M({ color: 0xd8dcdc, roughness: .5 }), 0, 0, 0, sb0); A(new THREE.CylinderGeometry(.03, .034, .05, 18), black, 0, 0, .11, sb0).rotation.x = Math.PI / 2; const spyL = A(new THREE.SphereGeometry(.011, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2010 }), .03, .05, .07, sb0); spyL.castShadow = false;
+
   // ----- set 3: the freight elevator -----
   const elv = G(); elv.position.x = 80;
   B(-1.5, -1.6, 1.5, 1.6, -.1, 0, MAT.metal, elv, { cast: false }); B(-1.5, -1.6, 1.5, 1.6, 2.7, 2.8, MAT.metal, elv, { cast: false }); B(-1.6, -1.6, -1.5, 1.6, 0, 2.7, MAT.metal, elv); B(1.5, -1.6, 1.6, 1.6, 0, 2.7, MAT.metal, elv);
@@ -987,7 +997,56 @@ function buildCut() {
   const eLampM = M({ color: 0x333333, emissive: 0xffe9b8, emissiveIntensity: 1.6 }); const eLamp = B(-.5, -.15, .5, .15, 2.66, 2.7, eLampM, elv, { cast: false });
   const joe2 = person({ hair: 0x080402, coat: 0x39465a, pants: 0x22262e, long: false, bag: true }); joe2.g.position.set(0, 0, -.35); joe2.g.rotation.y = Math.PI; elv.add(joe2.g);
   B(-1.5, -6, 1.5, -1.7, -.1, 0, MAT.lino, elv, { cast: false });
-  return { prac, heart, hScr, drawHeart, heartSet, dust, root, lab, nur, elv, key, pt, amb, joe, joe2, hand, tock, bed, phone, drawPhone, drawMon, get monM() { return screen.material; }, nurse, cribAt, req, photo, get panelM() { return panels[0].material; }, doors, glow, dir, gd, bubbles, drawNum, eDoor, get eLampM() { return eLamp.material; } };
+  // ----- set 4: the back door in the rain, and the stray cat -----
+  const aly = G(); aly.position.x = 120;
+  const gnd = pic(9, 8, (g, w, h) => { g.fillStyle = '#23262a'; g.fillRect(0, 0, w, h); speckle(g, w, h, 60000, .045); for (let i = 0; i < 26; i++) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1 + R() * 2; let x = R() * w, y = R() * h; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 9; q++) { x += (R() - .5) * 60; y += (R() - .5) * 60; g.lineTo(x, y); } g.stroke(); } }, 0, 0, 0, aly, { px: 1024, rx: -Math.PI / 2 }); gnd.material.roughness = .5;
+  const brick = pic(9, 4, (g, w, h) => { g.fillStyle = '#2b2624'; g.fillRect(0, 0, w, h); const bh = h / 48, bw = w / 36; for (let r = 0; r < 48; r++) for (let q = -1; q < 37; q++) { const v = 58 + R() * 34; g.fillStyle = `rgb(${v + 34 | 0},${v * .72 | 0},${v * .6 | 0})`; g.fillRect((q + (r % 2) * .5) * bw + 1.5, r * bh + 1.5, bw - 3, bh - 3); } speckle(g, w, h, 40000, .14); }, 0, 2, -3, aly, { px: 2048 }); brick.material.roughness = .8;
+  B(-.1, -3, 1.0, -2.93, 0, 2.25, M({ color: 0x4a5a52, roughness: .5, metalness: .4 }), aly); B(-.18, -3, -.1, -2.9, 0, 2.33, black, aly); B(1.0, -3, 1.08, -2.9, 0, 2.33, black, aly); B(-.18, -3, 1.08, -2.9, 2.25, 2.33, black, aly); B(.06, -2.93, .1, -2.88, .95, 1.2, steel, aly);
+  pic(.62, .3, textDraw([['HALVERN INSTITUTE', 'bold 50px Arial', '#f0f0e6'], ['BACK DOOR · STAFF ONLY', 'bold 38px Arial', '#f0c040']], { bg: '#1c2a30' }), .45, 1.65, -2.92, aly, { px: 640 });
+  B(.25, -3, .65, -2.72, 2.48, 2.54, black, aly); const aLamp = A(new THREE.SphereGeometry(.07, 16, 12), M({ color: 0xffe2a8, emissive: 0xffc870, emissiveIntensity: 2.6 }), .45, 2.44, -2.82, aly); aLamp.castShadow = false;
+  const bin = M({ color: 0x23402f, roughness: .55, metalness: .3 }); B(-3.2, -2.9, -1.5, -2.0, .12, 1.15, bin, aly); B(-3.25, -2.95, -1.45, -1.95, 1.15, 1.22, black, aly); for (let i = 0; i < 5; i++) B(-3.05 + i * .36, -2.0, -2.99 + i * .36, -1.96, .16, 1.1, bin, aly);
+  const cbT = ctex(256, 256, (g, w, h) => { g.fillStyle = '#8a6a44'; g.fillRect(0, 0, w, h); for (let i = 0; i < 64; i++) { g.fillStyle = `rgba(60,40,20,${R() * .16})`; g.fillRect(0, i * 4, w, 2); } speckle(g, w, h, 5000, .12); }), card = M({ map: cbT, roughness: .95, side: THREE.DoubleSide });
+  B(-.5, -2.06, .42, -1.4, .004, .016, card, aly);   // the flat piece she is lying on
+  const house = new THREE.Group(); house.position.set(-.85, 0, -2.45); house.rotation.y = .25; aly.add(house); for (const [a, b, d, e, f, g] of [[-.34, -.3, .34, .3, 0, .015], [-.34, -.3, .34, .3, .5, .515], [-.34, -.3, -.325, .3, 0, .5], [.325, -.3, .34, .3, 0, .5], [-.34, -.3, .34, -.285, 0, .5]]) B(a, b, d, e, f, g, card, house); A(new THREE.SphereGeometry(.27, 22, 12), M({ map: blk, roughness: 1 }), 0, .02, .02, house).scale.set(1, .2, .9);
+  const rN = 520, rp = new Float32Array(rN * 6), rx = []; for (let i = 0; i < rN; i++) rx.push([(R() - .5) * 8, R() * 4, -2.8 + R() * 5, 6 + R() * 3]);
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); const rainL = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xa8c4e0, transparent: true, opacity: .22, depthWrite: false })); rainL.frustumCulled = false; aly.add(rainL);
+  rainL.userData.fall = dt => { rx.forEach((r, i) => { r[1] -= r[3] * dt; if (r[1] < 0) r[1] += 4; rp.set([r[0], r[1], r[2], r[0] + .012, r[1] + .13, r[2]], i * 6); }); rg.attributes.position.needsUpdate = true; };
+  // the cat: a thin grey stripy one
+  const tabby = ctex(512, 512, (g, w, h) => { g.fillStyle = '#86817a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 15; i++) { const y = i * h / 15; g.strokeStyle = 'rgba(38,34,32,.75)'; g.lineWidth = 9 + R() * 6; for (const x0 of [0, w * .5]) { g.beginPath(); g.moveTo(x0 + R() * 30, y + R() * 12); g.bezierCurveTo(x0 + w * .16, y + 22, x0 + w * .3, y - 16, x0 + w * (.38 + R() * .08), y + 12); g.stroke(); } } for (let i = 0; i < 26000; i++) { g.strokeStyle = R() < .5 ? `rgba(35,32,30,${.1 + R() * .2})` : `rgba(215,210,200,${.08 + R() * .2})`; g.lineWidth = .9; const x = R() * w, y = R() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - .5) * 3, y + 5 + R() * 6); g.stroke(); } });
+  const cF = M({ map: tabby, bumpMap: tabby, bumpScale: 1.5, roughness: .85 }), cW = M({ color: 0xcfc9bf, roughness: .95 }), cP = M({ color: 0xc98a80, roughness: .7 }), cD = M({ color: 0x1c1614, roughness: .8 }), cE = new THREE.MeshPhysicalMaterial({ color: 0x9bc23a, roughness: .08, clearcoat: 1, emissive: 0x3c5010, emissiveIntensity: .35 }), cB = new THREE.MeshBasicMaterial({ color: 0x050505 }), cS = new THREE.MeshBasicMaterial({ color: 0xffffff }), cH = new THREE.MeshBasicMaterial({ color: 0xd8d4cc, transparent: true, opacity: .6 });
+  const limb = (pts, r0, r1, par, mat = cF) => { const cv = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q))), g = new THREE.TubeGeometry(cv, 20, 1, 12), v = g.attributes.position; for (let i = 0; i <= 20; i++) { const ce = cv.getPointAt(i / 20), r = r0 + (r1 - r0) * i / 20; for (let j = 0; j <= 12; j++) { const n = i * 13 + j; v.setXYZ(n, ce.x + (v.getX(n) - ce.x) * r, ce.y + (v.getY(n) - ce.y) * r, ce.z + (v.getZ(n) - ce.z) * r); } } g.computeVertexNormals(); const m = A(g, mat, 0, 0, 0, par), e = cv.getPoint(1); A(new THREE.SphereGeometry(r1, 12, 10), mat, e.x, e.y, e.z, par); return m; };
+  const catHead = par => {
+    const h = new THREE.Group(); par.add(h); A(new THREE.SphereGeometry(.052, 26, 20), cF, 0, 0, 0, h).scale.set(1.06, .92, .98);
+    for (const s of [-1, 1]) { A(new THREE.SphereGeometry(.0165, 16, 12), cW, s * .0115, -.016, .046, h).scale.set(1.05, .8, .95); A(new THREE.SphereGeometry(.028, 16, 12), cF, s * .026, -.012, .022, h); }
+    A(new THREE.SphereGeometry(.013, 12, 10), cW, 0, -.028, .041, h); const ns = A(new THREE.SphereGeometry(.0062, 10, 8), cP, 0, -.006, .0605, h); ns.scale.set(1.25, .8, .7); A(new THREE.SphereGeometry(.016, 14, 10), cF, 0, .006, .045, h).scale.set(.75, .8, 1);
+    const eyes = new THREE.Group(), shut = new THREE.Group(); h.add(eyes); h.add(shut);
+    for (const s of [-1, 1]) {
+      const e = new THREE.Group(); e.position.set(s * .0225, .011, .0385); e.rotation.set(-.08, s * .42, s * .16); eyes.add(e); A(new THREE.SphereGeometry(.0125, 18, 14), cD, 0, 0, -.0015, e).scale.set(1.12, .95, .8); A(new THREE.SphereGeometry(.0118, 18, 14), cE, 0, 0, 0, e).scale.set(1, .88, .8); A(new THREE.SphereGeometry(.0075, 12, 10), cB, 0, 0, .0036, e).scale.set(.48, 1.08, .86); A(new THREE.SphereGeometry(.0019, 6, 6), cS, .003, .004, .0098, e).castShadow = false;
+      const l = A(new THREE.TorusGeometry(.0115, .0015, 6, 16, Math.PI), cD, s * .0225, .0135, .0455, shut); l.rotation.set(-.1, s * .42, Math.PI + s * .16); l.castShadow = false;
+      const ear = new THREE.Group(); ear.position.set(s * .031, .036, -.004); ear.rotation.set(-.12, s * .25, -s * .38); h.add(ear); const er = A(new THREE.ConeGeometry(.0235, .052, 18), cF, 0, .02, 0, ear); er.scale.z = .42; const ei = A(new THREE.ConeGeometry(.016, .04, 16), cP, 0, .0165, .0055, ear); ei.scale.z = .3;
+      for (let i = -1; i <= 1; i++) { const w = A(new THREE.CylinderGeometry(.0003, .0005, .055, 4), cH, s * .044, -.016 + i * .005, .05, h); w.rotation.z = Math.PI / 2 + s * i * .16; w.rotation.y = s * .35; w.castShadow = false; }
+      for (let i = 0; i < 2; i++) { const st = A(new THREE.CapsuleGeometry(.0024, .016, 4, 6), cD, s * (.006 + i * .011), .034 - i * .002, .035 - i * .003, h); st.rotation.x = -.85; st.castShadow = false; }
+    }
+    return { h, open: v => { eyes.visible = v; shut.visible = !v; } };
+  };
+  const lathe = (pr, mat, par) => A(new THREE.LatheGeometry(new THREE.SplineCurve(pr.map(q => new THREE.Vector2(...q))).getPoints(36).map(q => new THREE.Vector2(Math.max(.0005, q.x), q.y)), 32), mat, 0, 0, 0, par);
+  const basis = (f, u) => { const z = new THREE.Vector3(...f).normalize(), x = new THREE.Vector3(...u).cross(z).normalize(), y = z.clone().cross(x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
+  const cat = new THREE.Group(); cat.position.set(0, .016, -1.7); aly.add(cat);
+  const ribs = new THREE.Group(); ribs.position.set(0, .05, 0); cat.add(ribs); const cBody = lathe([[0, -.19], [.036, -.175], [.053, -.12], [.048, -.04], [.054, .04], [.058, .085], [.044, .13], [.034, .16], [0, .172]], cF, ribs); cBody.rotation.z = Math.PI / 2; cBody.scale.z = 1.12;
+  limb([[-.09, .035, .03], [-.1, .022, .085], [-.135, .016, .135]], .021, .011, cat); limb([[-.075, .05, .035], [-.06, .035, .09], [-.085, .026, .145]], .021, .011, cat);
+  limb([[.14, .04, .02], [.09, .03, .075], [.15, .018, .12], [.13, .014, .165]], .032, .011, cat); limb([[.15, .06, .015], [.12, .05, .07], [.18, .03, .115], [.17, .022, .16]], .032, .011, cat);
+  for (const [x, y, z] of [[-.142, .014, .143], [-.088, .022, .153], [.128, .013, .175], [.169, .02, .17]]) A(new THREE.SphereGeometry(.0145, 12, 10), cW, x, y, z, cat).scale.set(1, .85, 1.35);
+  const cTail = new THREE.Group(); cTail.position.set(.185, .035, -.01); cat.add(cTail); limb([[0, 0, 0], [.06, -.018, -.015], [.13, -.024, .01], [.19, -.024, .06]], .0135, .009, cTail);
+  const cHead = catHead(cat), q0 = basis([-.62, -.12, .78], [-.6, .6, -.4]), q1 = basis([.1, .06, 1], [-.12, 1, 0]), p0 = new THREE.Vector3(-.205, .046, .03), p1 = new THREE.Vector3(-.185, .135, .05), neckA = new THREE.Vector3(-.135, .05, 0), Y1 = new THREE.Vector3(0, 1, 0), neck = A(new THREE.CylinderGeometry(.034, .043, 1, 18), cF, 0, 0, 0, cat);
+  const catPose = (up, hb, breath, open, tw) => { cHead.h.quaternion.copy(q0).slerp(q1, up); cHead.h.position.copy(p0).lerp(p1, up); cHead.h.position.y += up * breath * .003; const d = cHead.h.position.clone().sub(neckA); neck.position.copy(neckA).addScaledVector(d, .5); neck.scale.y = d.length(); neck.quaternion.setFromUnitVectors(Y1, d.normalize()); cHead.open(open); ribs.scale.set(1, 1 + breath * .07 + hb * .05, 1 + breath * .05 + hb * .03); cTail.rotation.y = tw; };
+  // the same cat later on, sitting up
+  const cat2 = new THREE.Group(); aly.add(cat2); cat2.visible = false; const sb = lathe([[0, 0], [.07, .006], [.084, .045], [.07, .105], [.05, .16], [.036, .2], [0, .215]], cF, cat2); sb.scale.z = 1.15; sb.rotation.x = .1; sb.position.z = -.03;
+  for (const s of [-1, 1]) { limb([[s * .032, .13, .03], [s * .03, .07, .058], [s * .027, .016, .062]], .022, .0125, cat2); A(new THREE.SphereGeometry(.0155, 12, 10), cW, s * .027, .012, .071, cat2).scale.set(1, .8, 1.35); A(new THREE.SphereGeometry(.046, 16, 12), cF, s * .06, .042, .0, cat2).scale.set(.75, .95, 1.25); A(new THREE.SphereGeometry(.0155, 12, 10), cW, s * .068, .012, .052, cat2).scale.set(1, .8, 1.5); }
+  A(new THREE.SphereGeometry(.034, 16, 12), cW, 0, .13, .035, cat2).scale.set(.85, 1.35, .65); limb([[.05, .02, -.09], [.12, .016, -.05], [.125, .015, .03], [.07, .015, .105]], .015, .01, cat2); const cHead2 = catHead(cat2); cHead2.h.position.set(0, .232, .012);
+  const can = new THREE.Group(); can.position.set(-.06, .016, -1.46); aly.add(can); can.visible = false; A(new THREE.CylinderGeometry(.042, .042, .03, 28), steel, 0, .015, 0, can); A(new THREE.CylinderGeometry(.0425, .0425, .02, 28, 1, true), M({ color: 0x2a62a8, roughness: .4 }), 0, .015, 0, can); A(new THREE.CylinderGeometry(.037, .037, .004, 24), M({ color: 0xd0a088, roughness: .9 }), 0, .03, 0, can);
+  const joe3 = person({}); joe3.g.position.set(.62, 0, -.72); joe3.g.rotation.y = Math.PI + .42; joe3.up.position.y = .4; joe3.g.children.forEach(o => { if (o !== joe3.up) o.visible = false; }); aly.add(joe3.g);
+  const walk = new THREE.CatmullRomCurve3([[.34, -.95], [.62, -1.35], [.6, -1.86], [.25, -2.04], [-.03, -1.9]].map(q => new THREE.Vector3(q[0], 0, q[1])));
+  return { cart, spyL, aly, rainL, cat, cat2, cat2Head: cHead2, can, catPose, joe3, walk, prac, heart, hScr, drawHeart, heartSet, dust, root, lab, nur, elv, key, pt, amb, joe, joe2, hand, tock, bed, phone, drawPhone, drawMon, get monM() { return screen.material; }, nurse, cribAt, req, photo, get panelM() { return panels[0].material; }, doors, glow, dir, gd, bubbles, drawNum, eDoor, get eLampM() { return eLamp.material; } };
 }
 
 // sounds for the cutscene
@@ -997,6 +1056,8 @@ const csfx = {
   beep: () => tone(980, .07, 'sine', .035),
   note: f => { tone(f, 1.6, 'sine', .05); tone(f * 2, .7, 'sine', .018); },
   rain: () => { noise(2.6, .035, 2600, .4, .3); noise(2.6, .03, 700, .5, -.3, 'lowpass'); },
+  meow: () => { tone(520, .16, 'triangle', .07, 0, 0, 780); tone(780, .34, 'triangle', .07, 0, .15, 430); },
+  purr: () => { for (let i = 0; i < 9; i++) noise(.045, .06, 130, 1, 0, 'lowpass', i * .05); },
   yip: () => { tone(760, .09, 'triangle', .12, 0, 0, 1050); tone(700, .08, 'triangle', .08, 0, .14, 900); },
 };
 const TUNE = [523, 659, 784, 1047, 784, 659, 587, 698, 880, 698, 587, 494];
@@ -1004,11 +1065,19 @@ const TUNE = [523, 659, 784, 1047, 784, 659, 587, 698, 880, 698, 587, 494];
 function cutShots() {
   const c = CS, V = (x, y, z) => new THREE.Vector3(x, y, z), J = 'JOSEPH', D = 'THE DIRECTOR';
   const set = (k, ky, p, amb) => {
-    for (const s of ['lab', 'nur', 'elv']) c[s].visible = s === k;
+    for (const s of ['lab', 'nur', 'elv', 'aly']) c[s].visible = s === k;
     c.key.color.set(ky[0]); c.key.intensity = ky[1]; c.key.position.set(...ky[2]); c.key.target.position.set(...ky[3]); c.key.angle = ky[4] || .7;
     c.pt.forEach((l, i) => { const q = p[i]; l.color.set(q[0]); l.intensity = q[1]; l.position.set(...q[2]); }); c.amb.intensity = amb;
   };
+  const tockStand = v => { c.tock.stand.forEach(l => l.visible = v); c.tock.legs.forEach(l => l.visible = !v); };
+  const tockDown = () => { c.tock.g.position.set(.02, .03, -1.885); c.tock.g.rotation.set(0, 0, 0); c.tock.legs[1].rotation.set(0, .95, 0); };
+  const alley = () => {
+    set('aly', [0xffd090, ULTRA ? 17 : 26, [120.5, 2.4, -2.35], [120.05, 0, -1.5], 1.25], [[0x9ab0d0, 2.6, [118, 2.6, .6]], [0x8a9cc0, 1.8, [122.2, 1.8, .8]], [0, 0, [120, 1, 0]]], .3);
+    c.aly.add(c.tock.g); c.tock.g.visible = true; c.tock.g.rotation.set(0, 0, 0); c.tock.head.position.y = .18; c.tock.legs.forEach(l => l.rotation.set(0, 0, 0)); tockStand(false); Object.assign(c.tock, { ear: 0, look: 0, turn: 0, shut: 0, wag: 0 });
+    c.cat.visible = true; c.cat2.visible = c.can.visible = c.joe3.g.visible = false;
+  };
   const night = () => {
+    c.bed.add(c.tock.g); c.tock.g.visible = true; c.tock.g.position.set(0, .085, -.02); c.tock.g.rotation.set(0, 0, 0); c.tock.legs[0].scale.z = 1; tockStand(false);
     set('lab', [0xffd9a0, 34, [-.47, 1.46, -2.42], [-.3, .85, -2.2], 1.15], [[0x3affa0, 2.6, [-3.0, 1.3, -.5]], [0x7fa8ff, 2.4, [3.4, 1.8, -.6]], [0xffb870, 1.5, [1, 1.55, -2.05]]], .16);
     c.joe.g.visible = true; c.tock.legs.forEach(l => l.rotation.set(0, 0, 0)); c.tock.head.position.y = .18; c.prac.visible = c.hScr.visible = c.hand.visible = c.phone.visible = c.dir.g.visible = c.gd[0].g.visible = c.gd[1].g.visible = c.glow.visible = false;
     Object.assign(c.tock, { ear: 0, look: 0, turn: 0, shut: 0, wag: 0 }); c.panelM.emissiveIntensity = 0;
@@ -1038,17 +1107,17 @@ function cutShots() {
         }
       },
       say: [[.8, 7.6, 0, 'In January, my wife and I were at Bear City Hospital for a checkup. That is when the power went out.'], [9.6, 14.6, 0, 'Every machine that listens to the babies\' hearts went black.'], [15.4, 22.8, 0, 'One nurse ran from crib to crib in the dark, with one stethoscope. She did that for eleven minutes.'], [23.6, 28.6, 0, 'The babies were all okay. But only because she was fast.'], [29.4, 35.4, 0, 'I can\'t stop thinking about what happens if somebody isn\'t.']] },
-    { d: 18, a: () => { night(); c.joe.g.visible = false; CUT.st = false; c.key.intensity = 3.2; c.pt[2].intensity = .3; c.key.position.set(-.95, 1.5, -2.15); c.key.target.position.set(0, .9, -2.3); }, cam: [V(0, 1.62, -1.98), V(.02, 1.42, -2.12), V(0, .9, -2.28), V(.01, .9, -2.29)], fov: 40, rain: 1,
+    { d: 30, a: () => { night(); c.joe.g.visible = false; CUT.st = false; c.key.intensity = 3.2; c.pt[2].intensity = .3; c.key.position.set(-.95, 1.5, -2.15); c.key.target.position.set(0, .9, -2.3); }, cam: [V(0, 1.62, -1.98), V(.02, 1.42, -2.12), V(0, .9, -2.28), V(.01, .9, -2.29)], fov: 40, rain: 1,
       u: (k, t) => { if (t > 11.6 && !CUT.st) { CUT.st = true; c.req.userData.stamp(); sfx.thump(0, .8); CUT.shake = .5; } },
-      say: [[.8, 4.8, 0, 'A machine needs power. An animal doesn\'t.'], [5.6, 11.4, 0, 'So I asked Halvern if I could make one that listens to hearts, all night long.'], [12.6, 17.4, 0, 'They said there was no money in it.']] },
+      say: [[.8, 4.8, 0, 'A machine needs power. An animal doesn\'t.'], [5.6, 11.4, 0, 'So I asked Halvern if I could make one that sets hearts back to 100 beats per minute.'], [12.6, 16.8, 0, 'They said no. They didn\'t even read my idea.'], [17.6, 22.6, 0, 'They said no because I work on floor 4. I train the animals.'], [23.4, 29.2, 0, 'They think training is the only thing I\'m good for. Not creating.']] },
     { d: 30, a: () => { close(); c.tock.shut = 1; }, cam: [V(.45, 1.45, -1.35), V(.78, 1.3, -1.68), V(.95, 1.02, -2.4), V(.95, 1.17, -2.36)], fov: 38, rain: 1, music: 1,
       u: (k, t) => {
         const q = c.tock, hear = t > 10 && t < 17; q.shut = t < 4.4 ? 1 : 0; q.look = t < 4.4 ? -.5 : -.5 + Math.min(1, (t - 4.4) / 1.2) * .62; toward(q, 'ear', hear ? .95 : t > 18 ? .1 : t > 5 ? .35 : 0, 4); toward(q, 'wag', t > 5 ? 1 : 0, 2); if (hear) q.turn = Math.sin((t - 10) * 1.3) * .35; else toward(q, 'turn', 0, 3);
         if (t > 4.6 && !CUT.y1) { CUT.y1 = 1; csfx.yip(); } if (t > 14 && !CUT.y2) { CUT.y2 = 1; csfx.yip(); }
         c.hand.visible = t > 18; if (t > 18) { const m = ease((t - 18) / 1.6), s = Math.sin((t - 18) * 2.4) * .035; c.hand.position.set(1.22 - m * .24, 1.5 - m * .115, -1.72 - m * .56 + s); c.hand.rotation.set(.38, .42, 0); if (t > 20) q.shut = Math.sin(t * .7) > .2 ? 1 : 0; }
       },
-      say: [[.8, 4.2, 0, 'So I made him anyway.'], [5.4, 12, 0, 'His name is Tock. He can hear a heart skip one beat from three rooms away.'], [12.8, 18, 0, 'When he hears it, he barks until somebody comes.'], [18.8, 23, 0, 'No plug. No battery. He just cares.'], [23.8, 29.4, 0, 'Someday, there could be one next to every crib in the city.']] },
-    { d: 38.5, a: () => { close(); c.prac.visible = c.hScr.visible = true; c.tock.ear = .35; c.tock.look = -.35; CUT.hb = CUT.ph = CUT.bpm = CUT.lift = CUT.up = 0; c.heartSet(false, 0); c.drawHeart(0, 0); c.pt[2].color.set(0xff3040); c.pt[2].position.set(.9, 1.2, -2.05); c.pt[2].intensity = 0; },
+      say: [[.8, 4.2, 0, 'So I made him anyway.'], [5.4, 12, 0, 'His name is Tock. He can hear a heart skip one beat from three rooms away.'], [12.8, 18, 0, 'When he hears it, he barks and runs right to it.'], [18.8, 23, 0, 'No plug. No battery. He just cares.'], [23.8, 29.4, 0, 'Someday, there could be one next to every crib in the city.']] },
+    { d: 59, a: () => { close(); c.prac.visible = c.hScr.visible = true; c.tock.ear = .35; c.tock.look = -.35; CUT.hb = CUT.ph = CUT.bpm = CUT.lift = CUT.up = 0; c.heartSet(false, 0); c.drawHeart(0, 0); c.pt[2].color.set(0xff3040); c.pt[2].position.set(.9, 1.2, -2.05); c.pt[2].intensity = 0; },
       cam: [V(.86, 1.34, -1.72), V(.8, 1.2, -1.93), V(.88, 1.07, -2.34), V(.85, 1.085, -2.33)], fov: 44, rain: 1,
       u: (k, t) => {   // every time his paw touches the heart, it is at 100 beats a minute at once: from stopped, from too slow, from too fast
         const q = c.tock, on = t > 9.3 && t < 18.6 || t > 21.9 && t < 24.9 || t > 28.1;
@@ -1057,9 +1126,28 @@ function cutShots() {
         const bpm = t < 9.8 ? 0 : t < 19.2 ? 100 : t < 22.3 ? 35 : t < 25.5 ? 100 : t < 28.5 ? 190 : 100;
         if (bpm !== CUT.bpm) { CUT.bpm = bpm; CUT.ph = 0; CUT.bp = 0; if (bpm === 100) csfx.yip(); }
         if (bpm) { pulse(60 / bpm, () => { csfx.baby(); CUT.hb = 1; }); CUT.ph += CUT.dt * bpm / 60; CUT.hb = Math.max(0, CUT.hb - CUT.dt * Math.max(3.4, bpm / 24)); c.heart.scale.set(1 + CUT.hb * .1, 1 - CUT.hb * .05, 1 + CUT.hb * .1); c.heartSet(true, CUT.hb * .28); c.pt[2].intensity = CUT.hb * (ULTRA ? .12 : .35); } else pulse(1.5, () => tone(440, 1.6, 'sine', .012));
-        c.drawHeart(CUT.ph, bpm);
+        c.drawHeart(CUT.ph, bpm, t > 48 ? 2 : t > 41.5 ? 1 : 0);
       },
-      say: [[.8, 5.4, 0, 'Then he did something I never planned.'], [6, 11.6, 0, 'This practice heart had stopped. Tock put his paw on it.'], [12.2, 18.2, 0, 'It started again. Instantly. One hundred beats a minute.'], [19, 24.4, 0, 'If a heart is beating too slow, he sets it to a perfect 100.'], [25.2, 30.4, 0, 'If it is beating too fast, he sets it to a perfect 100.'], [31, 37.8, 0, 'He can restart any heart. A baby, a grown-up, anybody. He just has to touch it.']] },
+      say: [[.8, 5.4, 0, 'But could he really do the job I made him for?'], [6, 11.6, 0, 'This practice heart had stopped. Tock put his paw on it.'], [12.2, 18.2, 0, 'It started again. Instantly. One hundred beats a minute.'], [19, 24.4, 0, 'If a heart is beating too slow, he sets it to a perfect 100.'], [25.2, 30.4, 0, 'If it is beating too fast, he sets it to a perfect 100.'], [31, 37.8, 0, 'He can restart any heart. A baby, a grown-up, anybody. He just has to touch it.'], [38.8, 46.8, 0, 'But he has to get there in time. Right now, he can only restart a heart that stopped less than 20 minutes ago.'], [47.6, 53, 0, 'When he is fully grown, it should be a whole hour.'], [53.6, 58.2, 0, 'Think how many people that could save.']] },
+    { d: 17, a: () => { alley(); c.joe3.g.visible = true; c.catPose(0, 0, 0, false, 0); c.tock.g.visible = false; c.tock.ear = .8; c.tock.look = -.1; }, cam: [V(118.7, 1.6, .7), V(119.25, 1.05, -.35), V(120.2, .6, -1.7), V(120.12, .25, -1.65)], fov: 46, rain: 1,
+      u: (k, t) => {
+        const q = c.tock, w = Math.max(0, Math.min(1, (t - 11) / 3.6)), go = w > 0 && w < 1; c.joe3.up.rotation.x = .34 + Math.sin(t * 1.1) * .015; c.joe3.arms.forEach((a, i) => { a.sh.rotation.x = -.8 - (i ? 0 : .12) + Math.sin(t * 1.6 + i) * .03; a.el.rotation.x = -.35; });
+        q.g.visible = w > 0; if (go) { const p = c.walk.getPointAt(w), v = c.walk.getTangentAt(w); q.g.position.set(p.x, .085 + Math.abs(Math.sin(t * 13)) * .022, p.z); q.g.rotation.y = Math.atan2(v.x, v.z); tockStand(true); q.stand.forEach((l, i) => l.rotation.x = Math.sin(t * 13 + (i === 0 || i === 3 ? 0 : 3.14)) * .75); pulse(.24, () => noise(.04, .07, 1300, 1, 0, 'bandpass')); }
+        else if (w === 1) { tockStand(false); tockDown(); }
+      },
+      say: [[.8, 5.4, 0, 'Last week, I found a stray cat out by the back door.'], [6, 10.2, 0, 'Her heart had stopped. I didn\'t know how long ago.'], [10.8, 16.2, 0, 'Tock was hiding in my coat. He jumped out and ran right to her.']] },
+    { d: 21, a: () => { alley(); tockDown(); c.tock.ear = .5; c.tock.look = -.45; CUT.hb = CUT.lift = CUT.up = CUT.wake = 0; c.catPose(0, 0, 0, false, 0); c.pt[2].color.set(0xff4048); c.pt[2].position.set(119.93, .3, -1.55); c.pt[2].intensity = 0; }, cam: [V(120.32, .62, -.78), V(120.12, .42, -.9), V(119.95, .12, -1.74), V(119.94, .15, -1.76)], fov: 40, rain: 1, music: 1,
+      u: (k, t) => {
+        const q = c.tock, on = t > 3.4, live = t > 3.9, hold = t < 15.5; toward(CUT, 'lift', t < 1.8 ? 0 : !hold ? 0 : on ? .62 : 1.1, 8); q.legs[0].rotation.x = -CUT.lift * .95; q.legs[0].rotation.y = -Math.min(1, CUT.lift) * .55; q.legs[0].scale.z = 1 + Math.min(1, CUT.lift) * .5;
+        toward(q, 'ear', live ? .95 : .5, 4); toward(q, 'look', t > 12 ? -.2 : -.45, 2); toward(q, 'turn', t > 12 ? -.3 : .22, 2); toward(q, 'wag', t > 11.5 ? 1 : 0, 3);
+        if (live) { if (!CUT.s1) { CUT.s1 = 1; CUT.bp = 0; } pulse(.6, () => { csfx.baby(); CUT.hb = 1; }); CUT.hb = Math.max(0, CUT.hb - CUT.dt * 4); c.pt[2].intensity = CUT.hb * (ULTRA ? .05 : .12) * (t < 14 ? 1 : 0); }
+        toward(CUT, 'wake', t > 12.4 ? 1 : 0, 2.4); if (t > 11.8 && !CUT.s2) { CUT.s2 = 1; csfx.meow(); } if (t > 5.4 && !CUT.s3) { CUT.s3 = 1; noise(.7, .09, 1500, .8, 0, 'bandpass'); }
+        c.catPose(CUT.wake, CUT.hb, t > 5.4 ? Math.max(0, Math.sin((t - 5.4) * 2.6)) * (t < 7 ? 1.7 : 1) : 0, t > 11.3 && !(t > 14.6 && t < 14.8), t > 12 ? Math.sin(t * 2.6) * .22 : 0);
+      },
+      say: [[.8, 4.2, 0, 'He put his paw on her chest.'], [4.9, 10.4, 0, 'Her heart started again. Instantly. One hundred beats a minute.'], [11.2, 14.8, 0, 'And then she opened her eyes.'], [15.6, 20.2, J, 'Good boy, Tock. Good boy.']] },
+    { d: 13, a: () => { alley(); c.cat.visible = false; c.cat2.visible = c.can.visible = true; c.cat2.position.set(-.16, .016, -1.72); c.cat2.rotation.y = .3; c.tock.g.position.set(.07, .016, -1.74); c.tock.g.rotation.y = -.25; Object.assign(c.tock, { ear: .35, look: -.05, turn: -.3, wag: 1 }); c.pt[2].color.set(0xffd8a8); c.pt[2].position.set(119.7, .8, -.7); c.pt[2].intensity = ULTRA ? .5 : .9; }, cam: [V(120.12, .3, -.86), V(120.3, .55, -.5), V(119.96, .17, -1.74), V(119.94, .24, -1.8)], fov: 42, rain: 1, music: 1,
+      u: (k, t) => { c.cat2.rotation.z = -.05 - Math.max(0, Math.sin(t * 1.1)) * .07; c.cat2Head.h.rotation.set(Math.sin(t * .9) * .05, .25 + Math.sin(t * .6) * .2, -.1 - Math.max(0, Math.sin(t * 1.1)) * .2); c.cat2Head.open(!(t % 4.2 > 2.2 && t % 4.2 < 3.3)); pulse(.9, () => csfx.purr()); },
+      say: [[.8, 5.8, 0, 'She was nobody\'s cat. Tock didn\'t care. He saved her anyway.'], [6.6, 12.2, 0, 'She lives by the back door now. I bring her tuna.']] },
     { d: 18, a: () => { close(); c.phone.visible = true; c.pt[2].color.set(0xff90a8); c.pt[2].position.set(1.0, 1.25, -2.0); c.pt[2].intensity = ULTRA ? .08 : .25; c.tock.ear = .2; c.tock.wag = .3; }, cam: [V(1.35, 1.3, -1.72), V(1.2, 1.2, -1.82), V(.95, 1.08, -2.32), V(.96, 1.1, -2.32)], fov: 46, rain: 1, music: 1,
       u: (k, t) => { const q = c.tock; c.drawPhone(t); pulse(.43, csfx.baby); toward(q, 'ear', t < 7 ? 1 : .3, 3); toward(q, 'look', t < 7 ? -.35 : -.62, 2); q.head.position.y = .18 - ease((t - 7) / 2) * .045; q.shut = t > 9.5 ? 1 : 0; },
       say: [[.8, 6, 0, 'Tonight I played him a recording of my son\'s heart.'], [7, 12.4, 0, 'He put his head down next to the phone, and he didn\'t move.'], [13.2, 17.6, 0, 'He was listening to him. Just in case.']] },
@@ -1080,7 +1168,7 @@ function cutShots() {
         const o = Math.min(1, t / .5), s = ease(t / 4); c.doors[0].rotation.y = -o * 1.75; c.doors[1].rotation.y = o * 1.75; c.dir.g.position.z = 3.6 - s * 1.5; c.gd[0].g.position.z = 4.1 - s * 1.3; c.gd[1].g.position.z = 4.2 - s * 1.3;
         c.joe.arms[1].sh.rotation.x = t > 5.5 && t < 11 ? -.9 + Math.sin(t * 3) * .12 : -.15; toward(c.joe.head.rotation, 'x', t > 17 && t < 21 ? -.5 : 0, 4); booms(1); toward(c.dir.head.rotation, 'x', t > 22 && t < 24.8 ? -.45 : 0, 4);
       },
-      say: [[1, 5, D, 'Step away from the animal, Mr. Jack.'], [5.6, 10.8, J, 'He can start a stopped heart! Please. Just let me show you.'], [11.4, 16, D, 'I believe you. Why is it looking at the ceiling?'], [16.6, 21, J, 'He hears a heart. A really big one. What is up there?'], [25.4, 32.6, D, 'You work nights now, Mr. Jack. Floors 9 and 10. <b>Alone.</b>']] },
+      say: [[1, 5, D, 'Step away from the animal, Mr. Jack. You are only a trainer.'], [5.6, 10.8, J, 'He can start a stopped heart! Please. Just let me show you.'], [11.4, 16, D, 'I believe you. Why is it looking at the ceiling?'], [16.6, 21, J, 'He hears a heart. A really big one. What is up there?'], [25.4, 32.6, D, 'You work nights now, Mr. Jack. Floors 9 and 10. <b>Alone.</b>']] },
     { d: 10, a: () => {
         c.joe.g.visible = c.dir.g.visible = c.gd[1].g.visible = false; const g0 = c.gd[0]; g0.g.rotation.y = 0; c.lab.add(c.tock.g); Object.assign(c.tock, { ear: 1, look: .9, turn: 0, shut: 0 });
         c.key.intensity = 42; c.pt[2].position.set(0, 2.4, 2.4); c.pt[2].intensity = 2.6; g0.arms[0].sh.rotation.x = -1.5; g0.arms[0].el.rotation.x = -1.35;
@@ -1088,6 +1176,14 @@ function cutShots() {
       cam: [V(.05, 1.5, 1.1), V(.05, 1.6, 1.5), V(0, 1.5, 4), V(0, 1.55, 4.6)], fov: 40,
       u: (k, t) => { const g0 = c.gd[0], z = 2.75 + t * .3, b = Math.abs(Math.sin(t * 3.2)) * .025; g0.g.position.set(0, b, z); [0, 1].forEach(i => g0.g.children[i * 2].position.z = Math.sin(t * 3.2 + i * 3.14) * .12); c.tock.g.position.set(-.2, 1.33 + b, z - .13); c.tock.g.rotation.set(.35, Math.PI, 0); pulse(.98, () => noise(.06, .16, 400, 1, 0, 'lowpass')); },
       say: [[.8, 8.8, 0, 'They carried Tock away. He never made a sound. He just kept looking up.']] },
+    { d: 18, a: () => {
+        set('nur', [0xfff2e0, ULTRA ? 12 : 18, [40.3, 2.7, 1.6], [40, .8, .3], 1.0], [[0xeaf4ff, 2, [38, 2.4, -.8]], [0xeaf4ff, 2, [42, 2.4, -.8]], [0x4dff9a, .6, [40, 1.5, -2.2]]], .3); c.monM.emissiveIntensity = 1.5; c.nurse.g.visible = false; c.cart.visible = true;
+        const q = c.tock, g0 = c.gd[0]; c.nur.add(q.g); q.g.position.set(0, .822, .5); q.g.rotation.set(0, 0, 0); q.head.position.y = .18; q.legs.forEach(l => l.rotation.set(0, 0, 0)); tockStand(false); q.collar.visible = true; Object.assign(q, { ear: .5, look: 0, turn: 0, shut: 0, wag: 0 });
+        c.nur.add(g0.g); g0.g.visible = true; g0.g.position.set(.56, 0, 1.5); g0.g.rotation.y = Math.PI + .35; [0, 2].forEach(i => g0.g.children[i].position.z = 0); g0.arms.forEach(a => { a.sh.rotation.x = .1; a.el.rotation.x = -.15; });
+      },
+      cam: [V(39.45, 1.55, 2.75), V(39.75, 1.2, 1.75), V(40.08, .95, .5), V(40.02, .88, .5)], fov: 44, music: 1,
+      u: (k, t) => { const q = c.tock; c.drawMon(t); pulse(.43, csfx.beep); c.spyL.visible = t % 1 < .55; toward(q, 'turn', t < 5 ? 0 : t < 9 ? .55 : t < 13 ? -.55 : 0, 2); toward(q, 'ear', t > 4.6 ? .95 : .5, 3); toward(q, 'look', t > 13 ? -.2 : 0, 2); toward(q, 'wag', t > 12.6 ? .7 : 0, 2); c.gd[0].up.rotation.z = Math.sin(t * .8) * .01; },
+      say: [[.8, 6.4, 0, 'Tock still belongs to Halvern. They watch him every second, and they only use him in hospitals.'], [7, 12, 0, 'They ranked him a 2. They don\'t believe he is as good as the others.'], [12.6, 17.4, 0, 'They are wrong. He listens to every single baby, all night long.']] },
     { d: 34, a: () => { set('elv', [0xffe6b4, 20, [80, 2.62, .1], [80, 0, -.3], 1.2], [[0xff7a20, .9, [80, 2.3, -1.2]], [0xffe0b0, 1.2, [80, 2.2, 1.1]], [0x3a6a50, 1.2, [80, 1.8, -4]]], .12); CUT.n = 1; c.drawNum(1); c.joe2.arms.forEach(a => { a.sh.rotation.x = .05; a.el.rotation.x = -.15; }); CUT.title2 = ['MARCH 14, 2017 · 2:08 AM', 'Nine days later']; CUT.b = [31.6]; },
       cam: [V(80.75, 1.5, 1.35), V(80.3, 1.75, .95), V(79.9, 1.5, -1.6), V(80, 1.75, -1.6)], fov: 56,
       u: (k, t) => {
@@ -1095,7 +1191,7 @@ function cutShots() {
         const fl = R() < .04 ? .35 : 1; c.key.intensity = 20 * fl; c.eLampM.emissiveIntensity = 1.6 * fl; c.joe2.up.rotation.z = Math.sin(t * .8) * .012; toward(c.joe2.head.rotation, 'x', t > 6 && t < 26 ? -.22 : 0, 2);
         if (t > 27.5 && !CUT.dg) { CUT.dg = 1; sfx.ding(0); } if (t > 28.6) { const o = ease((t - 28.6) / 2); c.eDoor[0].position.x = -o * 1.35; c.eDoor[1].position.x = o * 1.35; } booms(.7);
       },
-      say: [[1.2, 5.8, 0, 'I could have quit that day. I almost did.'], [6.6, 13.6, 0, 'But we have a baby coming, and nobody will tell me which floor they took Tock to.'], [14.4, 20.6, 0, 'So I said yes to the night shift. If he is up here, I am going to find him.'], [21.4, 27, 0, 'And I want to know whose heart that was.'], [29.4, 33, 0, 'Floor 9. Here we go.']] },
+      say: [[1.2, 5.8, 0, 'I could have quit that day. I almost did.'], [6.6, 13.6, 0, 'But if I quit, they will never let me near Tock again.'], [14.4, 20.6, 0, 'So I said yes to the night shift. At least I am still in the same building.'], [21.4, 27, 0, 'And I want to know whose heart that was.'], [29.4, 33, 0, 'Floor 9. Here we go.']] },
   ];
 }
 function startCut(done) {
@@ -1112,6 +1208,7 @@ function endCut() {
   if (!CUT) return; const { done, fog } = CUT; CUT = null;
   $('cutBlack').style.transition = 'none'; $('cutBlack').style.opacity = 1; $('cutCap').style.opacity = $('cutTitle').style.opacity = 0; $('cutSkip').style.display = 'none';
   CS.root.visible = false; THREE.Object3D.prototype.remove.call(CS.root.parent, CS.root); CS.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  if (composer && composer.dust) composer.dust.visible = true;
   WORLD.visible = true; scene.fog.density = fog; camera.fov = 72; camera.updateProjectionMatrix(); document.body.classList.remove('cut'); done();
   setTimeout(() => { $('cutBlack').style.transition = 'opacity 1.6s'; $('cutBlack').style.opacity = 0; setTimeout(() => $('cut').style.display = 'none', 1700); }, 350);
 }
@@ -1119,7 +1216,10 @@ function cutFrame(dt) {
   const s = CUT.shots[CUT.i], c = CS; CUT.dt = dt; CUT.t += dt; const t = CUT.t, k = Math.min(1, t / s.d), e = k * k * (3 - 2 * k);
   if (t >= s.d) { nextShot(); return; }
   if (s.u) s.u(k, t);
+  if (composer && composer.dust) composer.dust.visible = c.lab.visible;   // Ultra's floating dust looks like squares up close
+  if (c.cart.visible && c.nur.visible) c.tock.pose(T);
   if (c.lab.visible) { c.dust.userData.fall(dt); c.tock.pose(T); c.bubbles.forEach((b, i) => { b.position.y += dt * (.12 + (i % 4) * .05); if (b.position.y > 2.1) b.position.y = .4; }); }
+  if (c.aly.visible) { c.rainL.userData.fall(dt); c.tock.pose(T); }
   if (s.rain && (CUT.rain -= dt) <= 0) { CUT.rain = 2.2; csfx.rain(); }
   if (s.music && !CUT.mute && (CUT.nt -= dt) <= 0) { CUT.nt = .72; csfx.note(TUNE[CUT.ni++ % TUNE.length] / 2); }
   // the camera
