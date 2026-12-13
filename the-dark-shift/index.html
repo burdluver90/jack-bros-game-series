@@ -64,7 +64,7 @@
   <h1>LEVEL 1 · FLOOR 9</h1>
   <div style="font:bold 15px 'Courier New',monospace;letter-spacing:.3em;color:#ff6a50;margin:.2rem 0 .9rem;text-shadow:0 0 10px #ff6a50">THE YEAR 2017</div>
   <p><b>March 2017.</b> Forty-seven years before the breach. <b>Joseph Jack</b> is 25, and his wife is going to have their first baby in three months. He has worked at the Halvern Institute in Bear City for <b>two years</b>, training the animals on floor 4... until he got caught making an animal he was not supposed to make.</p>
-  <p>Now he has been moved to the job nobody wants: <b>night containment on floors 9 and 10</b>, alone, while everyone else is asleep. Tonight he starts on <b>floor 9, the joining floor</b>. There is a storm coming.</p>
+  <p>Now he has been moved to the job nobody wants: <b>night containment on floors 9 and 10</b>, alone, while everyone else is asleep. His first night on <b>floor 9, the joining floor</b>, was two days ago. He still feels sick when he thinks about it. Tonight he goes back. There is a storm coming.</p>
   <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>C</b> crouch &nbsp; <b>F</b> flashlight &nbsp; <b>E</b> use / read</div>
   <button class="btn sec" id="gfx">Graphics: Standard</button>
   <button class="btn" id="go">Start Level 1</button>
@@ -229,7 +229,7 @@ wallRun('x', 6, 0, 30, [[3, 7], [13.5, 16.5], [23.5, 26.5]], MAT.wall96);
 wallRun('x', 10, 0, 30, [[4, 6], [14, 16], [24, 26]], MAT.wall96);
 wall(10, 0, 10, 6, MAT.wall96); wall(20, 0, 20, 6, MAT.wall96); wall(10, 10, 10, 22, MAT.wall96); wall(20, 10, 20, 22, MAT.wall96);
 const signM = (t, x, z, ry, bg = '#2d3a2a', fg = '#e8e2b0') => sign(1.6, .3, textDraw([[t, 'bold 50px Courier New', fg]], { bg }), x, 2.85, z, ry, 0, 512);
-signM('PEN 2 · MOTH HOUND', 5, 9.88, Math.PI); signM('JOINING LAB', 15, 9.88, Math.PI); signM('POOL 1 · EMPTY', 25, 9.88, Math.PI);
+signM('PEN 2 · LIGHT EATER', 5, 9.88, Math.PI); signM('JOINING LAB', 15, 9.88, Math.PI); signM('POOL 1 · EMPTY', 25, 9.88, Math.PI);
 signM('CONTROL', 15, 6.12, 0); signM('PUMPS · POWER', 25, 6.12, 0);
 sign(4, .6, textDraw([['FLOOR 9', 'bold 80px Courier New', '#e8e2b0'], ['JOINING · NIGHT STAFF ONLY', 'bold 40px Courier New', '#c0b880']], { bg: '#22301f', border: '#8a8a60' }), 5, 2.3, .12, 0, 0, 1024);
 // the freight elevator on the south wall of the lobby
@@ -304,36 +304,165 @@ torch.position.set(.12, -.1, 0); torch.castShadow = true; torch.shadow.mapSize.s
 camera.add(torch); const torchT = new THREE.Object3D(); torchT.position.set(.05, -.1, -3); camera.add(torchT); torch.target = torchT;
 const TORCH_I = 46; let torchOn = false;
 
-// ---------- the Moth Hound: a big dog stitched to a giant moth ----------
-function buildMothHound() {
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const furT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#3a3128'; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { c.strokeStyle = R() < .6 ? `rgba(10,8,6,${.25 + R() * .3})` : `rgba(150,130,100,${.08 + R() * .12})`; c.lineWidth = .8; const x = R() * w, y = R() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1, y + 3 + R() * 3); c.stroke(); } });
-  const fluffT = ctex(128, 128, (c, w, h) => { c.fillStyle = '#d8ccb0'; c.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(${150 + R() * 100},${130 + R() * 90},${100 + R() * 70},.5)`; c.fillRect(R() * w, R() * h, 1, 2 + R() * 2); } });
-  const wingT = ctex(512, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#6a5a44'); gr.addColorStop(1, '#a8957a'); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let i = 0; i < 14; i++) { c.strokeStyle = 'rgba(40,30,20,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, h / 2); c.quadraticCurveTo(w * .5, h * (i / 14), w, h * (i / 14)); c.stroke(); } for (let i = 0; i < 1600; i++) { c.fillStyle = `rgba(${R() < .5 ? '30,24,16' : '220,205,180'},${R() * .25})`; c.fillRect(R() * w, R() * h, 2, 2); } // the big eye spot
-    const cx = w * .62, cy = h * .5; [[60, '#1a120a'], [46, '#e8d070'], [34, '#2a1408'], [20, '#0a0604'], [6, '#f0f0e0']].forEach(([r, col]) => { c.fillStyle = col; c.beginPath(); c.ellipse(cx, cy, r, r * .85, 0, 0, 7); c.fill(); }); }, false);
-  const furM = M({ map: furT, bumpMap: furT, bumpScale: 3, roughness: 1, color: 0x9a8c7c }), fluffM = M({ map: fluffT, roughness: 1 }), wingM = new THREE.MeshStandardMaterial({ map: wingT, roughness: .9, side: THREE.DoubleSide, transparent: true, opacity: .96 }), thread = M({ color: 0x0c0a08, roughness: .9 });
-  const P3 = (geo, mt, x, y, z, par = body) => { const o = new THREE.Mesh(geo, mt); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
-  const torso = P3(new THREE.CapsuleGeometry(.28, .75, 10, 20), furM, 0, 0, 0); torso.rotation.x = Math.PI / 2;
-  P3(new THREE.SphereGeometry(.33, 18, 14), fluffM, 0, .14, .32).scale.set(.95, .8, .75);   // the moth's fuzzy collar, stitched onto the dog's shoulders
-  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, st = P3(new THREE.CylinderGeometry(.009, .009, .09, 5), thread, Math.cos(a) * .3, .05 + Math.sin(a) * .26, .1); st.rotation.z = a; }
-  const head = new THREE.Group(); head.position.set(0, .2, .72); body.add(head);
-  P3(new THREE.SphereGeometry(.22, 18, 14), furM, 0, 0, 0, head).scale.set(1, .9, 1.05);
-  P3(new THREE.CylinderGeometry(.1, .13, .3, 12), furM, 0, -.06, .22, head).rotation.x = Math.PI / 2;
-  P3(new THREE.SphereGeometry(.05, 10, 8), M({ color: 0x0a0806 }), 0, -.04, .38, head);
-  const eyeM = M({ color: 0x1a0c00, emissive: 0xffa030, emissiveIntensity: 2 });
-  [-1, 1].forEach(sd => { P3(new THREE.SphereGeometry(.075, 14, 12), eyeM, sd * .12, .07, .14, head).scale.set(1, 1, .6);   // big round moth eyes on a dog's face
-    const ant = new THREE.Group(); ant.position.set(sd * .08, .18, .05); ant.rotation.set(-.5, 0, sd * -.45); head.add(ant); P3(new THREE.CylinderGeometry(.008, .012, .5, 6), fluffM, 0, .25, 0, ant); for (let k = 0; k < 8; k++) { const f = P3(new THREE.ConeGeometry(.012, .1, 4), fluffM, sd * .04, .08 + k * .05, 0, ant); f.rotation.z = sd * -1.2; }
-    const ear = P3(new THREE.ConeGeometry(.07, .18, 8), furM, sd * .16, .14, -.06, head); ear.rotation.z = sd * -.6; });
-  const toothM = M({ color: 0xe8e0c8 }); [-1, 1].forEach(sd => P3(new THREE.ConeGeometry(.012, .06, 6), toothM, sd * .05, -.16, .3, head).rotation.x = Math.PI);
-  const legs = []; [[-1, .35], [1, .35], [-1, -.35], [1, -.35]].forEach(([sd, z]) => { const hip = new THREE.Group(); hip.position.set(sd * .17, -.12, z); body.add(hip); P3(new THREE.CylinderGeometry(.06, .04, .5, 8), furM, 0, -.25, 0, hip); P3(new THREE.SphereGeometry(.06, 8, 6), furM, 0, -.5, .03, hip); hip.rotation.x = .6; legs.push(hip); });
-  const tail = P3(new THREE.CylinderGeometry(.03, .05, .5, 8), furM, 0, .05, -.62); tail.rotation.x = -1.1;
-  // four wings with eye spots
-  const wings = [];
-  [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sd, fr]) => { const wg = new THREE.Group(); wg.position.set(sd * .12, .32, fr > 0 ? .25 : -.1); body.add(wg); const sh0 = new THREE.Shape(); if (fr > 0) { sh0.moveTo(0, 0); sh0.bezierCurveTo(.4, .5, 1.1, .55, 1.3, .2); sh0.bezierCurveTo(1.3, -.2, .8, -.35, 0, -.1); } else { sh0.moveTo(0, 0); sh0.bezierCurveTo(.3, -.1, .9, -.2, .95, -.55); sh0.bezierCurveTo(.6, -.75, .2, -.5, 0, -.1); }
-    const geo = new THREE.ShapeGeometry(sh0, 18); const uv = geo.attributes.uv, pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) uv.setXY(i, pa.getX(i) / 1.3, (pa.getY(i) + .75) / 1.35); geo.rotateX(-Math.PI / 2); if (sd < 0) geo.scale(-1, 1, 1);
-    const wm = new THREE.Mesh(geo, wingM); wm.castShadow = true; wg.add(wm); wings.push({ wg, sd, fr }); });
-  g.scale.setScalar(1.15);
-  return { g, body, head, legs, wings, tail, eyeM };
+// ---------- THE LIGHT EATER: two alligator heads, with the stomach and the legs of a deep-sea anglerfish. Every head is blind ----------
+// The stomach still has the fish's mouth in it. Its own light went out when they joined it, so it swallows everybody else's. You can see them in there.
+function buildLightEater() {
+  const g = new THREE.Group(), root = new THREE.Group(), body = new THREE.Group(); g.add(root); root.add(body); const BZ = -.42;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), rr = (a, b) => a + R() * (b - a);
+  const gz = (P, I, U) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); if (U) q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I); return okv(q); };
+  const okv = q => { q.computeVertexNormals(); const a = q.attributes.normal; for (let i = 0; i < a.count; i++) if (!(Math.hypot(a.getX(i), a.getY(i), a.getZ(i)) > .5)) a.setXYZ(i, 0, 1, 0); return q; };
+  const join = gs => { const P = [], N = [], U = [], I = []; let n = 0; for (const q of gs) { const p = q.attributes.position, m = q.attributes.normal, u = q.attributes.uv; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(m.getX(i), m.getY(i), m.getZ(i)); U.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0); } if (q.index) for (const i of q.index.array) I.push(i + n); else for (let i = 0; i < p.count; i++) I.push(i + n); n += p.count; } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); o.setIndex(I); return o; };
+  const tube = (pts, r, N = 18, S = 10) => { const c = new THREE.CatmullRomCurve3(pts.map(p => V(...p))), q = new THREE.TubeGeometry(c, N, 1, S, false), a = q.attributes.position; for (let i = 0; i < a.count; i++) { const k = Math.floor(i / (S + 1)) / N, o = c.getPointAt(Math.min(1, k)), f = r(k, (i % (S + 1)) / S * 6.283); a.setXYZ(i, o.x + (a.getX(i) - o.x) * f, o.y + (a.getY(i) - o.y) * f, o.z + (a.getZ(i) - o.z) * f); } return okv(q); };
+  const put = (geo, mt, x, y, z, par, cast = true) => { const o = new THREE.Mesh(geo, mt); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; par.add(o); return o; };
+  // wet, pale, almost see-through skin, with the veins showing
+  const skinT = ctex(1024, 1024, (c, w, h) => { c.fillStyle = '#cdb0a6'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 130; i++) { const x = R() * w, y = R() * h, r = 20 + R() * 110, q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${['150,70,75', '120,95,120', '226,206,190', '95,80,70'][i % 4]},${.12 + R() * .22})`); q.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); }
+    const vein = (x, y, a, wd, n) => { c.lineWidth = wd; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < n; k++) { a += (R() - .5) * 1.1; x += Math.cos(a) * 16; y += Math.sin(a) * 16; c.lineTo(x, y); if (R() < .16 && wd > .8) { c.stroke(); vein(x, y, a + (R() < .5 ? .9 : -.9), wd * .6, n - k); c.lineWidth = wd; c.beginPath(); c.moveTo(x, y); } } c.stroke(); };
+    for (let i = 0; i < 34; i++) { c.strokeStyle = i % 3 ? 'rgba(88,52,96,.4)' : 'rgba(130,30,40,.42)'; vein(R() * w, R() * h, R() * 6.28, 1.2 + R() * 2.6, 14); }
+    for (let i = 0; i < 420; i++) { const x = R() * w, y = R() * h, r = 1.5 + R() * 5; c.fillStyle = 'rgba(70,40,40,.3)'; c.beginPath(); c.arc(x + 1, y + 1.5, r, 0, 7); c.fill(); c.fillStyle = 'rgba(235,205,190,.45)'; c.beginPath(); c.arc(x, y, r * .75, 0, 7); c.fill(); }
+    for (let i = 0; i < 9000; i++) { c.fillStyle = R() < .5 ? 'rgba(50,25,25,.1)' : 'rgba(255,240,230,.08)'; c.fillRect(R() * w, R() * h, 1 + R() * 2, 1 + R() * 2); } });
+  const wet = (color, o = {}) => new THREE.MeshPhysicalMaterial({ map: skinT, bumpMap: skinT, bumpScale: 4, color, roughness: .42, clearcoat: .75, clearcoatRoughness: .22, ...o });
+  const skin = wet(0x6e5f5e, { side: THREE.DoubleSide }), armM = wet(0x6e5f5e), lipM = wet(0x5a3033, { roughness: .25 }), gumM = new THREE.MeshPhysicalMaterial({ map: skinT, color: 0x3c1014, roughness: .2, clearcoat: 1, clearcoatRoughness: .12, side: THREE.DoubleSide }), throatM = new THREE.MeshPhysicalMaterial({ map: skinT, color: 0x7a2c30, roughness: .2, clearcoat: 1, clearcoatRoughness: .15 });
+  const toothM = new THREE.MeshPhysicalMaterial({ color: 0xb0a47c, roughness: .16, clearcoat: 1, clearcoatRoughness: .1 }), nailM = M({ color: 0x4a3c30, roughness: .35 }), thread = M({ color: 0x0a0808, roughness: .9 }), gillM = wet(0x8a1c26, { roughness: .3 }), blackM = new THREE.MeshBasicMaterial({ color: 0x020101 });
+
+  // the alligator's hide
+  const plates = (c, x0, y0, w, h, sw, sh, base) => { for (let y = y0, r = 0; y < y0 + h; y += sh, r++) for (let x = x0 - (r % 2) * sw / 2; x < x0 + w; x += sw) { const v = base(x, y), q = c.createRadialGradient(x + sw / 2, y + sh / 2, 1, x + sw / 2, y + sh / 2, sw * .62), j = .85 + R() * .3; q.addColorStop(0, `rgb(${v[0] * j * 1.25 | 0},${v[1] * j * 1.25 | 0},${v[2] * j * 1.2 | 0})`); q.addColorStop(.75, `rgb(${v[0] * j | 0},${v[1] * j | 0},${v[2] * j | 0})`); q.addColorStop(1, '#0a0b08'); c.fillStyle = q; c.beginPath(); c.roundRect(x + 1.2, y + 1.2, sw - 2.4, sh - 2.4, sw * .28); c.fill(); } };
+  const grime = (c, w, h) => { for (let i = 0; i < 70; i++) { const x = R() * w, y = R() * h, r = 15 + R() * 80, q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${['8,10,6', '70,80,50', '90,50,44'][i % 3]},${.12 + R() * .2})`); q.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); } };
+  const hideT = ctex(512, 512, (c, w, h) => { c.fillStyle = '#0a0b08'; c.fillRect(0, 0, w, h); plates(c, 0, 0, w, h, 32, 32, () => [62, 68, 50]); grime(c, w, h); });
+  // the whole body, unrolled: dark plates on its back, soft pale belly, and the part where the fish was sewn in
+  const TZ = -2.3, HZ = .66, sew = []; const bodyT = ctex(1024, 2048, (c, w, h) => { c.fillStyle = '#0a0b08'; c.fillRect(0, 0, w, h);
+    plates(c, 0, 0, w, h, 32, 36, (x) => { const k = Math.min(1, Math.max(0, (Math.cos(x / w * 6.2832) + .55) * 1.1)); return [150 - 92 * k, 138 - 74 * k, 108 - 62 * k]; }); grime(c, w, h);
+    const path = new Path2D(), pts = [], sv = z => h * (HZ - z) / (HZ - TZ); for (let i = 0; i <= 30; i++) pts.push([w * (.19 + .014 * Math.sin(i * 1.7)), sv(.64 - i / 30 * 1.3)]); for (let i = 1; i < 24; i++) pts.push([w * (.19 + i / 24 * .62), sv(-.66 - .2 * Math.sin(i / 24 * 3.14)) + h * .006 * Math.sin(i * 2.3)]); for (let i = 30; i >= 0; i--) pts.push([w * (.81 + .014 * Math.sin(i * 2.1)), sv(.64 - i / 30 * 1.3)]); pts.forEach((p, i) => i ? path.lineTo(...p) : path.moveTo(...p)); path.closePath(); c.save(); c.clip(path); c.drawImage(skinT.image, 0, 0, w, w); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#74605e'; c.fillRect(0, 0, w, h); c.restore();
+    c.strokeStyle = 'rgba(96,22,26,.75)'; c.lineWidth = 15; c.lineJoin = 'round'; c.stroke(path); c.strokeStyle = 'rgba(30,6,8,.9)'; c.lineWidth = 5; c.stroke(path); c.strokeStyle = '#050404'; c.lineWidth = 6; c.lineCap = 'round'; for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i], dx = pts[i + 1][0] - pts[i - 1][0], dy = pts[i + 1][1] - pts[i - 1][1], L = Math.hypot(dx, dy) || 1, q = 20 + R() * 8; c.beginPath(); c.moveTo(x - dy / L * q + dx / L * 5, y + dx / L * q); c.lineTo(x + dy / L * q - dx / L * 5, y - dx / L * q); c.stroke(); } });
+  const hide = new THREE.MeshPhysicalMaterial({ map: hideT, bumpMap: hideT, bumpScale: 6, roughness: .5, clearcoat: .55, clearcoatRoughness: .3, side: THREE.DoubleSide }), hide2 = new THREE.MeshPhysicalMaterial({ map: hideT, bumpMap: hideT, bumpScale: 6, color: 0xd8c8b0, roughness: .5, clearcoat: .55, clearcoatRoughness: .3, side: THREE.DoubleSide }), bodyM = new THREE.MeshPhysicalMaterial({ map: bodyT, bumpMap: bodyT, bumpScale: 5, roughness: .48, clearcoat: .6, clearcoatRoughness: .3, side: THREE.DoubleSide }), hornM = M({ color: 0x2e3226, roughness: .55 });
+
+  // ----- the body -----
+  const RG = [[.66, .1, .09, .02], [.56, .28, .24, 0], [.36, .36, .31, -.03], [.02, .41, .37, -.08], [-.32, .41, .37, -.08], [-.62, .3, .27, -.01], [-.95, .18, .19, 0], [-1.4, .105, .15, -.1], [-1.85, .055, .11, -.23], [TZ, .008, .04, -.34]], NZ = 96, NA = 48, SP = HZ - TZ;
+  const ring = z => { let i = 0; while (i < RG.length - 2 && z < RG[i + 1][0]) i++; const a = RG[i], b = RG[i + 1]; let k = Math.min(1, Math.max(0, (a[0] - z) / (a[0] - b[0]))); k = k * k * (3 - 2 * k) * .4 + k * .6; return [1, 2, 3].map(j => a[j] + (b[j] - a[j]) * k); };
+  const P0 = [], U0 = [], IB = [], IW = [];
+  for (let j = 0; j <= NZ; j++) { const z = HZ - j / NZ * SP, [rx, ry, cy] = ring(z), thick = Math.min(1, rx / .3); for (let i = 0; i <= NA; i++) { const a = i / NA * 6.2832, top = Math.cos(a), rib = Math.exp(-(((Math.abs(a - 3.1416) - 1.5) / .42) ** 2)), f = 1 + .045 * thick * Math.max(0, Math.sin(z * 34)) * rib + .02 * Math.sin(z * 11 + a * 3) * thick; P0.push(Math.sin(a) * rx * f, cy + Math.sign(top) * Math.abs(top) ** .85 * ry * f, z); U0.push(i / NA, 1 - j / NZ); } }
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NA; i++) { const q = j * (NA + 1) + i, w = NA + 1, z = HZ - j / NZ * SP, a = Math.abs((i + .5) / NA * 6.2832 - 3.1416), win = z < .14 && z > -.66 && a < 1.5 - Math.abs(z + .26) ** 2 * 3.1; (win ? IW : IB).push(q, q + w, q + 1, q + 1, q + w, q + w + 1); }
+  // the chest is torn open: nothing may grow across the hole that the mouth comes out of
+  const carve = (I, at, k) => { const o = []; for (let i = 0; i < I.length; i += 3) { let x = 0, y = 0, z = 0; for (let j = 0; j < 3; j++) { const v = at(I[i + j]); x += v[0] / 3; y += v[1] / 3; z += v[2] / 3; } if (z < .16 || (x / (.3 * k)) ** 2 + ((y + .11) / (.26 * k)) ** 2 > 1) o.push(I[i], I[i + 1], I[i + 2]); } return o; };
+  const carveG = q => { const p = q.attributes.position; q.setIndex(carve(q.index.array, i => [p.getX(i), p.getY(i), p.getZ(i)], .88)); return q; };
+  const bodyG = gz([...P0], carve(IB, i => [P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]], 1), U0), winG = gz([...P0], IW, U0);
+  // rows of horny plates down its back, growing into a saw along the tail
+  const scG = (() => { const gs = []; for (let r = 0; r < 34; r++) { const z = .36 - r * .076, [rx, ry, cy] = ring(z), tail = Math.max(0, Math.min(1, (-z - .7) / .5)); for (const a of tail > .9 ? [0] : tail > .2 ? [-.22, .22] : [-.75, -.45, -.15, .15, .45, .75]) { const s = (.034 + .012 * R()) * (1 + tail * .7) * (z < -1.8 ? .7 : 1), q = new THREE.ConeGeometry(s, s * (1.25 + tail * 1.6), 5, 1); q.scale(.62, 1, 1.25); q.translate(0, s * .45, 0); q.rotateX(-.35); q.rotateZ(-a); q.translate(Math.sin(a) * rx * .99, cy + Math.cos(a) ** .85 * ry * .985, z); gs.push(q); } } return join(gs); })();
+  const winM = new THREE.MeshPhysicalMaterial({ map: skinT, color: 0xd88a74, emissive: 0xff7a30, emissiveIntensity: .16, transparent: true, opacity: .46, roughness: .12, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+  const bodyMesh = put(bodyG, bodyM, 0, 0, 0, body), winMesh = put(winG, winM, 0, 0, 0, body, false), scMesh = put(scG, hornM, 0, 0, 0, body); bodyMesh.frustumCulled = winMesh.frustumCulled = scMesh.frustumCulled = false;
+  const soft = [bodyG, winG, scG].map(q => ({ p: q.attributes.position, b: Float32Array.from(q.attributes.position.array) }));
+  // everything it has swallowed: flashlights, a lantern, a few bulbs. Some of them still work
+  const inside = new THREE.Group(); body.add(inside); const lensM = [], litC = [0xffe2a0, 0xfff0c8, 0xffc870, 0xd8ecff];
+  for (let i = 0; i < 7; i++) { const t = new THREE.Group(); t.position.set(rr(-.17, .17), -.3 + rr(-.04, .1), .2 - i * .095); t.rotation.set(rr(-.6, .9), rr(0, 6.28), rr(-.5, .5)); inside.add(t); const bm = M({ color: [0x1c1e22, 0x8a1c16, 0xb89020, 0x2a4a30][i % 4], roughness: .45, metalness: .3 }), dead0 = i === 2 || i === 5, lm = M({ color: 0x20180c, emissive: litC[i % 4], emissiveIntensity: dead0 ? 0 : 3 }); if (!dead0) lensM.push(lm);
+    put(new THREE.CylinderGeometry(.021, .021, .15, 14), bm, 0, 0, -.03, t, false).rotation.x = Math.PI / 2; put(new THREE.CylinderGeometry(.034, .022, .05, 16), bm, 0, 0, .065, t, false).rotation.x = Math.PI / 2; put(new THREE.CylinderGeometry(.03, .03, .006, 16), lm, 0, 0, .092, t, false).rotation.x = Math.PI / 2; }
+  { const badge = put(new THREE.BoxGeometry(.07, .1, .004), M({ map: ctex(64, 96, (c, w, h) => { c.fillStyle = '#e8e8e0'; c.fillRect(0, 0, w, h); c.fillStyle = '#2a5a9a'; c.fillRect(0, 0, w, 22); c.fillStyle = '#555'; c.fillRect(18, 30, 28, 32); c.fillRect(10, 72, 44, 5); c.fillRect(10, 82, 30, 4); }, false) }), .1, -.36, .02, inside, false); badge.rotation.set(1.2, .4, .3); }
+  const belly = new THREE.PointLight(0xff9a50, 1.5, 4.5, 1.6); belly.position.set(0, -.5, -.1); body.add(belly);
+
+
+  // ----- two necks that split apart, and the stitches where they sewed the second one on -----
+  const nk = s => [[s * .13, .07, .26], [s * .24, .12, .5], [s * .36, .18, .74], [s * .4, .2, .88]]; [-1, 1].forEach(s => put(carveG(tube(nk(s), (k, b) => .225 - .055 * k + .008 * Math.sin(k * 30), 60, 26)), s < 0 ? hide : hide2, 0, 0, 0, body)); const fnk = nk(1);
+  { const cv = new THREE.CatmullRomCurve3(fnk.map(p => V(...p))), c = cv.getPointAt(.52), q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), cv.getTangentAt(.52)), at = (a, r, z) => V(Math.cos(a) * r, Math.sin(a) * r, z).applyQuaternion(q).add(c).toArray(), gs = []; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.2832; for (const s of [-1, 1]) gs.push(tube([at(a - .09 * s, .21, -.07), at(a, .232, 0), at(a + .09 * s, .21, .07)], () => .008, 5, 5)); } put(join(gs), thread, 0, 0, 0, body, false); put(tube([...Array(33)].map((_, i) => at(i / 32 * 6.2832, .213 + .006 * Math.sin(i * 2.3), Math.sin(i * 1.9) * .012)), k => .02 + .006 * Math.sin(k * 70), 80, 8), lipM, 0, 0, 0, body, false); }
+  // a torn fin between the necks
+  { const top = [], bot = [], sp = []; for (let i = 0; i < 8; i++) { const k = i / 7, b = [.02 * Math.sin(k * 9), .22 + .04 * Math.sin(k * 3), .5 - k * .7], h = .27 * Math.sin(.5 + k * 2.2) * (i % 3 === 1 ? .75 : 1), t = [b[0] + .02 * Math.sin(i * 2), b[1] + h, b[2] - .12]; bot.push(b); top.push(t); sp.push(tube([[b[0], b[1] - .06, b[2]], b, t], q => .011 * (1 - q * .85), 8, 6)); } const P = [], I = [], U = []; for (let i = 0; i < 8; i++) { P.push(...bot[i], ...top[i].map((v, j) => bot[i][j] + (v - bot[i][j]) * .86)); U.push(i / 7, 0, i / 7, .4); if (i < 7) { const m = P.length / 3; I.push(m - 2, m - 1, m); I.push(m, m - 1, m + 1); } } put(join(sp), lipM, 0, 0, 0, body); put(gz(P, I, U), new THREE.MeshPhysicalMaterial({ map: skinT, color: 0x8a5a58, transparent: true, opacity: .62, side: THREE.DoubleSide, roughness: .2, clearcoat: 1 }), 0, 0, 0, body); }
+
+  // ----- the stomach: an anglerfish mouth, with no eyes and no face -----
+  const fish = new THREE.Group(); fish.position.set(0, -.13, .32); fish.scale.setScalar(.64); body.add(fish); const up = new THREE.Group(), jaw = new THREE.Group(); up.position.z = jaw.position.z = -.16; fish.add(up, jaw);
+  const EX = .43, EZ = .62, edge = (a, k = 1) => [Math.sin(a) * EX * k, 0, .16 + Math.cos(a) * EZ * k - .06];   // the rim of the mouth, seen from above
+  const bump = (x, y, z) => Math.sin(x * 23 + z * 9) * Math.sin(y * 19 - z * 13) * .016 + Math.sin(x * 47 - y * 31) * Math.sin(z * 41) * .007;
+  const bowl = (hgt, dir, k, out) => { const P = [], U = [], I = [], A0 = 44, B0 = 18; for (let j = 0; j <= B0; j++) for (let i = 0; i <= A0; i++) { const a = i / A0 * 6.2832, b = j / B0 * 1.57079, c = Math.max(0, Math.cos(b)) ** .8, e = edge(a, c * k), y = dir * Math.sin(b) ** .9 * hgt * k * (1 + (dir > 0 ? .18 * Math.cos(a) * Math.cos(b) : 0)), d = out ? bump(e[0], y, e[2]) * Math.sin(b * 2) ** .5 || 0 : 0; P.push(e[0] * (1 + d), y + d * dir, e[2] + d); U.push(a / 6.28 * 2.5, b); } for (let j = 0; j < B0; j++) for (let i = 0; i < A0; i++) { const q = j * (A0 + 1) + i, w = A0 + 1; dir > 0 ? I.push(q, q + 1, q + w, q + 1, q + w + 1, q + w) : I.push(q, q + w, q + 1, q + 1, q + w, q + w + 1); } return gz(P, I, U); };
+  put(bowl(.36, 1, 1, true), skin, 0, 0, 0, up); put(bowl(.33, 1, .95), gumM, 0, -.004, 0, up, false); put(bowl(.27, -1, 1.03, true), skin, 0, 0, 0, jaw); put(bowl(.23, -1, .97), gumM, 0, .004, 0, jaw, false);
+  const lip = (k, y) => tube([...Array(29)].map((_, i) => { const a = (i / 28 - .5) * 4.5, e = edge(a, k); return [e[0], y + Math.sin(i * 1.9) * .006, e[2]]; }), (q, b) => .027 + .007 * Math.sin(q * 70) + .004 * Math.sin(b * 3 + q * 40), 90, 10); put(lip(.99, -.004), lipM, 0, 0, 0, up); put(lip(1.02, .004), lipM, 0, 0, 0, jaw);
+  // teeth: long, thin, too many, and no two the same
+  const tooth = (len, r, bend) => { const q = new THREE.ConeGeometry(r, len, 7, 5); q.translate(0, len / 2, 0); const p = q.attributes.position; for (let i = 0; i < p.count; i++) { const k = p.getY(i) / len; p.setZ(i, p.getZ(i) - bend * k * k * len); } return okv(q); };
+  const row = (dir, k, n, L, spread) => { const gs = []; for (let i = 0; i < n; i++) { const a = ((i + .5) / n - .5) * spread + rr(-.03, .03), e = edge(a, k), f = Math.cos(a * .62), len = L * (.45 + R() * .75) * (.45 + f * .7), q = tooth(len, .007 + len * .045, rr(.05, .35)); if (dir < 0) q.rotateZ(Math.PI); q.rotateX(dir * rr(-.05, .28)); q.rotateZ(rr(-.14, .14)); q.rotateY(a); q.translate(e[0], 0, e[2]); gs.push(q); } return join(gs); };
+  put(row(-1, .965, 26, .21, 3.7), toothM, 0, 0, 0, up, false); put(row(-1, .84, 20, .1, 3.2), toothM, 0, .02, 0, up, false); put(row(1, 1, 24, .27, 3.6), toothM, 0, 0, 0, jaw, false); put(row(1, .86, 20, .12, 3.2), toothM, 0, -.02, 0, jaw, false);
+  // and behind those teeth, a second mouth: a ring that opens and shuts by itself
+  const gul = new THREE.Group(); gul.scale.setScalar(.84); gul.position.set(0, -.01, 0); fish.add(gul); const rings = [];
+  [[.17, .0, 16, .085], [.115, -.1, 12, .06], [.07, -.19, 9, .045]].forEach(([r, z, n, L]) => { const q = new THREE.Group(); q.position.z = z; gul.add(q); put(new THREE.TorusGeometry(r, .045, 12, 36), throatM, 0, 0, 0, q, false); const gs = []; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, t = tooth(L * rr(.8, 1.2), .009, -.25); t.rotateX(.45); t.rotateZ(a + Math.PI); t.translate(-Math.sin(a) * r * -.86 * -1, Math.cos(a) * r * .86, .02); gs.push(t); } put(join(gs), toothM, 0, 0, 0, q, false); rings.push(q); });
+  put(new THREE.CircleGeometry(.12, 24), blackM, 0, 0, -.24, gul, false); put(new THREE.RingGeometry(.17, .42, 36), M({ color: 0x3a0e12, roughness: 1 }), 0, 0, -.03, gul, false);
+  // the skin of its cheeks stretches between the jaws, and strings of spit
+  const webM = new THREE.MeshPhysicalMaterial({ map: skinT, color: 0xa04a48, roughness: .15, clearcoat: 1, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false }), WN = 9, WM = 6;
+  const webs = [-1, 1].map(s => { const I = []; for (let j = 0; j < WM; j++) for (let i = 0; i < WN; i++) { const q = j * (WN + 1) + i; I.push(q, q + 1, q + WN + 1, q + 1, q + WN + 2, q + WN + 1); } const U = []; for (let j = 0; j <= WM; j++) for (let i = 0; i <= WN; i++) U.push(i / WN * .6, j / WM * .6); const m = put(gz(new Array((WN + 1) * (WM + 1) * 3).fill(0), I, U), webM, 0, 0, 0, fish, false); m.frustumCulled = false; return { m, s }; });
+  const spitM = new THREE.MeshPhysicalMaterial({ color: 0xe8eef0, roughness: .05, transparent: true, opacity: .4, clearcoat: 1, depthWrite: false }), spit = [-1.25, -.7, -.25, .3, .8, 1.3].map(a => ({ a, b: a + rr(-.12, .12), m: put(new THREE.CylinderGeometry(.0035, .0018, 1, 6), spitM, 0, 0, 0, fish, false) }));
+  // the neck it slides out on, and the torn edge of the chest
+  const gorge = put(tube([[0, -.02, -.42], [0, -.02, -.2], [0, -.02, 0], [0, -.02, .22]], (k, b) => .27 * (1 + .07 * Math.sin(k * 42) + .02 * Math.sin(b * 5 + k * 9)), 44, 22), throatM, 0, 0, -.02, fish, false); gorge.position.z = -.28;
+  const rimP = a => { const x = Math.cos(a) * .305, y = -.11 + Math.sin(a) * .265; let z = .6; for (; z > .18; z -= .01) { const [rx, ry, cy] = ring(z); if ((x / rx) ** 2 + ((y - cy) / ry) ** 2 < 1) break; } return [x, y, Math.min(.5, z)]; };
+  put(new THREE.SphereGeometry(.3, 24, 16), gumM, 0, -.11, .22, body, false).scale.set(1, .87, .55); put(tube([...Array(41)].map((_, i) => { const a = i / 40 * 6.2832, q = rimP(a), w = i % 40 ? .012 * Math.sin(i * 2.7) : 0; return [q[0] * (1 + w), q[1] + w, q[2] + w]; }), (k, b) => .036 + .012 * Math.sin(k * 80) + .005 * Math.sin(b * 3 + k * 50), 120, 10), lipM, 0, 0, 0, body);
+  const flaps = [...Array(13)].map((_, i) => { const a = i / 13 * 6.2832 + .2, L = rr(.09, .17), w = rr(.05, .08), P = [], I = [], U = []; for (let j = 0; j <= 5; j++) { const k = j / 5, h = w * Math.sqrt(1 - k * .97); for (let m = -1; m <= 1; m++) { P.push(m * h, k * L, .035 * Math.sin(k * 2.6) + (m ? -.012 : 0)); U.push(m * .1 + a, k * .2); } if (j < 5) for (let m = 0; m < 2; m++) { const q = j * 3 + m; I.push(q, q + 1, q + 3, q + 1, q + 4, q + 3); } } const h = new THREE.Group(), l = new THREE.Group(), q = rimP(a); h.position.set(q[0] * .99, q[1], q[2] + .01); h.rotation.z = a - Math.PI / 2; body.add(h); h.add(l); put(gz(P, I, U), gumM, 0, 0, 0, l); l.userData = { r: 1.05 + rr(-.2, .25), a }; return l; });
+  // one of the heads still has its eyes. They are white and empty, and they never move
+  const eyeT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#b9b8aa'; c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { c.strokeStyle = `rgba(130,36,36,${.2 + R() * .3})`; c.lineWidth = 1 + R(); let a = R() * 6.28, r = 126; c.beginPath(); c.moveTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); for (let k = 0; k < 5; k++) { a += (R() - .5) * .3; r -= 14; c.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } c.stroke(); } const q = c.createRadialGradient(128, 128, 6, 128, 128, 66); q.addColorStop(0, 'rgba(232,236,232,1)'); q.addColorStop(.7, 'rgba(206,212,208,.95)'); q.addColorStop(.86, 'rgba(120,130,130,.7)'); q.addColorStop(1, 'rgba(200,205,195,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); }, false);
+  const eyeM = new THREE.MeshPhysicalMaterial({ map: eyeT, emissive: 0xdfe6e0, emissiveMap: eyeT, emissiveIntensity: .06, roughness: .06, clearcoat: 1 });
+  // its own light, on the end of a long stalk. It is dead. It keeps trying to turn it back on
+  const stalk = new THREE.Group(); stalk.scale.setScalar(1.3); stalk.position.set(0, .33, .2); up.add(stalk); put(tube([[0, -.03, 0], [0, .2, .02], [.02, .38, .16], [0, .42, .38], [0, .34, .52]], k => .022 * (1 - k * .62) + .003 * Math.sin(k * 60), 34, 9), armM, 0, 0, 0, stalk);
+  const lure = new THREE.Group(); lure.position.set(0, .34, .52); stalk.add(lure); put(tube([[0, 0, 0], [0, -.05, .01], [0, -.1, 0]], () => .007, 8, 7), armM, 0, 0, 0, lure, false); const bulbM = new THREE.MeshPhysicalMaterial({ map: skinT, color: 0x6a6c70, emissive: 0xa8e0ff, emissiveIntensity: 0, roughness: .3, clearcoat: .6 }); put(new THREE.SphereGeometry(.05, 20, 16), bulbM, 0, -.145, 0, lure).scale.set(1, 1.25, 1); for (let i = 0; i < 5; i++) put(tube([[0, 0, 0], [rr(-.03, .03), -.05, rr(-.03, .03)], [rr(-.06, .06), -.12, rr(-.05, .05)]], k => .004 * (1 - k * .8), 8, 5), gillM, 0, -.195, 0, lure, false);
+
+  // ----- the two heads: alligators. One has white, blind eyes. Somebody sewed the other one's shut -----
+  const gator = sd => { const hide0 = sd < 0 ? hide : hide2, gat = new THREE.Group(); gat.position.set(sd * .41, .2, .84); body.add(gat); const gu = new THREE.Group(), gj = new THREE.Group(); gu.position.set(0, .01, .02); gj.position.set(0, -.015, .02); gat.add(gu, gj);
+  //            z    half width  height above  height below
+  const GP = [[-.2, .14, .12, .1], [-.06, .185, .16, .12], [.08, .195, .155, .1], [.2, .16, .1, .08], [.36, .118, .07, .062], [.52, .1, .062, .052], [.62, .112, .075, .05], [.7, .085, .06, .038], [.74, .012, .012, .01]];
+  const gr = z => { let i = 0; while (i < GP.length - 2 && z > GP[i + 1][0]) i++; const a = GP[i], b = GP[i + 1], k = Math.min(1, Math.max(0, (z - a[0]) / (b[0] - a[0]))), m = k * k * (3 - 2 * k) * .5 + k * .5; return [1, 2, 3].map(j => a[j] + (b[j] - a[j]) * m); };
+  const snout = (dir, k = 1, flat = 0) => { const P = [], U = [], I = [], A = 30, N = 56; for (let j = 0; j <= N; j++) { const z = -.2 + j / N * .94, [w, hu, hd] = gr(z); for (let i = 0; i <= A; i++) { const a = (i / A - .5) * 3.14159, c = Math.max(0, Math.cos(a)), s = Math.sin(a), hh = dir > 0 ? hu : hd, nub = flat ? 0 : .008 * Math.sin(z * 55) * Math.abs(s) * (z > .15 ? 1 : 0) + .005 * Math.sin(z * 90 + a * 11); P.push(s * Math.abs(s) ** -.25 * w * k * (1 + nub * 4) || 0, flat ? dir * (.004 + .02 * c * k) : dir * (c ** .62 * hh * k + nub * c), z); U.push(i / A * 1.2, z * 2); } } for (let j = 0; j < N; j++) for (let i = 0; i < A; i++) { const q = j * (A + 1) + i; I.push(q, q + 1, q + A + 1, q + 1, q + A + 2, q + A + 1); } return gz(P, I, U); };
+  put(snout(1), hide0, 0, 0, 0, gu); put(snout(1, .93, 1), gumM, 0, -.002, 0, gu, false); put(snout(-1), hide0, 0, 0, 0, gj); put(snout(-1, .93, 1), gumM, 0, .002, 0, gj, false);
+  put(tube([[0, -.02, -.1], [0, .012, .1], [.01, .02, .3], [-.005, .012, .5]], (k, b) => .062 * (1 - k * .45) * (k > .92 ? Math.sqrt(Math.max(.05, 1 - ((k - .92) / .08) ** 2)) : 1) * (Math.sin(b) ** 2 * .5 + .5), 22, 14), throatM, 0, 0, 0, gj, false); put(new THREE.SphereGeometry(.125, 18, 14), gumM, 0, 0, -.04, gat, false).scale.set(1.15, .85, .8);
+  const lipG = dir => { const p = []; for (let i = 0; i <= 40; i++) { const k = (i / 40 - .5) * 2, z = .725 - Math.abs(k) ** 1.25 * .8, [w] = gr(z); p.push([Math.sign(k) * w * .985 * Math.min(1, Math.abs(k) * 14), dir * .004, z]); } return tube(p, (q, b) => .013 + .003 * Math.sin(q * 90), 90, 8); }; put(lipG(1), lipM, 0, 0, 0, gu, false); put(lipG(-1), lipM, 0, 0, 0, gj, false);
+  const fangs = (dir, n) => { const gs = []; for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const z = .7 - i / n * .64 + rr(-.01, .01), [w] = gr(z), big = [1, 3, 4, 8][i % 4] === (i % 9) || i === 2 || i === 5, q = tooth((big ? .085 : .048) * rr(.8, 1.2), big ? .012 : .008, rr(-.1, .3)); if (dir < 0) q.rotateZ(Math.PI); q.rotateZ(s * dir * -rr(.05, .3)); q.translate(s * w * (dir < 0 ? .97 : .9), 0, z); gs.push(q); } return join(gs); }; put(fangs(-1, 17), toothM, 0, 0, 0, gu, false); put(fangs(1, 16), toothM, 0, 0, 0, gj, false);
+  [-1, 1].forEach(s => { const o = new THREE.Group(); o.position.set(s * .105, .145, .06); o.rotation.z = -s * .5; gu.add(o); put(new THREE.SphereGeometry(.062, 20, 16), hide0, 0, 0, 0, o).scale.set(1, .85, 1.25); if (sd > 0) { put(new THREE.SphereGeometry(.05, 22, 16), whiteM, s * .026, .012, .004, o, false); put(new THREE.TorusGeometry(.047, .012, 10, 24), lipM, s * .04, .014, .004, o, false).rotation.y = s * 1.25; } else { put(tube([[s * .045, .006, -.07], [s * .064, .014, 0], [s * .045, .004, .07]], k => .011, 14, 8), lipM, 0, 0, 0, o, false); const gs = []; for (let i = 0; i < 5; i++) { const z = -.05 + i * .025; gs.push(tube([[s * .05, .046, z - .008], [s * .076, .01, z], [s * .056, -.032, z + .008]], () => .0048, 6, 5)); } put(join(gs), thread, 0, 0, 0, o, false); }
+    put(new THREE.SphereGeometry(.026, 14, 10), hide0, s * .038, .068, .645, gu); put(new THREE.SphereGeometry(.011, 10, 8), blackM, s * .04, .088, .655, gu, false); for (let i = 0; i < 6; i++) put(new THREE.ConeGeometry(.018, .035, 5), hornM, s * (.03 + (i % 3) * .05), .155 - (i % 3) * .012, -.06 - Math.floor(i / 3) * .07, gu); });
+  const drool = [-.11, .1, .02].map((x, i) => ({ x, z: [.2, .34, .66][i], m: put(new THREE.CylinderGeometry(.003, .0015, 1, 6), spitM, 0, 0, 0, gat, false) }));
+  return { sd, gat, gu, gj, drool }; }; const whiteM = new THREE.MeshPhysicalMaterial({ color: 0xc4c8bc, emissive: 0xdfe6e0, emissiveIntensity: .05, roughness: .06, clearcoat: 1 }), gats = [gator(-1), gator(1)];
+
+  // ----- four legs -----
+  const LA = .46, LB = .48, upG = tube([[0, .04, 0], [0, -.12, .01], [0, -.28, -.005], [0, -LA, 0]], (k, b) => (.125 - .05 * k + .012 * Math.exp(-(((k - .35) / .18) ** 2))) * (1 + .03 * Math.cos(b * 5 + k * 12)), 22, 16), loG = tube([[0, .03, 0], [0, -.14, -.01], [0, -.3, .004], [0, -LB, 0]], (k, b) => (.08 - .024 * k + .016 * Math.exp(-(((k - .25) / .16) ** 2))) * (1 + .03 * Math.cos(b * 4 + k * 14)), 22, 16);
+  const FT = (() => { const gs = [], ns = [], P = [], I = [], U = [], pad = new THREE.SphereGeometry(.07, 18, 12); pad.scale(1, .5, 1.1); pad.translate(0, .034, .02); gs.push(okv(pad)); const n = 8, pt = (a, L, y) => [Math.sin(a) * L, y, .03 + Math.cos(a) * L]; for (let i = 0; i < n; i++) { const a = (i / (n - 1) - .5) * 2.5, L = .2 + .09 * Math.cos(a) + (i % 3 === 1 ? -.03 : 0); gs.push(tube([pt(a, .03, .035), pt(a, L * .5, .062), pt(a, L, .012)], k => .016 * (1 - k * .5) * (1 + .25 * Math.exp(-(((k - .5) / .07) ** 2))), 16, 8)); const c = new THREE.ConeGeometry(.0075, .07, 6); c.rotateX(1.7); c.rotateY(a); c.translate(...pt(a, L + .028, .012)); ns.push(c); for (let j = 0; j < 2; j++) { if (j && i === n - 1) break; const b = a + j * 1.25 / (n - 1), q = L * (j ? .68 + .12 * Math.sin(i * 2.6) : .97); for (let m = 0; m < 4; m++) { P.push(...pt(b, .02 + q * m / 3, [.04, .058, .046, .012][m])); U.push(b, m / 3); } } } for (let c = 0; c < n * 2 - 2; c++) for (let m = 0; m < 3; m++) { const q = c * 4 + m; I.push(q, q + 1, q + 4, q + 1, q + 5, q + 4); } return [join(gs), join(ns), gz(P, I, U)]; })();
+  const webFt = new THREE.MeshPhysicalMaterial({ map: skinT, color: 0x7a4a48, transparent: true, opacity: .78, side: THREE.DoubleSide, roughness: .2, clearcoat: 1 });
+  // a ragged fin down the back of every leg
+  const LF = (() => { const P = [], I = [], U = [], sp = []; for (let i = 0; i < 6; i++) { const y = -.04 - i * .06, L = .13 + .05 * Math.sin(1 + i * .7) - (i % 2) * .04, t = [0, y + .05, -L]; sp.push(tube([[0, y, 0], [0, y + .015, -L * .5], t], k => .007 * (1 - k * .8), 6, 5)); P.push(0, y, 0, t[0], t[1], t[2] * .9); U.push(i / 5, 0, i / 5, .4); if (i < 5) { const m = P.length / 3; I.push(m - 2, m - 1, m, m, m - 1, m + 1); } } return [join(sp), gz(P, I, U)]; })();
+  const arms = []; [[.28, .33, .5], [-.5, .27, -.42]].forEach(([z, x, hz], row0) => [-1, 1].forEach(s => { const a = { s, row: row0, S: V(s * x, -.02, z), home: V(s * .68, 0, hz + BZ), w: null, from: V(0, 0, 0), to: V(0, 0, 0), k: 1, set: (row0 + (s > 0 ? 1 : 0)) % 2 }; a.mt = armM; a.up = put(upG, a.mt, 0, 0, 0, root); a.lo = put(loG, a.mt, 0, 0, 0, root); put(new THREE.SphereGeometry(.088, 18, 14), a.mt, 0, 0, 0, a.lo); a.h = new THREE.Group(); root.add(a.h); put(FT[0], a.mt, 0, 0, 0, a.h); put(FT[1], nailM, 0, 0, 0, a.h, false); put(FT[2], webFt, 0, 0, 0, a.h); put(LF[0], lipM, 0, 0, 0, a.lo); put(LF[1], webFt, 0, 0, 0, a.lo); put(new THREE.SphereGeometry(.14, 18, 14), a.mt, s * x * .9, -.02, z, body).scale.set(1, 1, 1.2); arms.push(a); }));
+
+  // ----- moving -----
+  const DOWN = V(0, -1, 0), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e1 = new THREE.Euler(), A1 = V(0, 0, 0), B1 = V(0, 0, 0), C1 = V(0, 0, 0), D1 = V(0, 0, 0), E1 = V(0, 0, 0), S1 = V(0, 0, 0), M1 = new THREE.Matrix4();
+  const st = { t: 0, gape: .2, rear: 0, bend: 0, yaw: 0, low: 0, grab: 0, inhale: 0, first: true, ty: 0, tp: 0, out: 0, droop: 0 };
+  // o: x, z (in metres), yaw, sp (speed), gape 0-1, rear 0-1, grab 0-1 (arms reach out in front), low 0-1 (crouch), look (a world point), angry
+  function pose(dt, o) {
+    st.t += dt; const t = st.t, f = r => Math.min(1, dt * r); let landed = 0;
+    st.gape += (o.gape - st.gape) * f(o.angry ? 7 : 3); st.rear += (o.rear - st.rear) * f(2.6); st.low += ((o.low || 0) - st.low) * f(4); st.grab += ((o.grab || 0) - st.grab) * f(9);
+    let dy = o.yaw - st.yaw; while (dy > Math.PI) dy -= 6.2832; while (dy < -Math.PI) dy += 6.2832; st.yaw = o.yaw; st.bend += ((dt > 0 ? Math.max(-1, Math.min(1, dy / dt * .35)) : 0) - st.bend) * f(3);
+    g.position.set(o.x / K, 0, o.z / K); g.rotation.y = o.yaw; const rear = st.rear, twitch = o.angry && Math.sin(t * 1.7) > .86 ? (R() - .5) * .05 : 0;
+    body.position.set(twitch, .76 - st.low * .1 + Math.sin(t * 1.6) * .018 + rear * .2, BZ - rear * .1); body.rotation.set(-rear * .72 + Math.sin(t * .9) * .015, Math.sin(t * .7) * .03, Math.sin(t * 1.1) * .02 + st.bend * .08); body.updateMatrix();
+    // the tail drags behind and swings the other way in turns
+    const sway = .5 + Math.min(1, o.sp) * .5, br = 1 + Math.sin(t * 1.6) * .03; for (const { p, b } of soft) { for (let i = 0; i < p.count; i++) { const z = b[i * 3 + 2], q = Math.max(0, -.1 - z); p.setXYZ(i, b[i * 3] * (z > -.6 ? br : 1) + Math.sin(z * 2.4 + t * (1.2 + o.sp * 1.5)) * .15 * q * sway + st.bend * .3 * q * q, b[i * 3 + 1] - .03 * q - rear * q * (.12 - .1 * q), z); } p.needsUpdate = true; }
+    inside.position.set(Math.sin(t * 1.4) * .012, Math.sin(t * 2.1) * .012, 0); inside.rotation.z = Math.sin(t * 1.1) * .06; const fl = Math.sin(t * 31) * Math.sin(t * 7.3) > .82 ? .25 : 1; lensM.forEach((m, i) => m.emissiveIntensity = 3 * (i === 1 ? fl : 1)); belly.intensity = (1.3 + Math.sin(t * 1.6) * .2) * (fl < 1 ? .75 : 1); winM.emissiveIntensity = .14 + Math.sin(t * 1.6) * .04;
+    // the mouth
+    const gp = st.gape + (o.angry ? Math.abs(Math.sin(t * 17)) * .05 : Math.sin(t * 1.6) * .02), ua = -gp * .34, ja = gp * 1.1; up.rotation.x = ua; jaw.rotation.x = ja; 0;
+    // both heads listen on their own. When something warm shines on them, they both swing the same way
+    let ty = 0, tp = 0; if (o.look) { const a = o.look.x - o.x, b = o.look.z - o.z, cy0 = Math.cos(o.yaw), sy0 = Math.sin(o.yaw), lx = a * cy0 - b * sy0, lz = a * sy0 + b * cy0 - .3; ty = Math.max(-.5, Math.min(.5, Math.atan2(lx, Math.max(.3, lz)))); tp = -Math.max(-.2, Math.min(.5, Math.atan2(o.look.y - .9 - rear * .4, Math.hypot(lx, lz)))) + rear * .5; } st.ty += (ty - st.ty) * f(4); st.tp += (tp - st.tp) * f(4); const sniff = o.look ? .05 : .2;
+    // the mouth slides out of the chest on its own neck. The closer it gets to eating, the further out it comes
+    st.out += ((o.out || 0) - st.out) * f(o.angry ? 5 : 2); const q0 = st.out * (1 + Math.sin(t * 3.1) * .05); fish.position.z = .19 + q0 * .61 + Math.sin(t * 1.6) * .012; fish.position.y = -.13 - q0 * .03 * (1 - rear); gorge.scale.set(1, 1, .06 + q0); for (const l of flaps) { l.rotation.x = l.userData.r - q0 * .5 - Math.sin(t * 1.6 + l.userData.a) * .07; }
+    fish.rotation.set(.14 - rear * .2 + gp * .04, Math.sin(t * .7) * .03, twitch * 2);
+    for (const { sd, gat, gu, gj, drool } of gats) { const i = sd < 0 ? 0 : 2.1; gat.rotation.set((st.droop += ((o.droop || 0) - st.droop) * f(3)) + st.tp * .6 + rear * .42 + Math.sin(t * .6 + i) * .05, sd * (.17 - st.grab * .3) + st.ty * .9 + Math.sin(t * (.57 + i * .1) + i) * sniff, Math.sin(t * .9 + i) * .07 + twitch * 2 * sd);
+      const sn = Math.max(0, o.angry ? gp * .4 + .06 + .26 * Math.max(0, Math.sin(t * 6.5 + i * 1.5)) : gp * .55 + .03 * Math.sin(t * 1.3 + i)); gu.rotation.x = -sn * .55; gj.rotation.x = sn * .8;
+      drool.forEach(({ x, z, m }) => { const ya = z * Math.sin(sn * .55), yb = -z * Math.sin(sn * .8), L = Math.max(.001, ya - yb); m.visible = sn > .08 && L < .5; m.position.set(x * .9, (ya + yb) / 2 - .003, z + .01); m.scale.set(1, L, 1); }); }
+    rings.forEach((q, i) => { const k = 1 + Math.sin(t * (o.angry ? 9 : 2.4) - i * 1.1) * (.1 + .12 * gp); q.scale.set(k, k, 1); q.rotation.z += dt * (i % 2 ? -.5 : .4) * (o.angry ? 3 : 1); });
+    const tip = (out, a, k, isUp) => { const e = edge(a, k), an = isUp ? ua : ja, c = Math.cos(an), s = Math.sin(an); return out.set(e[0], -e[2] * s, e[2] * c - .16); };
+    webs.forEach(({ m, s }) => { const p = m.geometry.attributes.position; for (let i = 0; i <= WN; i++) { const a = s * (1.12 + i / WN * 1.15); tip(A1, a, .985, true); tip(B1, a, 1.01, false); for (let j = 0; j <= WM; j++) { const k = j / WM, pull = Math.sin(k * 3.1416) * gp * (.2 - .12 * i / WN); C1.lerpVectors(A1, B1, k); p.setXYZ(j * (WN + 1) + i, C1.x * (1 - pull), C1.y, C1.z - pull * .32); } } p.needsUpdate = true; m.geometry.computeVertexNormals(); });
+    spit.forEach(({ a, b, m }, i) => { tip(A1, a, .95, true); tip(B1, b, .99, false); A1.y -= .05; B1.y += .05; D1.subVectors(B1, A1); const L = D1.length(); m.visible = gp > .12 && L < .95 + (i % 3) * .12; m.position.addVectors(A1, B1).multiplyScalar(.5); m.position.y -= .01; m.scale.set(1, L, 1); m.quaternion.setFromUnitVectors(DOWN, D1.normalize()); });
+    stalk.rotation.set(Math.sin(t * 1.2) * .07 - ua * .4 + o.sp * .03, 0, Math.sin(t * .9) * .12); lure.rotation.set(Math.sin(t * 2.1) * .35, 0, Math.sin(t * 1.7) * .3); bulbM.emissiveIntensity = o.angry || rear > .5 ? (Math.sin(t * 23) * Math.sin(t * 3.1) > .55 ? 1.6 : .05) : 0;
+    g.updateMatrixWorld(true);
+    // the legs: each foot stays where it is on the floor until the body has moved too far, then it lets go and reaches
+    const cy = Math.cos(o.yaw), sy = Math.sin(o.yaw), toW = (v, out) => out.set(o.x + v.x * cy + v.z * sy, v.y, o.z - v.x * sy + v.z * cy), toL = (v, out) => { const a = v.x - o.x, b = v.z - o.z; return out.set(a * cy - b * sy, v.y, a * sy + b * cy); }; const busy = [0, 1].map(n => arms.some(a => a.set === n && a.k < 1));
+    for (const a of arms) {
+      toW(C1.copy(a.home).setZ(a.home.z + Math.min(.3, o.sp * .07)), D1); if (!a.w || st.first) { a.w = D1.clone(); a.k = 1; }
+      const far = Math.hypot(a.w.x - D1.x, a.w.z - D1.z); if (far > 2.2) { a.w.copy(D1); a.k = 1; } else if (a.k >= 1 && far > (o.sp > .3 ? .26 : .12) && !busy[1 - a.set]) { a.from.copy(a.w); a.to.copy(D1); a.k = 0; busy[a.set] = true; }
+      if (a.k < 1) { a.k = Math.min(1, a.k + dt * (3.6 + o.sp * 1.9)); const k = a.k * a.k * (3 - 2 * a.k); a.to.lerp(D1, .25); a.w.lerpVectors(a.from, a.to, k); a.w.y = Math.sin(a.k * 3.1416) * .13; if (a.k >= 1) { a.w.y = 0; landed++; } }
+      toL(a.w, E1); const lift = a.row ? 0 : Math.max(rear > .7 ? rear : 0, st.grab); S1.copy(a.S).applyMatrix4(body.matrix);
+      if (lift > .01) { const w = Math.sin(t * 2.3 + a.s) * .06; if (st.grab > .3) C1.set(a.s * (.62 + w * .5), 1.05 + w, .62); else C1.set(a.s * .62, .95 + w, .3 + w); E1.lerp(C1, lift); }
+      D1.subVectors(E1, S1); D1.y += lift > .5 ? 0 : .04; let L = D1.length(); const mx = (LA + LB) * .992; if (L > mx) L = mx; D1.normalize(); const ca = (LA * LA + L * L - LB * LB) / (2 * LA * L), sa = Math.sqrt(Math.max(0, 1 - ca * ca)); A1.set(a.s, .85, a.row ? .25 : -.4); A1.addScaledVector(D1, -A1.dot(D1)).normalize();
+      B1.copy(S1).addScaledVector(D1, LA * ca).addScaledVector(A1, LA * sa); C1.copy(S1).addScaledVector(D1, L);   // B1 is the elbow, C1 is the wrist
+      a.up.position.copy(S1); a.up.quaternion.setFromUnitVectors(DOWN, A1.subVectors(B1, S1).normalize()); a.lo.position.copy(B1); a.lo.quaternion.setFromUnitVectors(DOWN, A1.subVectors(C1, B1).normalize());
+      a.h.position.copy(C1); if (lift < .5) a.h.position.y -= .045 * (1 - a.k * 0); e1.set(a.k < 1 ? Math.sin(a.k * 3.1416) * .7 : 0, a.s * (a.row ? .5 : .3), 0); q1.setFromEuler(e1); if (lift > .01) { M1.lookAt(A1.set(0, 0, 0), D1.set(0, 0, 0).subVectors(B1, C1), S1.set(0, 1, 0)); q2.setFromRotationMatrix(M1); q1.slerp(q2, lift); } a.h.quaternion.copy(q1);
+      a.h.scale.setScalar(1.12); }
+    st.first = false; eyeM.emissiveIntensity = o.angry ? .16 : .06; return landed; }
+  return { g, root, body, fish, gats, up, jaw, arms, pose, belly, inside, bulbM, st };
 }
 // ---------- the Two-Way: two crocodiles stitched tail to tail, a head at each end ----------
 function buildTwoWay() {
@@ -364,7 +493,7 @@ function buildTwoWay() {
   P3(new THREE.TorusGeometry(.36, .03, 6, 30), M({ color: 0x3a3428, roughness: 1 }), 0, .42, 0).scale.set(1.1, .8, 1);
   return { g, body, heads, legs, eyeM };
 }
-const MH = buildMothHound(); scene.add(MH.g); unstretch(MH.g);
+const MH = buildLightEater(); scene.add(MH.g); unstretch(MH.g);
 // Dr. Pell, the night joiner, bent over the far table, finishing tonight's join
 const PELL = (() => {
   const g = new THREE.Group(), coat = M({ color: 0xe8ebe6, roughness: .8 }), pants = M({ color: 0x2a2e36, roughness: .9 }), skin = M({ color: 0xc8a088, roughness: .7 }), hair = M({ color: 0x5a5048, roughness: 1 }), glassM = M({ color: 0x111111, metalness: .6, roughness: .3 });
@@ -501,6 +630,9 @@ Object.assign(sfx, {
 Object.assign(sfx, {
   thunder: v => { noise(3.5, .9 * v, 90, .5, 0, 'lowpass'); noise(1.2, .6 * v, 400, .6, 0, 'lowpass'); tone(38, 2.5, 'sine', .3 * v, 0, 0, 25); },
   flutter: (pan, v) => { for (let i = 0; i < 3; i++) noise(.06, v, 900 + R() * 300, 1.5, pan, 'bandpass', i * .07); },
+  slap: (pan, v) => { noise(.07, v * .9, 380 + R() * 160, .9, pan, 'lowpass'); noise(.05, v * .5, 1700 + R() * 700, 1.4, pan, 'bandpass', .012); },
+  wetBreath: (pan, v) => { noise(1.3, v * .7, 260, .8, pan, 'lowpass'); for (let i = 0; i < 7; i++) { const p = 90 + R() * 130; tone(p, .07, 'sine', v * .35, pan, .15 + i * .13 + R() * .06, p * 1.9); } },
+  gulp: (pan, v) => { tone(58, 1.5, 'sawtooth', .22 * v, pan, 0, 31); tone(83, 1.2, 'square', .08 * v, pan, .05, 40); noise(1.1, .5 * v, 420, .8, pan, 'lowpass'); for (let i = 0; i < 14; i++) noise(.02, .4 * v, 3000 + R() * 1400, 4, pan, 'bandpass', .5 + i * .05); },
   chitter: (pan, v) => { for (let i = 0; i < 6; i++) tone(2200 + R() * 800, .05, 'square', .05 * v, pan, i * .06); },
   hiss: pan => { noise(1.1, .45, 3200, 1.2, pan); tone(70, .8, 'sawtooth', .1, pan, 0, 50); },
   snap: pan => { noise(.12, .9, 1600, 1, pan); tone(110, .2, 'square', .3, pan, 0, 60); },
@@ -525,7 +657,7 @@ function updObj() {
   if (!F.checked) t = 'Check in at the control room. Look at the monitors.';
   else if (!F.powerOut) t = 'Something is wrong in the joining lab.';
   else if (!F.binder) t = 'The power is out. Read the red containment binder in the joining lab.';
-  else if (!F.mhIn) t = !F.lampOn ? 'Turn on the PEN LAMP in the pumps and power room.' : 'Turn your light off. When the Moth Hound flies into its pen, pull the SHUTTER lever.';
+  else if (!F.mhIn) t = !F.lampOn ? 'Turn on the PEN LAMP in the pumps and power room.' : 'Turn your light off. When the Light Eater crawls into its pen, pull the SHUTTER lever.';
   else if (!F.ufIn) t = !F.machine ? 'Switch on the LAB MACHINE in the pumps and power room.' : 'Be silent. When it climbs back onto the joining table, close the TABLE CLAMPS.';
   else if (!F.poisoned) t = 'It is clamped to the table. Take the syringe from the red emergency case and give it the poison.';
   else if (!F.circuit) t = 'Reset the MAIN CIRCUIT in the control room before the backup runs out.';
@@ -541,7 +673,7 @@ const PAPERS = {
   note: `<h2>HALVERN INSTITUTE · NIGHT CONTAINMENT · FLOOR 9</h2>Shift: <b>02:00 – 08:00</b> &nbsp; Floors: <b>9 and 10</b> &nbsp; Staff: <b>1</b><br>Name: <b>JOSEPH JACK</b> (floor 4 trainer, caught creating on floor 1, moved by order of the Director)<span class="hand">Joe,<br>I heard what happened on floor 1. Up here nobody cares what you made down there. Just do the job and keep your head down.<br>Floor 9 is quiet. They sleep most of the night. Walk the hall every hour, check the monitors, don't touch anything in the joining lab.<br>Dr. Pell is finishing a join in the lab tonight. Something new from the deep caves, an ape and a big spider. It doesn't even have a pen yet. He likes to be left alone while he works. Let him.<br>If anything gets out, the red binder is on the lab desk. It won't. Nothing has gotten out in six years.<br>Don't call the elevator up to 10 unless 10 calls you.<br>— Ray (days)</span>`,
   notebook: `<h2>DR. PELL · JOINING LOG · NIGHT OF MARCH 14</h2>01:20 &nbsp;Cave ape and cave spider, both under. Starting the seam at the waist.<br>01:55 &nbsp;Seam half done. 109 stitches. My hands are tired. Stopping for coffee.<br>02:08 &nbsp;Heartbeat strong. Breathing slow. It should sleep for hours.<br>02:11 &nbsp;It turned its head toward me. It has no eyes. It heard me put the cup down.<br>02:11 &nbsp;Its mouth is opening. It keeps opening. I am not moving. I am not making a sound.<span class="hand">If you are reading this, do not make a sound. It is not finished. It knows it is not finished. It will want to go back to the table. I am going to try to</span>`,
   monitors: `<h2>CONTAINMENT SYSTEM · LOCK MAP</h2>PEN 1 ........ LOCK A ─┐<br>PEN 2 ........ LOCK B ─┤<br>POOL 1 ....... LOCK C ─┤<br>FLOOR 10 ..... LOCKS D–K ┤<br>FREIGHT ELEV . LOCK L ─┘<br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; │<br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; MAIN CIRCUIT (1)<br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; backup: 9 min<br><br><span class="hand">Wait. Every lock on floors 9 and 10 runs on ONE circuit? If that circuit goes down, every door up here opens at once. Somebody needs to know about this. I'll write it up in the morning.</span>`,
-  binder: `<h2>RED BINDER · FLOOR 9 CONTAINMENT</h2><b>IF THE MAIN CIRCUIT FAILS:</b> every pen on 9 and 10 unlocks. The backup keeps the elevators and the circuit panel alive for about <b>9 minutes</b>. You cannot reset the circuit while any pen is open.<br><br><b>PEN 2 · D-9.1 · "THE MOTH HOUND"</b> &nbsp;<span class="stamp r">STRENGTH 8</span><br>Dog + giant moth. Flies. <b>It goes to light.</b> Any light. A flashlight in the dark is the brightest thing on the floor. In the dark it hunts by sound.<br>To pen it: turn on the <b>PEN LAMP</b> (power room). It loves that lamp more than anything. When it is inside, pull the <b>SHUTTER</b>.<br><br><b>JOINING LAB · D-9.3 · "THE UNFINISHED"</b> &nbsp;<span class="stamp r">STRENGTH 9</span><br><i>(handwritten, the ink still wet)</i><br>Cave ape + giant cave spider. Join not finished. <b>Blind.</b> It hunts by <b>sound</b>: footsteps, breathing, a dropped cup. It does not care about your light at all.<br>It moves in jerks: still, then <b>very fast</b>, then still.<br>The seam is open, and <b>it knows</b>. It wants to be finished. Switch the <b>LAB MACHINE</b> back on (power room) and it will climb back onto the joining table. Then close the <b>TABLE CLAMPS</b>.<br><br>Then reset the <b>MAIN CIRCUIT</b> in the control room.<span class="hand">They are not mean. They were made to be strong, and strong things get scared too. — floor 9 staff</span>`,
+  binder: `<h2>RED BINDER · FLOOR 9 CONTAINMENT</h2><b>IF THE MAIN CIRCUIT FAILS:</b> every pen on 9 and 10 unlocks. The backup keeps the elevators and the circuit panel alive for about <b>9 minutes</b>. You cannot reset the circuit while any pen is open.<br><br><b>PEN 2 · D-9.1 · "THE LIGHT EATER"</b> &nbsp;<span class="stamp r">STRENGTH 8</span><br>Two alligators + a deep-sea anglerfish. <b>Two alligator heads, both blind.</b> The stomach and the four legs are the fish's. <b>The fish's mouth comes out of the chest.</b> Its <b>skin</b> is not: it can feel light, the way you feel the sun on your face.<br>The fish's own light went out when we joined it. It has been looking for a new one ever since. <b>It goes to light, and it swallows it.</b> A flashlight in the dark is the warmest thing on the floor. With no light, it hunts by sound.<br>Joined March 12. In two days it has already swallowed seven flashlights, and some of them still work. <b>If you see a warm glow moving in the dark, that is not a person.</b><br>To pen it: turn on the <b>PEN LAMP</b> (power room). The lamp is bolted down, and too big to swallow. It will lie under it with all three mouths open. Then pull the <b>SHUTTER</b>.<br><br><b>JOINING LAB · D-9.3 · "THE UNFINISHED"</b> &nbsp;<span class="stamp r">STRENGTH 9</span><br><i>(handwritten, the ink still wet)</i><br>Cave ape + giant cave spider. Join not finished. <b>Blind.</b> It hunts by <b>sound</b>: footsteps, breathing, a dropped cup. It does not care about your light at all.<br>It moves in jerks: still, then <b>very fast</b>, then still.<br>The seam is open, and <b>it knows</b>. It wants to be finished. Switch the <b>LAB MACHINE</b> back on (power room) and it will climb back onto the joining table. Then close the <b>TABLE CLAMPS</b>.<br><br>Then reset the <b>MAIN CIRCUIT</b> in the control room.<span class="hand">They are not mean. They were made to be strong, and strong things get scared too. — floor 9 staff</span>`,
 };
 const anims = [];
 function anim(dur, fn, done) { anims.push({ t: 0, dur, fn, done }); }
@@ -556,7 +688,7 @@ function startStorm() {
     drawCRT(['!! MAIN CIRCUIT FAIL', 'PEN 1 .......... OK', 'PEN 2 ........ OPEN', 'LAB TABLE ... EMPTY', 'FLOOR 10 ..... OPEN', 'BACKUP ON · 9 MIN'], true); sfx.alarm(4);
     anim(1.5, k => shutter.position.y = 1.3 + k * 2.6); shutter.userData.s.on = false; navDirty = true;
     MS.state = 'wander'; US.wake = 0; US.state = 'wander'; F.powerOut = true; updObj(); updPow();
-    say('<b>BOOM.</b> Lightning hits the building. Every light on the floor dies. Red emergency lights. Down the hall, the <b>Pen 2 shutter</b> rolls up by itself, and wings start beating.<br>And whatever was on Dr. Pell\'s table is <b>not on the table anymore</b>.', 8); });
+    say('<b>BOOM.</b> Lightning hits the building. Every light on the floor dies. Red emergency lights. Down the hall, the <b>Pen 2 shutter</b> rolls up by itself. Something heavy drags itself out. <b>Two things</b> are breathing, but there is only one set of footsteps.<br>And whatever was on Dr. Pell\'s table is <b>not on the table anymore</b>.', 8); });
 }
 // ---------- navigation: a grid over the floor, rebuilt whenever a door opens or shuts ----------
 const NAV = { cs: .5, nx: 60, nz: 44, blk: null }; let navDirty = true;
@@ -581,29 +713,28 @@ const inPen = (x, z) => x < 9.8 && z > 10.4;
 const inPool = (x, z) => x > 20.8 && x < 29.2 && z > 15.4 && z < 21.8;
 const randPt = () => { if (navDirty) navBuild(); for (let k = 0; k < 40; k++) { const x = 1 + R() * 28, z = 1 + R() * 20, [i, j] = cellOf(x, z); if (!NAV.blk[i + j * NAV.nx] && !inPool(x, z)) return [x, z]; } return [15, 8]; };
 
-// ---------- the Moth Hound's brain ----------
-const MS = { x: 5, z: 17, y: 1.4, yaw: 0, state: 'pen', path: [], re: 0, mem: 0, hx: 0, hz: 0, flap: 0, dir: 0 };
+// ---------- the Light Eater's brain ----------
+const MS = { x: 5, z: 17, y: 1.4, yaw: 0, state: 'pen', path: [], re: 0, mem: 0, hx: 0, hz: 0, dir: 0 }, MSL = new THREE.Vector3();
 function updateMH(dt) {
-  const d = Math.hypot(P.x - MS.x, P.z - MS.z); MS.flap += dt * (MS.state === 'hunt' ? 26 : 16); let sp = 0;
-  if (MS.state === 'table') { MS.x = 17; MS.z = 15; MS.dir = Math.PI / 2; MH.g.position.set(17, 1.02 + (MS.wake ? Math.abs(Math.sin(T * 9)) * .1 : 0), 15); MH.g.rotation.set(0, Math.PI / 2, MS.wake ? Math.sin(T * 14) * .15 : 0); MH.wings.forEach(w => w.wg.rotation.z = w.sd * (MS.wake ? .4 + Math.sin(T * 20) * .6 : -.9)); MH.eyeM.emissiveIntensity = MS.wake ? 4 : 0; return; }
-  if (MS.state === 'pen' || MS.state === 'in') { const a = T * .7; const cx = 5 + Math.cos(a) * 1.2, cz = 17 + Math.sin(a) * 1.2; MS.x += (cx - MS.x) * Math.min(1, dt); MS.z += (cz - MS.z) * Math.min(1, dt); MS.dir = a + Math.PI / 2; sp = 1; }
+  const d = Math.hypot(P.x - MS.x, P.z - MS.z); let sp = 0;
+  const lamp = () => { MS.x += (5 - MS.x) * Math.min(1, dt * 1.5); MS.z += (18.7 - MS.z) * Math.min(1, dt * 1.5); MS.dir = Math.PI; MS.under = true; }; MS.under = false;   // sitting under the purple lamp, facing the door
+  if (MS.state === 'in') lamp();
+  else if (MS.state === 'pen') { const a = T * .4, cx = 5 + Math.cos(a) * 2, cz = 16.5 - Math.sin(a) * 2.4; MS.x += (cx - MS.x) * Math.min(1, dt); MS.z += (cz - MS.z) * Math.min(1, dt); MS.dir = Math.atan2(-Math.sin(a) * 2, -Math.cos(a) * 2.4); sp = 1; }
   else {
     const seesLight = torchOn && d < 16 && los(MS.x, MS.z, P.x, P.z), hears = P.noise > 0 && d < P.noise;
     if (seesLight || hears) { MS.mem = 3; MS.hx = P.x; MS.hz = P.z; }
     MS.mem -= dt;
     const hunting = MS.mem > 0 && (!F.lampOn || d < 6);
-    if (hunting) { if (MS.state !== 'hunt') sfx.chitter(panTo(MS.x, MS.z), .5); MS.state = 'hunt'; MS.re -= dt; if (MS.re <= 0) { MS.re = .4; MS.path = findPath(MS.x, MS.z, MS.hx, MS.hz); } sp = stepAlong(MS, 4.0, dt, .4); }
-    else if (F.lampOn) { if (MS.state !== 'lure') { MS.state = 'lure'; MS.path = findPath(MS.x, MS.z, 5, 17.5); } sp = stepAlong(MS, 3.0, dt, .4); if (inPen(MS.x, MS.z) && !MS.path.length) { const a = T * 1.3; MS.x += (5 + Math.cos(a) * .9 - MS.x) * Math.min(1, dt * 2); MS.z += (17.4 + Math.sin(a) * .9 - MS.z) * Math.min(1, dt * 2); MS.dir = a + Math.PI / 2; } }
+    if (hunting) { if (MS.state !== 'hunt') sfx.gulp(panTo(MS.x, MS.z), .7); MS.state = 'hunt'; MS.re -= dt; if (MS.re <= 0) { MS.re = .4; MS.path = findPath(MS.x, MS.z, MS.hx, MS.hz); } sp = stepAlong(MS, 4.0, dt, .4); }
+    else if (F.lampOn) { if (MS.state !== 'lure') { MS.state = 'lure'; MS.path = findPath(MS.x, MS.z, 5, 17.5); } sp = stepAlong(MS, 3.0, dt, .4); if (inPen(MS.x, MS.z) && !MS.path.length) lamp(); }
     else { if (MS.state !== 'wander' || !MS.path.length) { MS.state = 'wander'; const [x, z] = randPt(); MS.path = findPath(MS.x, MS.z, x, z); } sp = stepAlong(MS, 1.6, dt, .4); }
     if (d < 1.2 && !dead) catchPlayer('mh');
-    MS.buzz = (MS.buzz || 0) - dt; if (MS.buzz <= 0) { MS.buzz = MS.state === 'hunt' ? .25 : .6; sfx.flutter(panTo(MS.x, MS.z), Math.min(.4, (MS.state === 'hunt' ? 3 : 1.5) / Math.max(1, d))); }
+    MS.buzz = (MS.buzz || 0) - dt; if (MS.buzz <= 0) { MS.buzz = MS.state === 'hunt' ? 1.1 : 2.6 + R() * 2; sfx.wetBreath(panTo(MS.x, MS.z), Math.min(.4, 2.5 / Math.max(1, d))); }
   }
   MS.yaw += angD(MS.dir, MS.yaw) * Math.min(1, dt * 5);
-  MS.y = 1.35 + Math.sin(T * 3) * .12 + (MS.state === 'lure' && inPen(MS.x, MS.z) ? .7 : 0);
-  MH.g.position.set(MS.x, MS.y, MS.z); MH.g.rotation.y = MS.yaw; MH.body.rotation.x = Math.min(.3, sp * .05);
-  MH.wings.forEach(w => { w.wg.rotation.z = w.sd * (.25 + Math.sin(MS.flap + (w.fr > 0 ? 0 : .6)) * .7); });
-  MH.legs.forEach((l, i) => l.rotation.x = .6 + Math.sin(T * 4 + i) * .15);
-  MH.eyeM.emissiveIntensity = MS.state === 'hunt' ? 3.5 : 2;
+  const hunt = MS.state === 'hunt', sees = torchOn && d < 16; MS.spd = (MS.spd || 0) + (sp - (MS.spd || 0)) * Math.min(1, dt * 6);
+  const steps = MH.pose(dt, { x: MS.x * K, z: MS.z * K, yaw: MS.yaw, sp: MS.spd, gape: MS.under ? .8 : hunt ? (d < 3.5 ? 1 : .62) : .2, rear: MS.under ? 1 : 0, out: MS.under ? .75 : hunt ? Math.max(.25, Math.min(1, 1.5 - d * .15)) : 0, low: hunt ? .5 : 0, look: MS.under ? MSL.set(5 * K, H - .3, 17 * K) : sees || hunt ? MSL.set(P.x * K, P.eye - .15, P.z * K) : null, angry: hunt });
+  if (steps && d < 18) sfx.slap(panTo(MS.x, MS.z), Math.min(.5, (hunt ? 2.6 : 1.4) / Math.max(1, d)));
   $('red').style.opacity = MS.state === 'hunt' ? Math.max(0, .5 - d / 25) : 0;
 }
 // ---------- the Unfinished's brain: blind, hunts by sound, moves in jerks ----------
@@ -645,7 +776,7 @@ function updateUF(dt) {
 // ---------- doors and levers ----------
 function pullShutter() {
   shLever.rotation.x = -1; sfx.gate(panTo(5, 10)); shutter.userData.s.on = true; navDirty = true; anim(.5, k => shutter.position.y = 3.9 - k * 2.6);
-  if (inPen(MS.x, MS.z) && MS.state !== 'hunt') { F.mhIn = true; MS.state = 'in'; bestCP = Math.max(bestCP, 2); drawCRT(['!! MAIN CIRCUIT FAIL', 'PEN 1 .......... OK', 'PEN 2 .......... OK', 'POOL 1 ....... OPEN', 'FLOOR 10 ..... OPEN', 'BACKUP ON'], true); say('The shutter slams down. Behind it, wings beat against the metal... then settle. <b>The Moth Hound is penned.</b>', 4.5); updObj(); }
+  if (inPen(MS.x, MS.z) && MS.state !== 'hunt') { F.mhIn = true; MS.state = 'in'; bestCP = Math.max(bestCP, 2); drawCRT(['!! MAIN CIRCUIT FAIL', 'PEN 1 .......... OK', 'PEN 2 .......... OK', 'POOL 1 ....... OPEN', 'FLOOR 10 ..... OPEN', 'BACKUP ON'], true); say('The shutter slams down. Behind it, two sets of teeth scrape down the metal... then go quiet. <b>The Light Eater is penned.</b>', 4.5); updObj(); }
   else { say('The shutter slams down on an empty pen. It is still out there.', 3.5); later(4, () => { shLever.rotation.x = 0; shutter.userData.s.on = false; navDirty = true; anim(1, k => shutter.position.y = 1.3 + k * 2.6); }); }
 }
 function closeClamps() {
@@ -663,7 +794,7 @@ function resetCircuit() {
 function win() {
   if (won) return; won = true;
   fadeTo(() => endScreen('LEVEL 1 COMPLETE · FLOOR 9', 'Floor 10 called',
-    'Floor 9 is quiet again. The Moth Hound is asleep under its purple lamp. On the joining table, the Unfinished lies under the stopped machine, and it will never move again.<br><br>Nobody ever finds Dr. Pell. Only his glasses.<br><br>But floor 10 called the elevator, and nobody on floor 10 has ever called the night staff before.<br><br>Joseph Jack steps into the freight elevator. The doors close. The button for <b>10</b> is already lit.',
+    'Floor 9 is quiet again. The Light Eater lies under its purple lamp with all three mouths wide open, trying to swallow the light. On the joining table, the Unfinished lies under the stopped machine, and it will never move again.<br><br>Nobody ever finds Dr. Pell. Only his glasses.<br><br>But floor 10 called the elevator, and nobody on floor 10 has ever called the night staff before.<br><br>Joseph Jack steps into the freight elevator. The doors close. The button for <b>10</b> is already lit.',
     'Play Level 2 · Floor 10', () => location.href = 'floor10.html'));
 }
 function endScreen(pre, h, p, btn, fn) {
@@ -672,13 +803,13 @@ function endScreen(pre, h, p, btn, fn) {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 const DEATH = {
-  mh: ['The Moth Hound', 'It goes to <b>light</b>. Your flashlight is the brightest thing on a dark floor, and it can see it from anywhere. In the dark, it hunts by <b>sound</b>: walk or crouch, never run.<br><br>Turn on the <b>PEN LAMP</b> first. It will fly to that lamp instead of you... unless you shine your light in its face from up close.'],
+  mh: ['The Light Eater', 'Both heads are blind, but its skin can <b>feel light</b>. It lost its own, so it <b>swallows yours</b>. With no light, it hunts by <b>sound</b>: walk or crouch, never run.<br><br>Watch for a warm glow moving in the dark. Turn on the <b>PEN LAMP</b> first. It will crawl to that lamp instead of you... unless you shine your light on it from up close.<br><br>There is one more flashlight in its belly now. It still works.'],
   uf: ['The Unfinished', 'It is <b>blind</b>. It hunts by <b>sound</b> alone, and it hears you from much further away than you think. Running is the loudest thing you can do. Walk slowly, or crouch, and stand still when it is close. Your light means nothing to it.<br><br>It moves in <b>jerks</b>: frozen, then terribly fast. Never trust it when it is still.<br><br>It is <b>not finished</b>, and it knows. Switch on the <b>LAB MACHINE</b> and it will go back to the table on its own. Then close the <b>TABLE CLAMPS</b>.'],
-  bk: ['Every door opened', 'The backup power ran out, and every lock on floors 9 and 10 opened at once.<br><br>You have about <b>9 minutes</b> once the power fails. Pen the Moth Hound, pool the Two-Way, then reset the <b>MAIN CIRCUIT</b> in the control room.'],
+  bk: ['Every door opened', 'The backup power ran out, and every lock on floors 9 and 10 opened at once.<br><br>You have about <b>9 minutes</b> once the power fails. Pen the Light Eater, put the Unfinished back on its table, then reset the <b>MAIN CIRCUIT</b> in the control room.'],
 };
 function catchPlayer(who) {
   if (dead) return; dead = true; deadT = 0; killer = who; sfx.screech();
-  if (who === 'mh') { const dx = MS.x - P.x, dz = MS.z - P.z, L = Math.hypot(dx, dz) || 1; MS.x = P.x + dx / L * .9; MS.z = P.z + dz / L * .9; catchPlayer.yaw = Math.atan2(-dx, -dz); }
+  if (who === 'mh') { const dx = MS.x - P.x, dz = MS.z - P.z, L = Math.hypot(dx, dz) || 1; MS.x = P.x + dx / L * 1.12; MS.z = P.z + dz / L * 1.12; catchPlayer.yaw = Math.atan2(-dx, -dz); }
   else if (who === 'uf') { const dx = US.x - P.x, dz = US.z - P.z, L = Math.hypot(dx, dz) || 1; US.x = P.x + dx / L * 1.1; US.z = P.z + dz / L * 1.1; catchPlayer.yaw = Math.atan2(-dx, -dz); }
   else catchPlayer.yaw = P.yaw;
 }
@@ -1265,7 +1396,31 @@ function buildCut() {
   const can = new THREE.Group(); can.position.set(-.06, .016, -1.46); aly.add(can); can.visible = false; A(new THREE.CylinderGeometry(.042, .042, .03, 28), steel, 0, .015, 0, can); A(new THREE.CylinderGeometry(.0425, .0425, .02, 28, 1, true), M({ color: 0x2a62a8, roughness: .4 }), 0, .015, 0, can); A(new THREE.CylinderGeometry(.037, .037, .004, 24), M({ color: 0xd0a088, roughness: .9 }), 0, .03, 0, can);
   const joe3 = person({ tone: 0xb98566, stubble: .55, style: 'messy', kit: 'joe', tie: 0x2a4a6a, shirt: 0xb8c8d4 }); joe3.g.position.set(.62, 0, -.72); joe3.g.rotation.y = Math.PI + .42; joe3.up.position.y = .4; joe3.g.children[2].position.y = .4; joe3.legs.forEach((l, i) => { l.hip.position.y = .4; l.hip.rotation.x = i ? -.62 : -.5; l.kn.rotation.x = i ? 2.12 : 2; l.ft.rotation.x = .75; });   /* down on his knees */ aly.add(joe3.g);
   const walk = new THREE.CatmullRomCurve3([[.34, -.95], [.62, -1.35], [.6, -1.86], [.25, -2.04], [-.03, -1.9]].map(q => new THREE.Vector3(q[0], 0, q[1])));
-  return { cart, spyL, aly, rainL, cat, cat2, cat2Head: cHead2, can, catPose, joe3, walk, prac, heart, hScr, drawHeart, heartSet, dust, root, lab, nur, elv, key, pt, amb, joe, joe2, hand, tock, bed, phone, drawPhone, drawMon, get monM() { return screen.material; }, nurse, cribAt, req, photo, people, get panelM() { return panels[0].material; }, doors, glow, dir, gd, bubbles, drawNum, eDoor, get eLampM() { return eLamp.material; } };
+  // ----- set 5: the joining lab, two days before. Dr. Pell is making the Light Eater -----
+  const mak = G(); mak.position.x = 160; mak.visible = false;
+  B(-4.5, -4, 4.5, 4.5, -.1, 0, MAT.lino, mak, { cast: false }); B(-4.5, -4, 4.5, 4.5, 3, 3.1, MAT.ceil, mak, { cast: false }); B(-4.5, -4.1, 4.5, -4, 0, 3, MAT.wall96 || MAT.wallLab, mak); B(-4.6, -4, -4.5, 4.5, 0, 3, MAT.wall96 || MAT.wallLab, mak); B(4.5, -4, 4.6, 4.5, 0, 3, MAT.wall96 || MAT.wallLab, mak);
+  B(-.95, -2.3, .95, 1.1, .84, .9, steel, mak); B(-.98, -2.33, .98, 1.13, .8, .845, black, mak); for (const [x, z] of [[-.8, -2.1], [.8, -2.1], [-.8, .9], [.8, .9]]) B(x - .05, z - .05, x + .05, z + .05, 0, .8, steel, mak);
+  // the sewing machine over the table
+  B(-1.75, -1.3, -1.35, -.9, 0, 2.5, MAT.metal, mak); B(-1.75, -1.25, .35, -.95, 2.25, 2.5, MAT.metal, mak); A(new THREE.CylinderGeometry(.09, .07, .3, 20), steel, .2, 2.12, -1.1, mak); const needle = A(new THREE.CylinderGeometry(.012, .003, .6, 10), steel, .2, 1.75, -1.1, mak); for (let i = 0; i < 3; i++) A(new THREE.CylinderGeometry(.08, .08, .16, 18), black, -1.2 + i * .3, 2.58, -1.1, mak);
+  // the hanging lamp, a steel tray, two empty crates
+  const mlM = M({ color: 0x444444, emissive: 0xfff2d8, emissiveIntensity: 2.4, side: THREE.DoubleSide }); A(new THREE.CylinderGeometry(.14, .42, .22, 30, 1, true), MAT.dark, .3, 2.72, .5, mak); A(new THREE.CircleGeometry(.34, 28), mlM, .3, 2.63, .5, mak).rotation.x = Math.PI / 2;
+  B(1.75, -1.9, 2.35, -1.2, .82, .85, steel, mak); for (const [x, z] of [[1.8, -1.85], [2.3, -1.85], [1.8, -1.25], [2.3, -1.25]]) B(x - .015, z - .015, x + .015, z + .015, 0, .82, steel, mak); for (let i = 0; i < 5; i++) A(new THREE.CylinderGeometry(.006, .004, .28, 8), steel, 1.85 + i * .09, .86, -1.55, mak).rotation.x = Math.PI / 2;
+  for (const [x, w, t] of [[-3.4, 1.5, 'ALLIGATOR · 2 OF 2'], [3.3, 1.7, 'DEEP SEA · KEEP DARK']]) { B(x - w / 2, -3.7, x + w / 2, -2.8, 0, .95, MAT.wood, mak); pic(1.1, .26, textDraw([[t, 'bold 60px Courier New', '#1a1410']], { bg: '#cbb892' }), x, .55, -2.79, mak, { px: 640 }); }
+  // the straps
+  const belt = M({ color: 0x3a2a1c, roughness: .75 }); for (const [z, r] of [[-.72, .5], [-1.42, .3]]) { const b = A(new THREE.TorusGeometry(r, .03, 8, 40, Math.PI), belt, 0, .9, z, mak); b.scale.set(1, r > .4 ? 1.76 : 2.5, 2.2); }
+  // the mop bucket
+  const bkt = new THREE.Group(); bkt.position.set(-2.75, 0, 2.2); mak.add(bkt); A(new THREE.CylinderGeometry(.2, .155, .34, 30, 1, true), M({ color: 0xb89a20, roughness: .5, side: THREE.DoubleSide }), 0, .18, 0, bkt); A(new THREE.CircleGeometry(.175, 26), M({ color: 0x4a5040, roughness: .15 }), 0, .2, 0, bkt).rotation.x = -Math.PI / 2; A(new THREE.TorusGeometry(.2, .012, 8, 30), black, 0, .35, 0, bkt).rotation.x = Math.PI / 2; const mop = A(new THREE.CylinderGeometry(.014, .014, 1.5, 10), MAT.wood, -.2, .85, -.12, bkt); mop.rotation.z = .16;
+  // Dr. Pell, and Joseph in his night uniform
+  const pell = person({ coat: 0xe2e5e0, pants: 0x2a2e36, hair: 0x6a6258, tone: 0xc8a088, lip: '#96604f', old: 1, style: 'combed', shirt: 0x9aa68c, tie: 0x2a2a2a, face: { nose: 1.15, jaw: .9, cheek: 1.15 } }); pell.g.position.set(1.28, 0, -.35); pell.g.rotation.y = -Math.PI / 2 - .1; mak.add(pell.g);
+  [-1, 1].forEach(s => A(new THREE.TorusGeometry(.0215, .0028, 8, 26), black, s * .034, .158, .112, pell.head)); A(new THREE.CylinderGeometry(.0024, .0024, .03, 6), black, 0, .162, .116, pell.head).rotation.z = Math.PI / 2;
+  const joe4 = person({ tone: 0xb98566, stubble: .55, style: 'messy', hair: 0x1a100a, coat: 0x39465a, pants: 0x22262e, long: false }); mak.add(joe4.g);
+  const thr = A(new THREE.CylinderGeometry(.004, .004, 1, 5), black, 0, 0, 0, mak);
+  // being sick: thin drops that fall into the bucket
+  const sickM = new THREE.MeshPhysicalMaterial({ color: 0xa39a5c, roughness: .25, clearcoat: .8 }), sick = [...Array(60)].map((_, i) => { const m = A(new THREE.SphereGeometry(.006 + (i % 5) * .0022, 10, 8), sickM, 0, 0, 0, mak); m.visible = false; return { m, o: i / 60, x: (R() - .5) * .05, z: (R() - .5) * .05 }; });
+  // the real creature is borrowed from the level for this scene, and put back afterwards
+  const hold = new THREE.Group(); hold.position.y = .9; hold.scale.set(K, 1, K); mak.add(hold);
+  const borrow = () => { hold.add(MH.g); MH.belly.visible = MH.inside.visible = false; MH.st.first = true; }, giveBack = () => { if (MH.g.parent !== hold) return; WORLD.add(MH.g); MH.belly.visible = MH.inside.visible = true; Object.assign(MH.st, { first: true, gape: .2, rear: 0, out: 0, low: 0, grab: 0, ty: 0, tp: 0 }); };
+  return { mak, pell, joe4, needle, thr, sick, borrow, giveBack, cart, spyL, aly, rainL, cat, cat2, cat2Head: cHead2, can, catPose, joe3, walk, prac, heart, hScr, drawHeart, heartSet, dust, root, lab, nur, elv, key, pt, amb, joe, joe2, hand, tock, bed, phone, drawPhone, drawMon, get monM() { return screen.material; }, nurse, cribAt, req, photo, people, get panelM() { return panels[0].material; }, doors, glow, dir, gd, bubbles, drawNum, eDoor, get eLampM() { return eLamp.material; } };
 }
 
 // sounds for the cutscene
@@ -1282,9 +1437,9 @@ const csfx = {
 const TUNE = [523, 659, 784, 1047, 784, 659, 587, 698, 880, 698, 587, 494];
 // one shot = how long it lasts (d), setup (a), where the camera goes (cam), what happens (u), what is said (say)
 function cutShots() {
-  const c = CS, V = (x, y, z) => new THREE.Vector3(x, y, z), J = 'JOSEPH', D = 'THE DIRECTOR';
+  const c = CS, V = (x, y, z) => new THREE.Vector3(x, y, z), J = 'JOSEPH', D = 'THE DIRECTOR', PL = 'DR. PELL';
   const set = (k, ky, p, amb) => {
-    for (const s of ['lab', 'nur', 'elv', 'aly']) c[s].visible = s === k;
+    for (const s of ['lab', 'nur', 'elv', 'aly', 'mak']) c[s].visible = s === k;
     c.key.color.set(ky[0]); c.key.intensity = ky[1]; c.key.position.set(...ky[2]); c.key.target.position.set(...ky[3]); c.key.angle = ky[4] || .7;
     c.pt.forEach((l, i) => { const q = p[i]; l.color.set(q[0]); l.intensity = q[1]; l.position.set(...q[2]); }); c.amb.intensity = amb;
   };
@@ -1304,6 +1459,14 @@ function cutShots() {
   const close = () => { night(); c.joe.g.visible = false; c.key.intensity = ULTRA ? 6.5 : 11; c.key.position.set(.1, 1.95, -1.3); c.key.target.position.set(.95, .95, -2.4); c.key.angle = .6; };
   const ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   const toward = (o, p, v, r) => { o[p] += (v - o[p]) * Math.min(1, CUT.dt * r); };
+  const making = () => {
+    set('mak', [0xfff0d4, ULTRA ? 30 : 42, [161.3, 2.75, 3.5], [159.7, .95, .3], 1.2], [[0x5a8a70, 2.2, [157, 2.2, -2]], [0xff5a30, 1.4, [163.6, 2.2, -2.6]], [0x8fd8ff, .8, [160, 1.75, 1.15]]], .26);
+    c.borrow(); c.joe4.g.visible = true; c.sick.forEach(q => q.m.visible = false); c.joe4.walk(0, 0); c.joe4.up.rotation.x = 0; c.joe4.arms.forEach(a => { a.sh.rotation.x = -.06; a.el.rotation.x = -.2; }); if (c.joeUp == null) c.joeUp = c.joe4.up.position.y; CUT.uy = c.joe4.up.position.y = c.joeUp;
+    for (let i = 0; i < 40; i++) MH.pose(.05, { x: 0, z: 0, yaw: 0, sp: 0, gape: .04, rear: 0, low: 2.6, droop: .34 });
+  };
+  const beast = (o, light) => { MH.pose(CUT.dt, { x: 0, z: 0, yaw: 0, sp: 0, gape: .04, rear: 0, low: 2.6 - (o.rear || 0) * 4, droop: o.angry ? 0 : .34 - (o.gape || 0) * .5, ...o }); MH.bulbM.emissiveIntensity = light * 3; };
+  const sewing = t => { const q = (t * .62) % 1, u = q < .5 ? ease(q * 2) : ease(2 - q * 2), p = c.pell; p.up.rotation.x = .5 + u * -.06; p.head.rotation.x = .22; p.arms.forEach((a, i) => { a.sh.rotation.x = i ? -1.05 - u * .5 : -1.0; a.el.rotation.x = i ? -.35 - u * .5 : -.4; }); c.needle.position.y = 1.72 + Math.abs(Math.sin(t * 7)) * .16; p.g.updateMatrixWorld(true); const a = c.mak.worldToLocal(p.arms[1].el.localToWorld(V(0, -.36, 0))), b = V(.42, 1.36, -.45), d = b.clone().sub(a), L = d.length(); c.thr.position.copy(a).add(b).multiplyScalar(.5); c.thr.scale.set(1, L, 1); c.thr.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); if (q < CUT.sq) noise(.12, .05, 2400, 2, .3, 'bandpass'); CUT.sq = q; };
+  const sick = v => { noise(1.3, .3 * v, 520, 1.2, -.2, 'bandpass'); tone(105, .9, 'sawtooth', .07 * v, -.2, 0, 62); for (let i = 0; i < 9; i++) noise(.06, .22 * v, 700 + R() * 900, 1.6, -.2, 'bandpass', .35 + i * .1 + R() * .05); };
   const pulse = (gap, fn) => { if ((CUT.bp -= CUT.dt) <= 0) { CUT.bp = gap; fn(); } };
   const booms = v => { if (CUT.b.length && CUT.t > CUT.b[0]) { CUT.b.shift(); csfx.boom(v); CUT.shake = .9 * v; CUT.dim = .5; c.dust.userData.drop(); } };
   return [
@@ -1403,14 +1566,34 @@ function cutShots() {
       cam: [V(39.45, 1.55, 2.75), V(39.75, 1.2, 1.75), V(40.08, .95, .5), V(40.02, .88, .5)], fov: 44, music: 1,
       u: (k, t) => { const q = c.tock; c.drawMon(t); pulse(.43, csfx.beep); c.spyL.visible = t % 1 < .55; toward(q, 'turn', t < 5 ? 0 : t < 9 ? .55 : t < 13 ? -.55 : 0, 2); toward(q, 'ear', t > 4.6 ? .95 : .5, 3); toward(q, 'look', t > 13 ? -.2 : 0, 2); toward(q, 'wag', t > 12.6 ? .7 : 0, 2); c.gd[0].up.rotation.z = Math.sin(t * .8) * .01; },
       say: [[.8, 6.4, 0, 'Tock still belongs to Halvern. They watch him every second, and they only use him in hospitals.'], [7, 12, 0, 'They ranked him a 2. They don\'t believe he is as good as the others.'], [12.6, 17.4, 0, 'They are wrong. He listens to every single baby, all night long.']] },
-    { d: 34, a: () => { set('elv', [0xffe6b4, 20, [80, 2.62, .1], [80, 0, -.3], 1.2], [[0xff7a20, .9, [80, 2.3, -1.2]], [0xffe0b0, 1.2, [80, 2.2, 1.1]], [0x3a6a50, 1.2, [80, 1.8, -4]]], .12); CUT.n = 1; c.drawNum(1); c.joe2.arms.forEach(a => { a.sh.rotation.x = .05; a.el.rotation.x = -.15; }); CUT.title2 = ['MARCH 14, 2017 · 2:08 AM', 'Nine days later']; CUT.b = [31.6]; },
+    { d: 17.5, a: () => { making(); c.joe4.g.position.set(-1.95, 0, 1.75); c.joe4.g.rotation.y = 2.3; CUT.title2 = ['MARCH 12, 2017 · 2:20 AM', 'Two days before']; }, cam: [V(157.0, 1.95, 4.1), V(157.5, 1.75, 3.55), V(160.1, 1.05, -.2), V(160.1, 1.1, -.2)], fov: 50,
+      u: (k, t) => { sewing(t); beast({ gape: .04 }, .5); c.joe4.up.rotation.x = .04 + Math.sin(t * 1.3) * .01; },
+      say: [[.8, 5, 0, 'I said yes to the night shift. This was my first night.'], [5.8, 11.4, 0, 'Nobody tells you what they do on floor 9. They take animals, and they sew them into one.'], [12, 16.8, PL, 'Come closer, Mr. Jack. It is only sewing.']] },
+    { d: 21, a: () => { making(); c.joe4.g.visible = false; CUT.op = 0; CUT.b = []; }, cam: [V(160.75, 1.75, 3.25), V(160.2, 1.6, 2.75), V(159.95, 1.3, .6), V(160, 1.3, .6)], fov: 46,
+      u: (k, t) => {
+        sewing(t); const on = t < 9.6 ? 1 : t < 10.8 ? (Math.sin(t * 41) * Math.sin(t * 13) > -.1 ? .8 : .05) : 0, w = t > 13.6; if (w && !CUT.op) { CUT.op = 1; sfx.gulp(0, .9); CUT.shake = .7; CUT.dim = .5; } if (t > 10.8 && !CUT.lo) { CUT.lo = 1; tone(300, 1.1, 'sine', .05, 0, 0, 70); }
+        beast(w ? { gape: .95, out: 1, rear: .16, angry: true } : { gape: t > 11.6 ? .12 : .04, out: t > 12.6 ? .2 : 0 }, on); c.pt[2].intensity = 1.7 * on; c.pt[2].position.set(160, 1.75, 1.15); c.pt[2].color.set(0x8fd8ff); if (t > 13.8) pulse(1.7, () => sfx.wetBreath(0, .3));
+      },
+      say: [[.8, 5, 0, 'Two alligators, and an anglerfish from the bottom of the sea.'], [5.8, 11.4, 0, 'The fish still had its light. Then Dr. Pell pulled the last stitch tight, and the light went out.'], [14.6, 20, 0, 'And its chest opened. There was another mouth in there.']] },
+    { d: 23, a: () => { making(); c.joe4.g.position.set(-1.9, 0, 1.75); c.pt[2].position.set(156.6, 2.1, 3.9); c.pt[2].color.set(0xffe0c0); c.pt[2].intensity = ULTRA ? 3 : 5; }, cam: [V(158.75, 1.5, 3.75), V(158.95, 1.35, 4.0), V(157.95, 1.35, 1.9), V(157.6, .95, 2.1)], fov: 48,
+      u: (k, t) => {
+        sewing(t); beast({ gape: .5 + Math.sin(t * 2) * .2, out: .8, rear: .1, angry: false }, 0);
+        const j = c.joe4, turn = ease((t - 3.2) / 1.1), bend = ease((t - 3.9) / .8), h1 = t > 5 && t < 7.3, h2 = t > 8.7 && t < 10.5, up = ease((t - 12.2) / 2.2), heave = h1 || h2 ? Math.abs(Math.sin((t - 5) * 5.2)) * .1 : 0, step = t > 3.2 && t < 4.4;
+        j.g.position.set(-1.9 - turn * .43, 0, 1.75 + turn * .18); j.g.rotation.y = 2.3 - turn * 3.35; j.walk(t * 9, step ? .4 : 0); if (!step && turn > 0) j.legs.forEach((l, i) => { l.hip.rotation.x = -.28 * bend * (1 - up * .8); l.kn.rotation.x = .5 * bend * (1 - up * .8); l.ft.rotation.x = -.2 * bend * (1 - up * .8); });
+        j.up.rotation.x = -.06 * Math.min(1, t / 2) * (1 - bend) + bend * (1.12 - up * .62) + heave; j.up.position.y = CUT.uy - bend * .035 * (1 - up); j.head.rotation.x = bend * .1 + heave * 1.5 - up * .1;
+        const cover = ease((t - 1.4) / .6) * (1 - bend); j.arms.forEach((a, i) => { const s = i ? 1 : -1; a.sh.rotation.x = i ? -cover * 1.365 - bend * (1.15 - up * .75) : -bend * (1.15 - up * .75); a.el.rotation.x = i ? -cover * 2.085 - bend * .35 : -bend * .35; a.sh.rotation.z = s * .1 - (i ? cover * .589 : 0); a.sh.rotation.y = i ? -cover * .488 : 0; });
+        if (h1 && !CUT.r1) { CUT.r1 = 1; sick(1); } if (h2 && !CUT.r2) { CUT.r2 = 1; sick(.7); } if (t > 1.5 && !CUT.r0) { CUT.r0 = 1; noise(.35, .16, 420, 2, 0, 'bandpass'); tone(120, .3, 'sawtooth', .04, 0, 0, 85); } if (t > 11.4) pulse(1.5, () => noise(.6, .07, 900, .7, 0, 'bandpass'));
+        j.g.updateMatrixWorld(true); const m0 = j.head.localToWorld(V(0, .1, .1)); c.mak.worldToLocal(m0); c.sick.forEach(({ m, o, x, z }) => { const q = ((t * 2.3 + o) % 1), go = (h1 && t - q / 2.3 > 5.02) || (h2 && t - q / 2.3 > 8.72); m.visible = go; if (go) { const y = m0.y - q * q * (m0.y - .2); m.position.set(m0.x + (-2.75 - m0.x) * q + x * q, y, m0.z + (2.2 - m0.z) * q + z * q); m.scale.set(1, 2.5 + q * 7, 1); } });
+      },
+      say: [[12.4, 16, PL, 'Everybody does that on the first night.'], [16.8, 22.2, 0, 'He never even looked up from his sewing.']] },
+    { d: 34, a: () => { set('elv', [0xffe6b4, 20, [80, 2.62, .1], [80, 0, -.3], 1.2], [[0xff7a20, .9, [80, 2.3, -1.2]], [0xffe0b0, 1.2, [80, 2.2, 1.1]], [0x3a6a50, 1.2, [80, 1.8, -4]]], .12); CUT.n = 1; c.drawNum(1); c.joe2.arms.forEach(a => { a.sh.rotation.x = .05; a.el.rotation.x = -.15; }); CUT.title2 = ['MARCH 14, 2017 · 2:08 AM', 'Two days later']; CUT.b = [31.6]; },
       cam: [V(80.75, 1.5, 1.35), V(80.3, 1.75, .95), V(79.9, 1.5, -1.6), V(80, 1.75, -1.6)], fov: 56,
       u: (k, t) => {
         const n = Math.min(9, 1 + Math.floor(Math.max(0, t - 1) / 3.05)); if (n !== CUT.n) { CUT.n = n; c.drawNum(n); sfx.click(); } if (n < 9) CUT.shake = Math.max(CUT.shake, .07); pulse(1.9, () => { if (t < 26) noise(2.2, .1, 90, .6, 0, 'lowpass'); });
         const fl = R() < .04 ? .35 : 1; c.key.intensity = 20 * fl; c.eLampM.emissiveIntensity = 1.6 * fl; c.joe2.up.rotation.z = Math.sin(t * .8) * .012; toward(c.joe2.head.rotation, 'x', t > 6 && t < 26 ? -.22 : 0, 2);
         if (t > 27.5 && !CUT.dg) { CUT.dg = 1; sfx.ding(0); } if (t > 28.6) { const o = ease((t - 28.6) / 2); c.eDoor[0].position.x = -o * 1.35; c.eDoor[1].position.x = o * 1.35; } booms(.7);
       },
-      say: [[1.2, 5.8, 0, 'I could have quit that day. I almost did.'], [6.6, 13.6, 0, 'But if I quit, they will never let me near Tock again.'], [14.4, 20.6, 0, 'So I said yes to the night shift. At least I am still in the same building.'], [21.4, 27, 0, 'And I want to know whose heart that was.'], [29.4, 33, 0, 'Floor 9. Here we go.']] },
+      say: [[1.2, 5.8, 0, 'I wanted to quit that night. I almost did.'], [6.6, 13.6, 0, 'But if I quit, they will never let me near Tock again.'], [14.4, 20.6, 0, 'So I came back. At least I am still in the same building as him.'], [21.4, 27, 0, 'And I want to know whose heart that was.'], [29.4, 33, 0, 'Floor 9. Here we go.']] },
   ];
 }
 function startCut(done) {
@@ -1426,7 +1609,7 @@ function nextShot() {
 function endCut() {
   if (!CUT) return; const { done, fog } = CUT; CUT = null;
   $('cutBlack').style.transition = 'none'; $('cutBlack').style.opacity = 1; $('cutCap').style.opacity = $('cutTitle').style.opacity = 0; $('cutSkip').style.display = 'none';
-  CS.root.visible = false; THREE.Object3D.prototype.remove.call(CS.root.parent, CS.root); CS.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  CS.giveBack(); CS.root.visible = false; THREE.Object3D.prototype.remove.call(CS.root.parent, CS.root); CS.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   if (composer && composer.dust) composer.dust.visible = true;
   WORLD.visible = true; scene.fog.density = fog; camera.fov = 72; camera.updateProjectionMatrix(); document.body.classList.remove('cut'); done();
   setTimeout(() => { $('cutBlack').style.transition = 'opacity 1.6s'; $('cutBlack').style.opacity = 0; setTimeout(() => $('cut').style.display = 'none', 1700); }, 350);
@@ -1435,7 +1618,7 @@ function cutFrame(dt) {
   const s = CUT.shots[CUT.i], c = CS; CUT.dt = dt; CUT.t += dt; const t = CUT.t, k = Math.min(1, t / s.d), e = k * k * (3 - 2 * k);
   if (t >= s.d) { nextShot(); return; }
   if (s.u) s.u(k, t);
-  { const w = (s.say || []).find(l => t >= l[0] + .1 && t < l[1] - .5); c.people.forEach(p => { if (p.g.visible) p.live(T, !!w && (w[2] === 'JOSEPH' ? p === c.joe : w[2] ? p === c.dir : false)); }); }   // they blink, and their mouths move when they talk
+  { const w = (s.say || []).find(l => t >= l[0] + .1 && t < l[1] - .5); c.people.forEach(p => { if (p.g.visible) p.live(T, !!w && (w[2] === 'JOSEPH' ? p === c.joe || p === c.joe4 : w[2] === 'DR. PELL' ? p === c.pell : w[2] ? p === c.dir : false)); }); }   // they blink, and their mouths move when they talk
   if (composer && composer.dust) composer.dust.visible = c.lab.visible;   // Ultra's floating dust looks like squares up close
   if (c.cart.visible && c.nur.visible) c.tock.pose(T);
   if (c.lab.visible) { c.dust.userData.fall(dt); c.tock.pose(T); c.bubbles.forEach((b, i) => { b.position.y += dt * (.12 + (i % 4) * .05); if (b.position.y > 2.1) b.position.y = .4; }); }
@@ -1496,8 +1679,8 @@ function frame(dt) {
   }
   if (dead) {
     deadT += dt;
-    P.yaw += angD(catchPlayer.yaw, P.yaw) * Math.min(1, dt * 10); P.pitch += ((killer === 'uf' ? .05 : .2) - P.pitch) * Math.min(1, dt * 6);
-    if (killer === 'mh') { MH.g.position.set(MS.x, 1.5, MS.z); MH.g.rotation.y = Math.atan2(P.x - MS.x, P.z - MS.z); MH.wings.forEach(w => w.wg.rotation.z = w.sd * (.25 + Math.sin(T * 30) * .8)); }
+    P.yaw += angD(catchPlayer.yaw, P.yaw) * Math.min(1, dt * 10); P.pitch += ((killer === 'uf' ? .05 : killer === 'mh' ? -.12 : .2) - P.pitch) * Math.min(1, dt * 6);
+    if (killer === 'mh') MH.pose(dt, { x: MS.x * K, z: MS.z * K, yaw: Math.atan2(P.x - MS.x, P.z - MS.z), sp: 0, gape: Math.min(1.25, .5 + deadT * 2.2), rear: Math.min(.9, .3 + deadT), grab: 1, out: Math.min(1.25, deadT * 2.2), look: MSL.copy(camera.position), angry: true });   // the last thing you see
     if (killer === 'uf') { UF.g.position.set(US.x, 0, US.z); UF.g.rotation.y = Math.atan2(P.x - US.x, P.z - US.z); UF.chest.rotation.x = .15; UF.jaw.rotation.x = 1.5; UF.head.rotation.set(0, 0, Math.sin(T * 20) * .2); UF.arms.forEach(a0 => a0.sh.rotation.x = -1.4); }
     if (deadT > .9 && !catchPlayer.f) { catchPlayer.f = 1; $('fade').style.transition = 'opacity .25s'; $('fade').style.opacity = 1; }
     if (deadT > 1.6 && !catchPlayer.s) {
