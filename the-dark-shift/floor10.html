@@ -257,9 +257,9 @@ const brLever = new THREE.Group(); brLever.position.set(15, 1.2, 17.86); scene.a
 box(13.2, .02, 16.8, .14, 0, 2.7, MAT.metal, false); box(14.97, .1, 15.03, .16, 0, 2.7, MAT.dark, false);
 const callLit = mesh(new THREE.BoxGeometry(.12, .2, .03), M({ color: 0x221100, emissive: 0xffa020, emissiveIntensity: 1.4 }), 17.3, 1.3, .14);
 sign(4, .6, textDraw([['FLOOR 10', 'bold 80px Courier New', '#d8e4ea'], ['NO ENTRY WITHOUT THE DIRECTOR', 'bold 34px Courier New', '#ff8a7a']], { bg: '#101418', border: '#6a7478' }), 15, 2.3, 3.88, Math.PI, 0, 1024);
-// cell 10-3: an empty room, a sliding door, and its lever out in the hall
+// cell 10-2: an empty room, a sliding door, and its lever out in the hall
 const cellDoor = box(3.92, 12, 4.08, 14, 0, 2.6, M({ color: 0x5a6266, roughness: .4, metalness: .7 })); cellDoor.userData.s.on = false; const DOOR_SHUT = 13, DOOR_OPEN = 10.9; cellDoor.position.z = DOOR_OPEN;
-sign(1.6, .3, textDraw([['ROOM 10-3', 'bold 52px Courier New', '#d8e4ea']], { bg: '#1a2024' }), 4.12, 2.85, 13, Math.PI / 2, 0, 512);
+sign(1.6, .3, textDraw([['ROOM 10-2', 'bold 52px Courier New', '#d8e4ea']], { bg: '#1a2024' }), 4.12, 2.85, 13, Math.PI / 2, 0, 512);
 sign(.8, .2, textDraw([['CELL DOOR', 'bold 44px Courier New', '#fff']], { bg: '#222' }), 4.14, 1.75, 11.2, Math.PI / 2, 0, 256);
 const cLever = new THREE.Group(); cLever.position.set(4.14, 1.35, 11.2); cLever.rotation.y = Math.PI / 2; scene.add(cLever); mesh(new THREE.CylinderGeometry(.025, .025, .34, 10), MAT.metal, 0, .17, 0, cLever); mesh(new THREE.SphereGeometry(.05, 12, 10), MAT.red, 0, .34, 0, cLever);
 for (let i = 0; i < 5; i++) mesh(new THREE.BoxGeometry(.3, .02, .9), M({ color: 0x2a2e30, roughness: 1 }), .8 + i * .6, .01, 13);   // scratch marks... no: a mat of bare floor plates
@@ -346,7 +346,7 @@ torch.position.set(.12, -.1, 0); torch.castShadow = true; torch.shadow.mapSize.s
 camera.add(torch); const torchT = new THREE.Object3D(); torchT.position.set(.05, -.1, -3); camera.add(torchT); torch.target = torchT;
 const TORCH_I = 46; let torchOn = false;
 
-// ---------- THE CRADLE (D-10.2): brand new, and already enormous ----------
+// ---------- THE CRADLE (D-10.1): brand new, and already enormous ----------
 const CR = (() => {
   const g = new THREE.Group(); g.position.set(RC.x, 0, RC.z); scene.add(g);
   const fleshT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#d8d2c8'; c.fillRect(0, 0, w, h); for (let i = 0; i < 30; i++) { const x = R() * w, y = R() * h, r = 10 + R() * 40, gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(180,160,170,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2); } c.strokeStyle = 'rgba(120,120,150,.4)'; for (let i = 0; i < 40; i++) { c.lineWidth = 1; c.beginPath(); let x = R() * w, y = R() * h; c.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (R() - .5) * 30; y += (R() - .5) * 30; c.lineTo(x, y); } c.stroke(); } });
@@ -398,7 +398,7 @@ const CR = (() => {
 })();
 unstretch(CR.g);
 
-// ---------- THE SLEEPWALKER (D-10.3): too tall, too thin, no face ----------
+// ---------- THE SLEEPWALKER (D-10.2): too tall, too thin, no face ----------
 function buildSleepwalker() {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const skT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#a9b2b8'; c.fillRect(0, 0, w, h); for (let i = 0; i < 4000; i++) { c.fillStyle = `rgba(${R() < .5 ? '60,66,78' : '230,236,240'},${R() * .12})`; c.fillRect(R() * w, R() * h, 1 + R() * 2, 1 + R() * 2); } c.strokeStyle = 'rgba(80,90,120,.35)'; for (let i = 0; i < 30; i++) { c.lineWidth = .8; c.beginPath(); let x = R() * w, y = R() * h; c.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (R() - .5) * 26; y += R() * 26; c.lineTo(x, y); } c.stroke(); } });
@@ -422,7 +422,7 @@ function buildSleepwalker() {
   return { g, body, torso, head, legs, arms };
 }
 const SW = buildSleepwalker(); scene.add(SW.g); unstretch(SW.g);
-// the second child (the Copycat): small, pale, and not finished being anything yet
+// the first child: small, pale, and not finished being anything yet
 const CHILD = (() => { const g = new THREE.Group(), m = M({ color: 0xe8e4dc, roughness: .35, emissive: 0x1a2028, emissiveIntensity: .3 }); const P3 = (geo, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
   P3(new THREE.CapsuleGeometry(.12, .35, 8, 14), 0, .45, 0); P3(new THREE.SphereGeometry(.12, 16, 12), 0, .85, 0).scale.set(.9, 1.1, .95); [-1, 1].forEach(sd => { P3(new THREE.CapsuleGeometry(.035, .4, 6, 8), sd * .16, .45, 0); P3(new THREE.CapsuleGeometry(.04, .35, 6, 8), sd * .07, .05, 0); });
   g.visible = false; scene.add(g); unstretch(g); return g; })();
@@ -514,8 +514,8 @@ function updObj() {
   else if (!F.gen && !F.fused && F.fuses < 3) t = 'Find 3 FUSES for the generator (' + F.fuses + ' of 3). ' + (F.note ? 'Look in RECORDS, the COLD ROOM, the PUMP ROOM, and the CAGES.' : 'There may be a note in the GENERATOR room.');
   else if (!F.gen && !F.fused) t = 'Put the 3 FUSES in the box in the GENERATOR room.';
   else if (!F.gen) t = 'Pull the STARTER CORD on the generator (' + F.pulls + ' of 3).';
-  else if (!F.swIn) t = 'Lead the Sleepwalker back into Room 10-3. Crouch, crawl out the HATCH at the back, then run round and pull the CELL DOOR lever.';
-  else if (!F.locked) t = F.key ? 'Lock Room 10-3 with the IRON KEY before the door loses power!' : 'The door is only held shut by power. Get the IRON KEY from the desk in the CAGES, and lock it!';
+  else if (!F.swIn) t = 'Lead the Sleepwalker back into Room 10-2. Crouch, crawl out the HATCH at the back, then run round and pull the CELL DOOR lever.';
+  else if (!F.locked) t = F.key ? 'Lock Room 10-2 with the IRON KEY before the door loses power!' : 'The door is only held shut by power. Get the IRON KEY from the desk in the CAGES, and lock it!';
   else if (!F.breaker) t = 'Reset the FLOOR 10 BREAKER in the round room, on the far side of the pool. WALK.';
   else t = '...';
   $('obj').textContent = t;
@@ -531,11 +531,11 @@ function closePaper() { if (!overlay) return; $('paper').style.display = 'none';
 $('paper').onclick = closePaper;
 function fadeTo(fn, hold = 700) { $('fade').style.opacity = 1; setTimeout(() => { fn(); setTimeout(() => $('fade').style.opacity = 0, hold); }, 750); }
 const PAPERS = {
-  proto: `<h2>FLOOR 10 · NIGHT RULES</h2>1. Do not go in the water. Not for any reason.<br>2. If the heartbeat speeds up, leave the round room. <b>Walk. Do not run.</b><br>3. Her arms reach a long way from the pool. If one is lying across the floor, she is asleep. Step over it. <b>Walk. Do not run.</b><br>4. Its children are not your children. Do not name them.<br>5. <b>It knows the elevators.</b><br><br><b>ROOM 10-3 · D-10.3 · "THE SLEEPWALKER"</b> &nbsp;<span class="stamp r">STRENGTH 10</span><br>Her first child. Very tall. No face. <b>It only moves in the dark.</b> In the light it cannot move at all.<br>A flashlight held right on it will stop it, even in the dark. Only while you keep it there.<br>In the dark halls it finds you by <b>sound</b>.<br>If it gets out: lead it back into 10-3. The <b>HATCH</b> at the back is too small for it. Crawl out, and pull the <b>CELL DOOR</b>.<br><b>The door needs power.</b> If the power is out, start the generator in the EAST WING.<span class="hand">Then reset the floor 10 breaker, and the lights will hold. — Director</span>`,
-  desk: `<h2>DIRECTOR'S DESK · LOGBOOK · D-10</h2>D-10.2 &nbsp;THE CRADLE. Strength: <span style="text-decoration:line-through">11</span> 11<br>D-10.3 &nbsp;THE SLEEPWALKER. <b>Her first child.</b> Grew in the water for 6 days. Climbed out on its own.<br>D-10.1 &nbsp;Her second child. <b>Still in the water.</b> Name: <i>(left blank)</i><br><br><span class="hand">She made the Sleepwalker without being asked. Nobody told her what to make. And tonight the water is moving again. I think the second one is almost ready.<br><br>Left my coat in the OBSERVATION room again, with my keycard in the pocket. I am not walking down the SOUTH HALL to get it. Not with the lights out down there.</span>`,
+  proto: `<h2>FLOOR 10 · NIGHT RULES</h2>1. Do not go in the water. Not for any reason.<br>2. If the heartbeat speeds up, leave the round room. <b>Walk. Do not run.</b><br>3. Her arms reach a long way from the pool. If one is lying across the floor, she is asleep. Step over it. <b>Walk. Do not run.</b><br>4. Its children are not your children. Do not name them.<br>5. <b>It knows the elevators.</b><br><br><b>ROOM 10-2 · D-10.2 · "THE SLEEPWALKER"</b> &nbsp;<span class="stamp r">STRENGTH 10</span><br>Her first child. Very tall. No face. <b>It only moves in the dark.</b> In the light it cannot move at all.<br>A flashlight held right on it will stop it, even in the dark. Only while you keep it there.<br>In the dark halls it finds you by <b>sound</b>.<br>If it gets out: lead it back into 10-2. The <b>HATCH</b> at the back is too small for it. Crawl out, and pull the <b>CELL DOOR</b>.<br><b>The door needs power.</b> If the power is out, start the generator in the EAST WING.<span class="hand">Then reset the floor 10 breaker, and the lights will hold. — Director</span>`,
+  desk: `<h2>DIRECTOR'S DESK · LOGBOOK · D-10</h2>D-10.1 &nbsp;THE CRADLE. Strength: <span style="text-decoration:line-through">11</span> 11<br>D-10.2 &nbsp;THE SLEEPWALKER. <b>Her first child.</b> Grew in the water for 6 days. Climbed out on its own.<br>D-10.3 &nbsp;Her second child. <b>Still in the water.</b> Name: <i>(left blank)</i><br><br><span class="hand">She made the Sleepwalker without being asked. Nobody told her what to make. And tonight the water is moving again. I think the second one is almost ready.<br><br>Left my coat in the OBSERVATION room again, with my keycard in the pocket. I am not walking down the SOUTH HALL to get it. Not with the lights out down there.</span>`,
   gen: `<h2>GENERATOR · HOW TO START IT</h2>1. Put in <b>3 fuses</b>.<br>2. Pull the starter cord. It takes three good pulls.<br>3. It is <b>very loud</b>. Do not start it if anything is out.<br><span class="hand">Who keeps taking the spare fuses?? I have found them in RECORDS, in the COLD ROOM, in the PUMP ROOM, and in the CAGES. Put them BACK.</span>`,
   cold: `<h2>COLD ROOM · 2010 TO 2016</h2>Everything we made in the first six years is in these drawers. None of them lived longer than a week.<br><br>2012: 3 days. 2014: 6 days.<br><br><span class="hand">Somebody keeps leaving flowers on drawer 14. Please stop. We are not supposed to be sad about them.</span>`,
-  cage: `<h2>CAGES · ORDER FORM</h2>Five cages, delivered. She has one child so far, and a second one is growing. The Director says to order ten more.<br><br>The new cages all lock with <b>power</b>. It is faster, and nobody has to get close.<br><span class="hand">I am keeping the old IRON KEY for Room 10-3 in this desk anyway. What happens if the power ever goes out?</span>`,
+  cage: `<h2>CAGES · ORDER FORM</h2>Five cages, delivered. She has one child so far, and a second one is growing. The Director says to order ten more.<br><br>The new cages all lock with <b>power</b>. It is faster, and nobody has to get close.<br><span class="hand">I am keeping the old IRON KEY for Room 10-2 in this desk anyway. What happens if the power ever goes out?</span>`,
 };
 const anims = [];
 function anim(dur, fn, done) { anims.push({ t: 0, dur, fn, done }); }
@@ -690,7 +690,7 @@ function endingScene() {
 function win() {
   if (won) return; won = true;
   fadeTo(() => endScreen('THE DARK SHIFT · THE END', 'Joseph quits',
-    'Joseph Jack rode the freight elevator down at 4:40 AM, walked out the front doors of the Halvern Institute into the rain, and never went back. He quit because of what he saw that night, and because in three months his wife was going to have their first baby. He was not going to bring that place home to his son.<br><br>His resignation letter was one line long. It said only: <i>"Damn this company, and all of the terror it creates."</i><br><br>He never told anyone what he saw. Not his wife. Not his son, <b>Theodore</b>, born that June.<br><br>In the floor 10 logbook, the next morning, someone wrote one name next to the blank entry for D-10.1: <b>the Copycat</b>. Someone else scratched out the name of D-10.3.<br><br>Forty-seven years later, in 2064, his grandson <b>Theo</b> would walk in through those same front doors.',
+    'Joseph Jack rode the freight elevator down at 4:40 AM, walked out the front doors of the Halvern Institute into the rain, and never went back. He quit because of what he saw that night, and because in three months his wife was going to have their first baby. He was not going to bring that place home to his son.<br><br>His resignation letter was one line long. It said only: <i>"Damn this company, and all of the terror it creates."</i><br><br>He never told anyone what he saw. Not his wife. Not his son, <b>Theodore</b>, born that June.<br><br>In the floor 10 logbook, the next morning, someone wrote one name next to the blank entry for D-10.3: <b>the Copycat</b>. Someone else scratched out the name of D-10.2.<br><br>Forty-seven years later, in 2064, his grandson <b>Theo</b> would walk in through those same front doors.',
     'Play again from Level 1', () => location.href = 'index.html'));
 }
 function endScreen(pre, h, p, btn, fn) {
@@ -699,7 +699,7 @@ function endScreen(pre, h, p, btn, fn) {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 const DEATH = {
-  sw: ['The Sleepwalker', 'It can <b>only move in the dark</b>. While the lights are on, it cannot move at all. Every flicker is a step closer.<br><br>The south hall and the east wing have <b>no lights</b> until the generator runs. In there it can move all the time, and it finds you by <b>sound</b>: walk or crouch, and only run when you have to.<br><br>Keep your <b>flashlight right on it</b> and it stays frozen, even in the dark. You can even walk right past it. But the battery runs down, so switch the light off when you do not need it.<br><br>Lead it into Room 10-3, <b>crouch</b> and crawl out the small <b>HATCH</b> at the back (it is far too tall to follow), and pull the <b>CELL DOOR</b> lever out in the hall.'],
+  sw: ['The Sleepwalker', 'It can <b>only move in the dark</b>. While the lights are on, it cannot move at all. Every flicker is a step closer.<br><br>The south hall and the east wing have <b>no lights</b> until the generator runs. In there it can move all the time, and it finds you by <b>sound</b>: walk or crouch, and only run when you have to.<br><br>Keep your <b>flashlight right on it</b> and it stays frozen, even in the dark. You can even walk right past it. But the battery runs down, so switch the light off when you do not need it.<br><br>Lead it into Room 10-2, <b>crouch</b> and crawl out the small <b>HATCH</b> at the back (it is far too tall to follow), and pull the <b>CELL DOOR</b> lever out in the hall.'],
   cradle: ['Into the water', 'Her arms are awake now, and they feel you <b>run</b>.<br><br>The first time, she lets you go. The second time, she does not.<br><br><b>Walk</b> round the pool. Do not run, not even at the end.'],
 };
 function catchPlayer(who) {
@@ -713,7 +713,7 @@ const things = [];
 const thing = (x, y, z, label, act, on = () => true, r = 2.3) => { const t = { x, y, z, label, act, on, r }; things.push(t); return t; };
 thing(15, 1.3, .2, () => F.breaker ? 'Freight elevator' : 'Freight elevator', () => say(F.locked ? 'Not yet. The lights up here are still failing.' : 'The doors will not open. The floor 10 lockdown is still on.', 3));
 thing(17.3, 1.3, .2, 'The call button', () => say('The call button is still lit. It is <b>wet</b>. And very cold.', 3.5));
-thing(14.2, 1.4, 7.6, 'Floor 10 night rules', () => paper(PAPERS.proto, () => { if (!F.proto) { F.proto = true; SS.state = 'hunt'; bestCP = Math.max(bestCP, 1); saveRun(); updObj(); say('The lights flicker. When they come back on, Room 10-3 is <b>empty</b>, and something very tall is standing in the hall, <b>closer than it was</b>.', 6); } }), () => F.saw);
+thing(14.2, 1.4, 7.6, 'Floor 10 night rules', () => paper(PAPERS.proto, () => { if (!F.proto) { F.proto = true; SS.state = 'hunt'; bestCP = Math.max(bestCP, 1); saveRun(); updObj(); say('The lights flicker. When they come back on, Room 10-2 is <b>empty</b>, and something very tall is standing in the hall, <b>closer than it was</b>.', 6); } }), () => F.saw);
 thing(12.85, .9, 24, "The Director's logbook", () => paper(PAPERS.desk, () => { if (F.proto) { F.log = true; updObj(); } }));
 thing(4.14, 1.4, 11.2, 'Pull the CELL DOOR lever', pullCell, () => F.proto && !F.swIn && !cellDoor.userData.s.on);
 thing(4.12, 1.3, 12.5, 'Lock it with the IRON KEY', lockCell, () => F.swIn && F.key && !F.locked, 2.4);
@@ -725,10 +725,10 @@ thing(35.8, 1.35, 10.6, () => F.fuses < 3 ? 'The fuse box' : 'Put in the 3 fuses
 thing(36.7, 1.1, 6.5, () => 'Pull the starter cord', () => { if (!F.fused) { sfx.deny(); say('Nothing. It needs its fuses first.', 3); return; } pullCord(); }, () => !F.gen && F.pulls < 3, 2.6);
 mesh(new THREE.BoxGeometry(.32, .42, .02), MAT.paper, 22.6, 1.5, 29.62); thing(22.6, 1.5, 29.62, 'A note on the wall', () => paper(PAPERS.cold));
 mesh(new THREE.BoxGeometry(.3, .02, .4), MAT.paper, 44.75, .82, 38.6); thing(44.75, .85, 38.6, 'Cage order form', () => paper(PAPERS.cage));
-thing(44.2, .85, 38.2, 'Take the IRON KEY', () => { F.key = true; keyMesh.visible = false; sfx.clunk(); saveRun(); updObj(); say('A heavy old <b>iron key</b>. The tag says <b>10-3</b>.', 3.5); }, () => !F.key && F.proto);
+thing(44.2, .85, 38.2, 'Take the IRON KEY', () => { F.key = true; keyMesh.visible = false; sfx.clunk(); saveRun(); updObj(); say('A heavy old <b>iron key</b>. The tag says <b>10-2</b>.', 3.5); }, () => !F.key && F.proto);
 for (const [x, y, z] of [[2, 1.47, 24.9], [28.6, .97, 15.4], [14.6, .92, 38.85], [34, .67, 2.7], [34.5, .92, 19.2], [26.6, .97, 23.4], [9.6, .06, 38.9]]) { const g = new THREE.Group(); mesh(new THREE.CylinderGeometry(.05, .05, .18, 12), MAT.yellow, 0, 0, 0, g).rotation.z = Math.PI / 2; mesh(new THREE.CylinderGeometry(.052, .052, .06, 12), MAT.dark, .07, 0, 0, g).rotation.z = Math.PI / 2; g.position.set(x, y, z); scene.add(g); const t = thing(x, y, z, 'Take the battery', () => { t.got = true; g.visible = false; BAT.v = 100; sfx.beep(); say('A new battery. The flashlight is <b>full</b>.', 2.5); }, () => !t.got); }
 
-thing(15, 1.4, 17.86, 'Reset the FLOOR 10 BREAKER', () => { if (!F.locked) { sfx.deny(); say('The breaker will not reset until Room 10-3 is <b>locked</b>.', 3); return; } resetBreaker(); }, () => F.proto && !F.breaker, 2.4);
+thing(15, 1.4, 17.86, 'Reset the FLOOR 10 BREAKER', () => { if (!F.locked) { sfx.deny(); say('The breaker will not reset until Room 10-2 is <b>locked</b>.', 3); return; } resetBreaker(); }, () => F.proto && !F.breaker, 2.4);
 thing(15, .3, 13 - RC.pool - .2, 'The water', () => say('Black, still water. A giant, thin, pale person sits in it, too tall for the room, its head bent against the ceiling. Its eyes are closed. Its heartbeat comes up through the floor into your feet. <b>Rule 1. Do not go in the water.</b>', 5), () => true, 2.6);
 let cur = null;
 function pickThing() {
