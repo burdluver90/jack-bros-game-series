@@ -53,7 +53,7 @@
   <h1>LEVEL 2 · FLOOR 10</h1>
   <div style="font:bold 15px 'Courier New',monospace;letter-spacing:.3em;color:#ff6a50;margin:.2rem 0 .9rem;text-shadow:0 0 10px #ff6a50">THE YEAR 2017</div>
   <p>Floor 9 is quiet. But at 3:05 AM, the freight elevator was called up to <b>floor 10</b>, and nobody on floor 10 has ever called the night staff before.</p>
-  <p>Floor 10 has its own power, its own air, and its own rules. The founders finished something up there two weeks ago. Joseph Jack steps into the elevator. The button for 10 is already lit.</p>
+  <p>Floor 10 has its own power, its own air, and its own rules. The founders finished something up there last year. Joseph Jack steps into the elevator. The button for 10 is already lit.</p>
   <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>C</b> crouch &nbsp; <b>F</b> flashlight &nbsp; <b>E</b> use / read</div>
   <button class="btn sec" id="gfx">Graphics: Standard</button>
   <button class="btn" id="go">Start Level 2</button>
@@ -676,7 +676,7 @@ function playTick(dt) {
   ARMS.forEach((a, i) => { a.m.position.y = a.cd > 2.6 && P.hold > 0 ? Math.abs(Math.sin(T * 24)) * .07 : Math.sin(T * .9 + i) * .006; });
   powT -= dt; if (powT <= 0) { powT = .25; updPow(); }
 }
-// ---------- the ending: the second child (the Copycat) ----------
+// ---------- the ending: the first child ----------
 function endingScene() {
   F.ending = true; frozen = true;
   say('Behind you, the heartbeat <b>speeds up</b>. Then the water starts to bubble.', 4.5);
