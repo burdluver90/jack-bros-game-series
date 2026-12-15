@@ -17,6 +17,9 @@
   #msg { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%); max-width: 640px; width: calc(100% - 32px); box-sizing: border-box; background: rgba(6,8,10,.86); border: 1px solid #4f6672; border-radius: 10px; padding: 14px 18px; font-size: 17px; line-height: 1.45; display: none; }
   #msg b { color: #ffd27a; }
   #msg .pa { color: #ff6a5a; font-weight: bold; letter-spacing: .06em; }
+  button#gfx { overflow: visible !important; flex-shrink: 0; }
+  #pa { position: fixed; right: 12px; top: 12px; width: min(330px, 42vw); box-sizing: border-box; background: rgba(20,14,6,.88); border: 1px solid #c79a4a; border-radius: 10px; padding: 9px 13px; font-size: 15px; line-height: 1.4; color: #f3e6cb; display: none; pointer-events: none; }
+  #pa b { color: #ffc060; letter-spacing: .12em; font-size: 12px; }
   #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .7s; }
   #red { position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(120,0,0,0) 35%, rgba(110,0,0,.7)); opacity: 0; pointer-events: none; }
   .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #000; padding: 24px; box-sizing: border-box; overflow: auto; }
@@ -44,6 +47,7 @@
 <div id="dot"></div>
 <div id="hint"></div>
 <div id="msg"></div>
+<div id="pa"></div>
 <div id="red"></div>
 <div id="fade"></div>
 <div id="paper"><div id="sheet"></div></div>
@@ -54,7 +58,7 @@
   <div style="font:bold 15px 'Courier New',monospace;letter-spacing:.3em;color:#ff6a50;margin:.2rem 0 .9rem;text-shadow:0 0 10px #ff6a50">THE YEAR 2017</div>
   <p>Floor 9 is quiet. But at 3:05 AM, the freight elevator was called up to <b>floor 10</b>, and nobody on floor 10 has ever called the night staff before.</p>
   <p>Floor 10 has its own power, its own air, and its own rules. The founders finished something up there last year. Joseph Jack steps into the elevator. The button for 10 is already lit.</p>
-  <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>C</b> crouch &nbsp; <b>F</b> flashlight &nbsp; <b>E</b> use / read</div>
+  <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>C</b> crouch &nbsp; <b>F</b> flashlight &nbsp; <b>Q</b> music box &nbsp; <b>E</b> use / read</div>
   <button class="btn sec" id="gfx">Graphics: Standard</button>
   <button class="btn" id="go">Start Level 2</button>
   <button class="btn sec" id="restart" style="display:none">Start the level over</button>
@@ -401,25 +405,100 @@ unstretch(CR.g);
 // ---------- THE SLEEPWALKER (D-10.2): too tall, too thin, no face ----------
 function buildSleepwalker() {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const skT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#a9b2b8'; c.fillRect(0, 0, w, h); for (let i = 0; i < 4000; i++) { c.fillStyle = `rgba(${R() < .5 ? '60,66,78' : '230,236,240'},${R() * .12})`; c.fillRect(R() * w, R() * h, 1 + R() * 2, 1 + R() * 2); } c.strokeStyle = 'rgba(80,90,120,.35)'; for (let i = 0; i < 30; i++) { c.lineWidth = .8; c.beginPath(); let x = R() * w, y = R() * h; c.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (R() - .5) * 26; y += R() * 26; c.lineTo(x, y); } c.stroke(); } });
-  const sk = new THREE.MeshPhysicalMaterial({ map: skT, bumpMap: skT, bumpScale: 2, roughness: .45, sheen: .6, sheenColor: new THREE.Color(0xc8d8ff), color: 0xc8d0d8 });
-  const voidM = M({ color: 0x030303, roughness: 1 }), nailM = M({ color: 0x2a2a30, roughness: .3 });
-  const P3 = (geo, mt, x, y, z, par = body) => { const o = new THREE.Mesh(geo, mt); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
+  // wet, grey-white skin: blotches, veins, wrinkles and pores
+  const draw = bump => (c, w, h) => {
+    c.fillStyle = bump ? '#909090' : '#c3c8c8'; c.fillRect(0, 0, w, h);
+    const blot = (n, cols, a, r0, r1) => { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * h, r = r0 + R() * r1, q = c.createRadialGradient(x, y, 0, x, y, r), k = cols[Math.floor(R() * cols.length)]; q.addColorStop(0, `rgba(${k},${a})`); q.addColorStop(1, `rgba(${k},0)`); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); } };
+    if (!bump) { blot(60, ['120,130,150', '150,128,140', '205,205,192', '110,124,128'], .5, 14, 60); blot(50, ['92,78,96', '86,100,118'], .4, 4, 16); }
+    for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(${R() < .5 ? '50,56,66' : '240,244,244'},${R() * (bump ? .22 : .1)})`; c.fillRect(R() * w, R() * h, 1 + R() * 1.4, 1 + R() * 1.4); }
+    for (let i = 0; i < 150; i++) { c.strokeStyle = bump ? `rgba(40,40,40,${.2 + R() * .3})` : `rgba(84,88,100,${.08 + R() * .14})`; c.lineWidth = .6 + R(); const y = R() * h, x = R() * w, L = 20 + R() * 60; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + L / 2, y + (R() - .5) * 10, x + L, y + (R() - .5) * 6); c.stroke(); }
+    const vein = (x, y, a, lw, n) => { for (let k = 0; k < n; k++) { const nx = x + Math.cos(a) * 11, ny = y + Math.sin(a) * 11; c.strokeStyle = bump ? `rgba(225,225,225,${.5 * lw / 3})` : `rgba(66,78,124,${.3 + lw * .1})`; c.lineWidth = lw; c.beginPath(); c.moveTo(x, y); c.lineTo(nx, ny); c.stroke(); x = nx; y = ny; a += (R() - .5) * .8; if (R() < .14 && lw > .9) vein(x, y, a + (R() < .5 ? -.8 : .8), lw * .65, n - k); } };
+    for (let i = 0; i < 16; i++) vein(R() * w, R() * h, Math.PI / 2 + (R() - .5), 1.4 + R() * 1.6, 26);
+  };
+  const skT = ctex(512, 512, draw(false)), skB = ctex(512, 512, draw(true)); skB.colorSpace = THREE.NoColorSpace;
+  const sk = new THREE.MeshPhysicalMaterial({ map: skT, bumpMap: skB, bumpScale: 1.6, roughness: .5, clearcoat: .12, clearcoatRoughness: .3, sheen: .12, sheenColor: new THREE.Color(0xb8c8e8), color: 0x64665f, vertexColors: true });
+  const voidM = M({ color: 0x020203, roughness: 1 }), nailM = new THREE.MeshPhysicalMaterial({ color: 0x1c1a20, roughness: .25, clearcoat: .8 });
+  const white = geo => { if (!geo.attributes.color) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3)); return geo; };
+  const P3 = (geo, mt, x, y, z, par = body) => { const o = new THREE.Mesh(mt === sk ? white(geo) : geo, mt); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; par.add(o); return o; };
+  const bell = (v, c, w) => Math.exp(-(((v - c) / w) ** 2)), sm = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+  // one smooth skin surface through a list of [y, half width, half depth, x, z]. bumps(angle, t, y) pushes it in or out: bones, ribs, tendons
+  function loft(pr, par, { rings = 40, seg = 28, bumps = () => 0, shade = () => 1 } = {}) {
+    const cv = [1, 2, 3, 4].map(k => new THREE.CatmullRomCurve3(pr.map(p => new THREE.Vector3(p[0], p[k] || 0, 0)))), pos = [], uv = [], col = [], ix = [];
+    for (let i = 0; i <= rings; i++) { const t = i / rings, v = cv.map(c => c.getPoint(t)), y = v[0].x; for (let j = 0; j <= seg; j++) { const a = -Math.PI / 2 + j / seg * Math.PI * 2, b = bumps(a, t, y), s = shade(a, t, y, b); pos.push(Math.cos(a) * (Math.max(.001, v[0].y) + b) + v[2].y, y, Math.sin(a) * (Math.max(.001, v[1].y) + b) + v[3].y); uv.push(j / seg * Math.max(.35, v[0].y * 9), y * 1.3); col.push(s, s * .985, Math.min(1, s * 1.02)); if (i < rings && j < seg) { const k = i * (seg + 1) + j, n = k + seg + 1; ix.push(k, k + 1, n, k + 1, n + 1, n); } } }
+    const up = pr[pr.length - 1][0] > pr[0][0]; if (up) for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(ix); geo.computeVertexNormals();
+    const nn = geo.attributes.normal; for (let i = 0; i <= rings; i++) { const k = i * (seg + 1), e = k + seg, x = nn.getX(k) + nn.getX(e), y = nn.getY(k) + nn.getY(e), z = nn.getZ(k) + nn.getZ(e), L = Math.hypot(x, y, z) || 1; nn.setXYZ(k, x / L, y / L, z / L); nn.setXYZ(e, x / L, y / L, z / L); }   // no seam
+    return P3(geo, sk, 0, 0, 0, par);
+  }
+  const front = a => Math.sin(a), side = a => Math.abs(Math.cos(a));
+  // ---- legs: long thigh bones, knobby knees, thin shins, real feet
   const legs = [];
-  [-1, 1].forEach(sd => { const hip = new THREE.Group(); hip.position.set(sd * .1, 1.5, 0); body.add(hip); P3(new THREE.CylinderGeometry(.06, .045, .78, 10), sk, 0, -.39, 0, hip); const kn = new THREE.Group(); kn.position.y = -.78; hip.add(kn); P3(new THREE.SphereGeometry(.055, 10, 8), sk, 0, 0, 0, kn); P3(new THREE.CylinderGeometry(.045, .03, .7, 10), sk, 0, -.35, 0, kn); P3(new THREE.BoxGeometry(.07, .03, .26), sk, 0, -.71, .08, kn); legs.push({ hip, kn, off: sd > 0 ? Math.PI : 0 }); });
+  [-1, 1].forEach(sd => {
+    const hip = new THREE.Group(); hip.position.set(sd * .085, 1.5, 0); body.add(hip);
+    loft([[.085, .012, .012], [.06, .045, .05], [-.06, .066, .07], [-.22, .056, .062, 0, .006], [-.45, .041, .045, 0, .006], [-.66, .035, .038], [-.75, .044, .047], [-.82, .04, .043]], hip, { bumps: (a, t) => bell(t, .4, .25) * (Math.pow(Math.max(0, Math.cos((a - 1.2) * 2)), 3) * .006 + Math.sin(a * 5) * .0016), shade: (a, t) => 1 - bell(t, .9, .07) * .16 - Math.max(0, -front(a)) * .12 });
+    const kn = new THREE.Group(); kn.position.y = -.78; hip.add(kn);
+    P3(new THREE.SphereGeometry(.036, 20, 16), sk, 0, .004, .026, kn).scale.set(1, 1.2, .75);   // the kneecap
+    loft([[.04, .038, .041], [-.03, .045, .048], [-.1, .037, .042, 0, -.004], [-.25, .038, .047, 0, -.014], [-.45, .027, .031, 0, -.006], [-.62, .022, .025], [-.68, .03, .033], [-.71, .02, .024]], kn, { bumps: (a, t) => Math.pow(Math.max(0, front(a)), 10) * .006 * sm(.1, .3, t) * sm(.95, .75, t) + Math.pow(Math.max(0, -front(a)), 12) * .006 * sm(.6, .85, t), shade: (a, t) => 1 - sm(.6, 1, t) * .28 });
+    const foot = new THREE.Group(); foot.position.y = -.7; kn.add(foot);
+    P3(new THREE.SphereGeometry(.032, 18, 14), sk, 0, .004, -.03, foot).scale.set(.85, .8, 1.1);
+    const sole = loft([[-.04, .02, .018], [.02, .027, .026], [.09, .031, .018], [.15, .04, .013], [.17, .036, .008]], foot, { rings: 16, seg: 20, bumps: (a, t) => t > .4 ? Math.sin(a * 9) * .002 : 0, shade: () => .8 }); sole.rotation.x = Math.PI / 2; sole.position.y = .004;
+    for (let f = 0; f < 5; f++) { const L = [.075, .1, .095, .08, .06][f], x = sd * (f - 2) * -.0165, tg = new THREE.Group(); tg.position.set(x, 0, .15 - Math.abs(f - 1) * .006); tg.rotation.y = (f - 2) * -sd * .1; foot.add(tg); const a = P3(new THREE.CapsuleGeometry(.0075, L * .5, 4, 8), sk, 0, .004, L * .3, tg); a.rotation.x = Math.PI / 2 - .25; const b = P3(new THREE.CapsuleGeometry(.0065, L * .4, 4, 8), sk, 0, .001, L * .78, tg); b.rotation.x = Math.PI / 2 + .3; P3(new THREE.ConeGeometry(.005, .022, 6), nailM, 0, -.004, L * 1.1, tg).rotation.x = Math.PI / 2 + .2; }
+    legs.push({ hip, kn, off: sd > 0 ? Math.PI : 0 });
+  });
+  // ---- torso: a hollow belly, every rib showing, shoulder blades like folded wings
   const torso = new THREE.Group(); torso.position.y = 1.5; body.add(torso); torso.rotation.x = .42;
-  P3(new THREE.CapsuleGeometry(.12, .7, 8, 16), sk, 0, .45, 0, torso).scale.set(1.2, 1, .7);
-  for (let k = 0; k < 9; k++) P3(new THREE.SphereGeometry(.028, 6, 5), sk, 0, .1 + k * .09, -.09, torso);
-  const neck = P3(new THREE.CylinderGeometry(.04, .05, .35, 8), sk, 0, 1.02, .05, torso); neck.rotation.x = .4;
-  const head = new THREE.Group(); head.position.set(0, 1.22, .2); torso.add(head); head.rotation.set(.35, 0, .55);
-  P3(new THREE.SphereGeometry(.11, 18, 14), sk, 0, .06, 0, head).scale.set(.85, 1.5, .9);
-  P3(new THREE.BoxGeometry(.012, .2, .02), voidM, 0, .03, .095, head);   // no face. Just one long thin slit.
-  const arms = [];
-  [-1, 1].forEach(sd => { const sh = new THREE.Group(); sh.position.set(sd * .16, .92, 0); torso.add(sh); P3(new THREE.CylinderGeometry(.04, .03, .75, 8), sk, 0, -.37, 0, sh); const el = new THREE.Group(); el.position.y = -.75; sh.add(el); P3(new THREE.SphereGeometry(.04, 8, 6), sk, 0, 0, 0, el); P3(new THREE.CylinderGeometry(.03, .022, .72, 8), sk, 0, -.36, 0, el);
-    for (let f = 0; f < 4; f++) { const fg = P3(new THREE.CylinderGeometry(.007, .004, .42, 5), sk, (f - 1.5) * .02, -.92, .03, el); fg.rotation.x = .15; P3(new THREE.ConeGeometry(.006, .04, 5), nailM, (f - 1.5) * .02, -1.14, .06, el); }
-    sh.rotation.set(-.25, 0, sd * .08); arms.push({ sh, el, sd }); });
+  const rib = (a, y) => { const s = front(a), v = y + (s > 0 ? -.11 * s * s : .05 * -s); return sm(.34, .42, y) * sm(.84, .74, y) * (.04 + .96 * sm(.16, .62, side(a))) * Math.pow(.5 + .5 * Math.sin(v * 112), 1.6); };
+  loft([[-.09, .05, .045], [-.03, .112, .076], [.05, .122, .078], [.14, .084, .058, 0, -.004], [.25, .062, .042, 0, -.014], [.35, .084, .058, 0, -.006], [.5, .12, .084], [.66, .13, .088], [.8, .134, .074], [.89, .112, .056], [.95, .058, .046, 0, .004], [1.0, .042, .042, 0, .012]], torso, { rings: 150, seg: 64,
+    bumps: (a, t, y) => { const s = front(a); return rib(a, y) * .0085 - bell(y, .25, .1) * Math.max(0, s) * .014 - Math.pow(Math.max(0, -s), 14) * .008 * sm(0, .2, y) - Math.pow(Math.max(0, s), 18) * .009 * sm(.45, .6, y) * sm(.9, .8, y) + bell(y, .04, .05) * Math.pow(side(a), 3) * Math.max(0, s + .4) * .014; },
+    shade: (a, t, y) => 1 - (1 - rib(a, y)) * .24 * sm(.34, .42, y) * sm(.84, .74, y) * Math.min(1, side(a) * 1.4 + .3) - bell(y, .25, .12) * .16 });
+  P3(new THREE.SphereGeometry(1, 28, 20), sk, 0, -.045, -.012, torso).scale.set(.098, .085, .078);
+  for (let k = 0; k < 15; k++) { const y = -.02 + k * .066, z = [-.08, -.079, -.068, -.06, -.056, -.06, -.067, -.077, -.083, -.086, -.084, -.079, -.068, -.054, -.044][k], s = P3(new THREE.SphereGeometry(.0165, 14, 10), sk, 0, y, z, torso); s.scale.set(.85, 1.15, 1.35); }
+  [-1, 1].forEach(sd => {
+    const bl = P3(new THREE.SphereGeometry(.07, 22, 18), sk, sd * .068, .7, -.066, torso); bl.scale.set(.62, 1.35, .3); bl.rotation.set(.1, sd * .45, sd * -.16);
+    const cl = P3(new THREE.CapsuleGeometry(.0105, .115, 6, 12), sk, sd * .07, .872, .052, torso); cl.rotation.z = Math.PI / 2 + sd * .2; cl.rotation.y = sd * .3;
+    const hb = P3(new THREE.SphereGeometry(.03, 16, 12), sk, sd * .09, .075, .046, torso); hb.scale.set(1, 1.3, .55); hb.rotation.z = sd * .5;
+  });
+  // torn ends of the cords that joined it to its mother
+  const cords = []; for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, L = .28 + R() * .34, y = .28 + i * .095, pts = []; for (let k = 0; k < 6; k++) pts.push(new THREE.Vector3(s * (.02 + k * .012 + Math.sin(k * 1.7 + i) * .012), -k * L / 5 + (k ? .02 : 0), -.012 * k * (3 - k * .4))); const c = new THREE.Group(); c.position.set(0, y, -.07); torso.add(c); const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 26, .0115, 9, false), pp = geo.attributes.position; for (let v = 0; v < pp.count; v++) { const t = Math.floor(v / 10) / 26, ctr = new THREE.CatmullRomCurve3(pts).getPoint(t), f = 1 - t * .62; pp.setXYZ(v, ctr.x + (pp.getX(v) - ctr.x) * f, ctr.y + (pp.getY(v) - ctr.y) * f, ctr.z + (pp.getZ(v) - ctr.z) * f); } geo.computeVertexNormals(); P3(geo, sk, 0, 0, 0, c); cords.push(c); }
+  // ---- neck: too long, with tendons standing out
+  const neck = new THREE.Group(); neck.position.set(0, .93, .008); neck.rotation.x = .46; torso.add(neck);
+  loft([[-.04, .058, .05], [.03, .042, .042], [.12, .033, .036], [.22, .033, .037], [.31, .042, .046], [.35, .03, .034]], neck, { rings: 36, seg: 32, bumps: (a, t) => (Math.pow(Math.max(0, Math.cos(a - 1.0)), 22) + Math.pow(Math.max(0, Math.cos(a - 2.14)), 22)) * .0075 * sm(0, .2, t) * sm(1, .7, t) + bell(t, .5, .07) * Math.pow(Math.max(0, front(a)), 8) * .006, shade: (a, t) => .94 - Math.pow(Math.max(0, front(a)), 8) * .1 });
+  for (let k = 0; k < 5; k++) P3(new THREE.SphereGeometry(.0135, 12, 10), sk, 0, .03 + k * .058, -.038, neck).scale.set(.9, 1, 1.1);
+  // ---- head: no eyes and no nose, only skin pulled tight over where they should be, and one long slit
+  const head = new THREE.Group(); head.position.set(0, 1.22, .16); torso.add(head); head.rotation.set(.35, 0, .55);
+  { const geo = new THREE.SphereGeometry(1, 72, 56), p = geo.attributes.position, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), fz = Math.max(0, z); let r = 1, s = 1;
+      for (const q of [-1, 1]) { const so = Math.exp(-(((x - q * .43) / .24) ** 2 + ((y - .16) / .17) ** 2)) * fz; r -= so * .22; s -= so * .42; const ck = Math.exp(-(((x - q * .58) / .22) ** 2 + ((y + .33) / .26) ** 2)) * fz; r -= ck * .15; s -= ck * .22; r += Math.exp(-(((x - q * .66) / .2) ** 2 + ((y + .03) / .1) ** 2)) * fz * .075; r -= Math.exp(-(((Math.abs(x) - .9) / .2) ** 2 + ((y - .25) / .3) ** 2)) * .05; }
+      r += bell(y, .37, .09) * fz * .055;   // the brow
+      const sl = bell(x, 0, .05) * sm(-.72, -.55, y) * sm(.62, .45, y) * fz; r -= sl * .16; s -= sl * .5; r += (bell(x, .115, .05) + bell(x, -.115, .05)) * sm(-.75, -.5, y) * sm(.66, .4, y) * fz * .03;   // the edges of the slit
+      const jaw = 1 - sm(-.1, -1, y) * .3; s -= sm(-.2, -1, y) * .16; p.setXYZ(i, x * r * .094 * jaw, y * r * .172 + (z > 0 ? 0 : .012), z * r * .105 * (z < 0 ? 1.15 : 1)); col[i * 3] = s; col[i * 3 + 1] = s * .98; col[i * 3 + 2] = Math.min(1, s * 1.03); }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals(); P3(geo, sk, 0, .06, 0, head);
+    P3(new THREE.SphereGeometry(1, 16, 24), voidM, 0, .052, .0815, head).scale.set(.0052, .088, .012);
+    for (let i = 0; i < 11; i++) { const y = -.018 + i * .0145, e = 1 - Math.abs(i - 5) / 7, w = P3(new THREE.CapsuleGeometry(.0011, .013 * e, 3, 6), sk, 0, y, .0945 - Math.abs(i - 5) * .0011, head); w.rotation.z = Math.PI / 2 + (R() - .5) * .5; } }   // thin strings of skin, still holding it shut
+  // ---- arms: they hang down past its knees, with long hands that have one joint too many
+  const arms = [], fingers = [];
+  [-1, 1].forEach(sd => {
+    const sh = new THREE.Group(); sh.position.set(sd * .145, .85, 0); torso.add(sh);
+    P3(new THREE.SphereGeometry(.05, 24, 18), sk, sd * -.008, .0, 0, sh).scale.set(1, .95, .95);
+    loft([[.03, .034, .038], [-.04, .047, .049], [-.14, .036, .041], [-.32, .03, .035, 0, .004], [-.55, .025, .026], [-.68, .025, .026], [-.74, .032, .032], [-.79, .026, .028]], sh, { bumps: (a, t) => bell(t, .4, .2) * Math.pow(Math.max(0, front(a)), 4) * .006 + Math.sin(a * 4 + sd) * .0014, shade: (a, t) => 1 - bell(t, .92, .07) * .16 });
+    const el = new THREE.Group(); el.position.y = -.75; sh.add(el); P3(new THREE.SphereGeometry(.023, 16, 12), sk, 0, .002, -.022, el).scale.set(1, 1.2, 1);   // the elbow bone
+    loft([[.03, .026, .027], [-.05, .032, .033], [-.17, .028, .031], [-.4, .019, .021], [-.6, .0155, .016], [-.68, .022, .017], [-.72, .02, .014]], el, { bumps: (a, t) => (Math.pow(Math.max(0, Math.cos(a - 1.3)), 20) + Math.pow(Math.max(0, Math.cos(a - 1.9)), 20)) * .0035 * sm(.4, .7, t), shade: (a, t) => 1 - sm(.45, 1, t) * .3 });
+    const hand = new THREE.Group(); hand.position.y = -.7; el.add(hand);
+    loft([[.02, .018, .013], [-.04, .027, .014], [-.1, .035, .0135], [-.145, .034, .011], [-.16, .028, .007]], hand, { rings: 22, seg: 36, bumps: (a, t) => Math.max(0, front(-a)) * Math.pow(Math.abs(Math.cos(a * 4)), 6) * .003 * sm(.2, .6, t), shade: () => .69 });
+    for (let f = 0; f < 5; f++) { const th = f === 4, L = th ? .2 : [.31, .37, .36, .29][f], r = th ? .0082 : .0076, fg = new THREE.Group(); fg.position.set(th ? sd * -.03 : sd * (f - 1.5) * .0185, th ? -.05 : -.15, 0); fg.rotation.z = th ? sd * -.75 : sd * (f - 1.5) * .09; hand.add(fg); let par = fg; const js = [];
+      for (let j = 0; j < 4; j++) { const l = L * [.34, .28, .22, .16][j], q = r * (1 - j * .13), bone = P3(new THREE.CylinderGeometry(q * .86, q * .74, l, 10), sk, 0, -l / 2, 0, par); bone.geometry.attributes.color.array.fill(.66 - j * .1); const kb = P3(new THREE.SphereGeometry(q * 1.22, 12, 10), sk, 0, 0, 0, par); kb.geometry.attributes.color.array.fill(.7 - j * .1); if (j) js.push(par); if (j === 3) { const nl = P3(new THREE.ConeGeometry(q * .8, .055, 8), nailM, 0, -l - .02, .003, par); nl.rotation.x = Math.PI + .12; nl.scale.z = .5; } else { const nx = new THREE.Group(); nx.position.y = -l; par.add(nx); par = nx; } }
+      fingers.push({ fg, js, f, sd, th }); }
+    sh.rotation.set(-.25, 0, sd * .08); arms.push({ sh, el, hand, sd });
+  });
   g.scale.setScalar(1.22);
-  return { g, body, torso, head, legs, arms };
+  return { g, body, torso, head, neck, legs, arms, fingers, cords };
+}
+// small movements: breathing, long fingers curling, the cords swinging. In the light, nothing moves at all.
+function swLife(dt, held, listening) {
+  const k = Math.min(1, dt * 5); SW.life = held ? (SW.life || 0) : (SW.life || 0) + dt; const t = SW.life;
+  SW.torso.rotation.x += ((listening ? .66 : .42) - SW.torso.rotation.x) * k; if (!held) SW.torso.scale.z = 1 + Math.sin(t * 1.5) * .02;
+  SW.fingers.forEach(q => { const c = held ? -.16 - q.f * .02 : listening ? -.14 + Math.sin(t * .9 + q.f) * .05 : -.28 + Math.sin(t * 5 + q.f * 1.3 + q.sd) * .16; q.js.forEach((j, i) => j.rotation.x += (c * (i ? 1.25 : .7) - j.rotation.x) * k); q.fg.rotation.x += ((held ? .12 : -.06) - q.fg.rotation.x) * k; });
+  if (!held) SW.cords.forEach((c, i) => { c.rotation.x = Math.sin(t * 1.7 + i) * .1 - .3; c.rotation.z = Math.sin(t * 1.3 + i * 2) * .12; });
 }
 const SW = buildSleepwalker(); scene.add(SW.g); unstretch(SW.g);
 // the first child: small, pale, and not finished being anything yet
@@ -514,9 +593,9 @@ function updObj() {
   else if (!F.gen && !F.fused && F.fuses < 3) t = 'Find 3 FUSES for the generator (' + F.fuses + ' of 3). ' + (F.note ? 'Look in RECORDS, the COLD ROOM, the PUMP ROOM, and the CAGES.' : 'There may be a note in the GENERATOR room.');
   else if (!F.gen && !F.fused) t = 'Put the 3 FUSES in the box in the GENERATOR room.';
   else if (!F.gen) t = 'Pull the STARTER CORD on the generator (' + F.pulls + ' of 3).';
-  else if (!F.swIn) t = 'Lead the Sleepwalker back into Room 10-2. Crouch, crawl out the HATCH at the back, then run round and pull the CELL DOOR lever.';
+  else if (!F.swIn) t = !ZON.ring ? (MBOX.t > 0 && inCell(MBOX.x, MBOX.z) ? 'The music is playing in Room 10-2. Wait in the dark. When it walks in, pull the CELL DOOR lever!' : 'Leave the MUSIC BOX playing at the back of Room 10-2, then pull the CELL DOOR lever when the Sleepwalker walks in.') : 'The Sleepwalker freezes in the light. Turn the RING HALL lights OFF, so it has a path of dark to Room 10-2.';
   else if (!F.locked) t = F.key ? 'Lock Room 10-2 with the IRON KEY before the door loses power!' : 'The door is only held shut by power. Get the IRON KEY from the desk in the CAGES, and lock it!';
-  else if (!F.breaker) t = 'Reset the FLOOR 10 BREAKER in the round room, on the far side of the pool. WALK.';
+  else if (!F.breaker) t = 'Reset the FLOOR 10 BREAKER in the round room, on the far side of the pool. WALK. When the heartbeat races, STAND STILL.';
   else t = '...';
   $('obj').textContent = t;
 }
@@ -524,6 +603,7 @@ const BAT = { v: 100, t: 0 }, HOLD = { t: 0 };
 function updPow() {
   const n = Math.ceil(BAT.v / 10); let h = '<span style="color:' + (BAT.v < 25 ? '#ff6a50' : '#ffd27a') + '">LIGHT ' + '&#9646;'.repeat(n) + '<span style="opacity:.3">' + '&#9646;'.repeat(10 - n) + '</span></span>';
   if (HOLD.t > 0) h += '<br><span style="color:' + (HOLD.t < 20 ? '#ff6a50' : '#9fe0ff') + '">DOOR POWER ' + Math.floor(HOLD.t / 60) + ':' + String(Math.floor(HOLD.t % 60)).padStart(2, '0') + '</span>';
+  if (MBOX.have || MBOX.out) h += '<br><span style="color:#d9b3ff">MUSIC BOX ' + (MBOX.have ? 'READY' + (window.IS_TOUCH ? '' : ' (Q)') : MBOX.t > 0 ? 'PLAYING 0:' + String(Math.ceil(MBOX.t)).padStart(2, '0') : 'PICK IT UP') + '</span>';
   const e = $('pow'); e.style.display = 'block'; if (updPow.h !== h) { updPow.h = h; e.innerHTML = h; }
 }
 function paper(html, cb) { $('sheet').innerHTML = html + '<div class="close">Press E to close</div>'; $('paper').style.display = 'flex'; $('hint').style.display = 'none'; overlay = true; paper.cb = cb || null; if (document.pointerLockElement) document.exitPointerLock(); }
@@ -531,9 +611,11 @@ function closePaper() { if (!overlay) return; $('paper').style.display = 'none';
 $('paper').onclick = closePaper;
 function fadeTo(fn, hold = 700) { $('fade').style.opacity = 1; setTimeout(() => { fn(); setTimeout(() => $('fade').style.opacity = 0, hold); }, 750); }
 const PAPERS = {
-  proto: `<h2>FLOOR 10 · NIGHT RULES</h2>1. Do not go in the water. Not for any reason.<br>2. If the heartbeat speeds up, leave the round room. <b>Walk. Do not run.</b><br>3. Her arms reach a long way from the pool. If one is lying across the floor, she is asleep. Step over it. <b>Walk. Do not run.</b><br>4. Its children are not your children. Do not name them.<br>5. <b>It knows the elevators.</b><br><br><b>ROOM 10-2 · D-10.2 · "THE SLEEPWALKER"</b> &nbsp;<span class="stamp r">STRENGTH 10</span><br>Her first child. Very tall. No face. <b>It only moves in the dark.</b> In the light it cannot move at all.<br>A flashlight held right on it will stop it, even in the dark. Only while you keep it there.<br>In the dark halls it finds you by <b>sound</b>.<br>If it gets out: lead it back into 10-2. The <b>HATCH</b> at the back is too small for it. Crawl out, and pull the <b>CELL DOOR</b>.<br><b>The door needs power.</b> If the power is out, start the generator in the EAST WING.<span class="hand">Then reset the floor 10 breaker, and the lights will hold. — Director</span>`,
-  desk: `<h2>DIRECTOR'S DESK · LOGBOOK · D-10</h2>D-10.1 &nbsp;THE CRADLE. Strength: <span style="text-decoration:line-through">11</span> 11<br>D-10.2 &nbsp;THE SLEEPWALKER. <b>Her first child.</b> Grew in the water for 6 days. Climbed out on its own.<br>D-10.3 &nbsp;Her second child. <b>Still in the water.</b> Name: <i>(left blank)</i><br><br><span class="hand">She made the Sleepwalker without being asked. Nobody told her what to make. And tonight the water is moving again. I think the second one is almost ready.<br><br>Left my coat in the OBSERVATION room again, with my keycard in the pocket. I am not walking down the SOUTH HALL to get it. Not with the lights out down there.</span>`,
+  proto: `<h2>FLOOR 10 · NIGHT RULES</h2>1. Do not go in the water. Not for any reason.<br>2. If the heartbeat speeds up in the round room, she is feeling around for you. <b>Stand completely still</b> until it slows down.<br>3. Her arms reach a long way from the pool. If one is lying across the floor, she is asleep. Step over it. <b>Walk. Do not run.</b><br>4. Its children are not your children. Do not name them.<br>5. <b>It knows the elevators.</b><br>6. Something in the water is learning to copy our voices. If somebody talks to you on the speakers, listen carefully. <b>It always gets one thing wrong.</b><br><br><b>ROOM 10-2 · D-10.2 · "THE SLEEPWALKER"</b> &nbsp;<span class="stamp r">STRENGTH 10</span><br>Her first child. Very tall. No face. <b>It only moves in the dark.</b> In the light it cannot move at all.<br>A flashlight held right on it will stop it, even in the dark. Only while you keep it there.<br>In the dark halls it finds you by <b>sound</b>.<br>If it gets out: it walks to its mother's <b>lullaby</b>. Leave the <b>MUSIC BOX</b> playing in 10-2, and pull the <b>CELL DOOR</b> when it walks in. (If you get stuck inside with it, crawl out the <b>HATCH</b>. It is too tall to follow.)<br><b>The door needs power.</b> If the power is out, start the generator in the EAST WING.<span class="hand">Then reset the floor 10 breaker, and the lights will hold. — Director</span>`,
+  desk: `<h2>DIRECTOR'S DESK · LOGBOOK · D-10</h2>D-10.1 &nbsp;THE CRADLE. Strength: <span style="text-decoration:line-through">11</span> 11<br>D-10.2 &nbsp;THE SLEEPWALKER. <b>Her first child.</b> Grew in the water for 6 days. Climbed out on its own.<br>D-10.3 &nbsp;Her second child. <b>Still in the water.</b> Name: <i>(left blank)</i><br><br><span class="hand">She made the Sleepwalker without being asked. Nobody told her what to make. And tonight the water is moving again. I think the second one is almost ready.<br><br>I recorded her humming on the <b>MUSIC BOX</b> on this desk. The Sleepwalker walks straight to it, every time, and just stands there. It forgets all about you until the song stops.<br><br>Left my coat in the OBSERVATION room again, with my keycard in the pocket. I am not walking down the SOUTH HALL to get it. Not with the lights out down there.</span>`,
   gen: `<h2>GENERATOR · HOW TO START IT</h2>1. Put in <b>3 fuses</b>.<br>2. Pull the starter cord. It takes three good pulls.<br>3. It is <b>very loud</b>. Do not start it if anything is out.<br><span class="hand">Who keeps taking the spare fuses?? I have found them in RECORDS, in the COLD ROOM, in the PUMP ROOM, and in the CAGES. Put them BACK.</span>`,
+  sleep: `<h2>SLEEP STUDY · D-10.2</h2>Night 1: &nbsp;walked to the round room door. Stood there until morning.<br>Night 2: &nbsp;the same.<br>Night 9: &nbsp;the same.<br>Night 30: the same.<br><br>It has no eyes to open, so it took us a month to work it out. <b>It is asleep.</b> It has never once been awake. It grabs at people the way you grab your pillow in a bad dream.<span class="hand">It isn't hunting us. It is dreaming. And in the dream, it is looking for its mother. So why do we keep it in a room where it can hear her humming?</span>`,
+  lights: `<h2>LIGHT SWITCHES</h2>Floor 10 has four parts: <b>RING HALL, SOUTH HALL, EAST WING, CAGES</b>. Each one has its own light switches on the walls.<br><br>The generator is old. It can only light <b>TWO parts at a time</b>. Turn on a third one, and the oldest one goes dark.<br><br><b>Light stops the Sleepwalker. Dark lets it walk.</b> You choose where it can go.<br><span class="hand">The live map in OBSERVATION shows where it is. So does the little one by Room 10-2.</span>`,
   cold: `<h2>COLD ROOM · 2010 TO 2016</h2>Everything we made in the first six years is in these drawers. None of them lived longer than a week.<br><br>2012: 3 days. 2014: 6 days.<br><br><span class="hand">Somebody keeps leaving flowers on drawer 14. Please stop. We are not supposed to be sad about them.</span>`,
   cage: `<h2>CAGES · ORDER FORM</h2>Five cages, delivered. She has one child so far, and a second one is growing. The Director says to order ten more.<br><br>The new cages all lock with <b>power</b>. It is faster, and nobody has to get close.<br><span class="hand">I am keeping the old IRON KEY for Room 10-2 in this desk anyway. What happens if the power ever goes out?</span>`,
 };
@@ -541,15 +623,27 @@ const anims = [];
 function anim(dur, fn, done) { anims.push({ t: 0, dur, fn, done }); }
 // the lights: weak, flickering, and every dark moment is a chance for it to move
 const LIGHT = { on: true, t: 3, steady: false };
-function setLights(on) { LIGHT.on = on; for (const l of lamps) { const a = on && !l.dead; l.L.intensity = a ? l.base : 0; l.pm.emissiveIntensity = a ? 1.4 : 0; } poolL.intensity = on ? 3 : .6; hemi.intensity = on && !darkAt(P.x, P.z) ? .2 : .015; }
+function setLights(on) { LIGHT.on = on; for (const l of lamps) { const a = on && !l.dead && ZON[zoneOf(l.L.position.x, l.L.position.z)]; l.L.intensity = a ? l.base : 0; l.pm.emissiveIntensity = a ? 1.4 : 0; } poolL.intensity = on ? 3 : .6; hemi.intensity = on && !darkAt(P.x, P.z) ? .2 : .015; }
 function lightTick(dt) {
   hemi.intensity = LIGHT.on && !darkAt(P.x, P.z) ? .2 : .015;
   if (LIGHT.steady) return;
   LIGHT.t -= dt;
-  if (LIGHT.t <= 0) { const hard = F.gen && !F.locked; if (LIGHT.on) { setLights(false); LIGHT.t = F.proto ? (hard ? 1.2 : .9) + R() * 1.4 : .25 + R() * .3; sfx.buzz(); } else { setLights(true); LIGHT.t = F.proto ? (hard ? 2 : 2.6) + R() * (hard ? 2.2 : 3) : 1.5 + R() * 3; sfx.click(); } }
+  if (LIGHT.t <= 0) { const hard = F.gen && !F.locked; if (LIGHT.on) { setLights(false); LIGHT.t = F.proto ? (hard ? 1.3 : .9) + R() * 1.2 : .25 + R() * .3; sfx.buzz(); } else { setLights(true); LIGHT.t = F.proto ? (hard ? 13 : 2.6) + R() * (hard ? 8 : 3) : 1.5 + R() * 3; sfx.click(); } }
 }
 // the new wings have no lights at all until the generator is running
-function darkAt(x, z) { return !F.gen && (x > 30 || z > 26 || (x > 26 && z > 18)); }
+// after that there is only enough power for two parts of the floor, and you choose which two
+const ZON = { ring: true, south: false, east: false, cages: false }, ZORD = [], ZNAME = { ring: 'RING HALL', south: 'SOUTH HALL', east: 'EAST WING', cages: 'CAGES' };
+function zoneOf(x, z) { return x > 33 && z > 20 ? 'cages' : x > 33 || (x > 30 && z < 29.5) ? 'east' : z > 26 || (x > 26 && z > 18) ? 'south' : 'ring'; }
+function darkAt(x, z) { return !ZON[zoneOf(x, z)]; }
+function setZone(z, on) { const i = ZORD.indexOf(z); if (i >= 0) ZORD.splice(i, 1); let off = null; ZON[z] = on; if (on) { ZORD.push(z); if (ZORD.length > 2) { off = ZORD.shift(); ZON[off] = false; } } setLights(LIGHT.on); SWITCHES.forEach(paintSwitch); return off; }
+const SWITCHES = [];
+function paintSwitch(s) { const on = F.gen && ZON[s.z]; s.hd.rotation.x = on ? -.7 : .7; s.m.color.setHex(on ? 0x2bd060 : 0x8a3a20); s.m.emissive.setHex(F.gen ? (on ? 0x20ff60 : 0xff5a20) : 0x000000); }
+function flipZone(z) {
+  if (F.locked && F.breaker) return; if (!F.gen) { sfx.deny(); say('Nothing happens. <b>No power.</b> These switches need the generator.', 3); return; }
+  sfx.clunk(); const on = !ZON[z], off = setZone(z, on); updObj();
+  const there = SS.state === 'hunt' && zoneOf(SS.x, SS.z) === z && Math.hypot(SS.x - P.x, SS.z - P.z) < 12 && los(SS.x, SS.z, P.x, P.z);
+  say('The <b>' + ZNAME[z] + '</b> lights go ' + (on ? 'on' : 'off') + '.' + (off ? ' There is not enough power, so the <b>' + ZNAME[off] + '</b> goes dark.' : '') + (there && on ? ' The Sleepwalker stops in the middle of a step.' : ''), 3.2);
+}
 
 // ---------- navigation (same grid as floor 9) ----------
 const NAV = { cs: .5, nx: 93, nz: 82, blk: null }; let navDirty = true;
@@ -580,20 +674,22 @@ const ROAM = [[15, 5.5], [6.5, 20], [23.5, 20], [23.5, 6], [5, 27.8], [15, 27.8]
 function roam() { const near = ROAM.filter(([x, z]) => Math.hypot(x - P.x, z - P.z) < 13 && Math.hypot(x - SS.x, z - SS.z) > 3); const list = near.length && R() < .7 ? near : ROAM; return list[Math.floor(R() * list.length)]; }
 function updateSW(dt) {
   const d = Math.hypot(P.x - SS.x, P.z - SS.z); let sp = 0;
-  if (SS.state === 'in') { SW.g.position.set(SS.x, 0, SS.z); $('red').style.opacity = 0; return; }
+  if (SS.state === 'in') { swLife(dt, false, true); SW.g.position.set(SS.x, 0, SS.z); $('red').style.opacity = 0; return; }
   const dk = darkAt(SS.x, SS.z), held = (LIGHT.on && !dk) || inBeam();
   // you crawled out while it was in the cell: it goes to the hatch and reaches through after you, instead of walking round
   const out = P.x < 4 && P.z > 18.05 && P.z < 22; if (out && !SS.wasOut && SS.state === 'hunt' && inCell(SS.x, SS.z)) { SS.lure = T + 28; SS.re = 0; say('It folds itself down against the hatch, and one long arm reaches through after you. It is <b>too tall to follow</b>. Run round and pull the <b>CELL DOOR</b> lever!', 6); } SS.wasOut = out;
   // in the lit halls it always knows where you are. In the dark wings it has to hear you, or be close.
   SS.know -= dt; if (!dk || d < P.noise * 1.6 || (d < 6 && los(SS.x, SS.z, P.x, P.z))) SS.know = 5;
+  // her lullaby: it forgets about you and walks to the music box
+  const song = MBOX.t > 0, lis = song && Math.hypot(MBOX.x - SS.x, MBOX.z - SS.z) < 1.2; if (song) { SS.know = 0; SS.daze = 2.2; } else SS.daze = (SS.daze || 0) - dt; const daze = !song && SS.daze > 0;
   const chase = SS.know > 0;
-  if (SS.state === 'hunt' && !held) {
-    SS.re -= dt; if (SS.re <= 0) { const h = SS.lure > T; SS.re = chase || h ? .3 : 2;
-      if (h) SS.path = findPath(SS.x, SS.z, 1.8, 17.3); else if (chase) { SS.goal = null; SS.path = findPath(SS.x, SS.z, P.x, P.z); }
+  if (SS.state === 'hunt' && !held && !lis && !daze) {
+    SS.re -= dt; if (SS.re <= 0) { const h = SS.lure > T; SS.re = chase || h || song ? .3 : 2;
+      if (song) SS.path = findPath(SS.x, SS.z, MBOX.x, MBOX.z); else if (h) SS.path = findPath(SS.x, SS.z, 1.8, 17.3); else if (chase) { SS.goal = null; SS.path = findPath(SS.x, SS.z, P.x, P.z); }
       else { if (!SS.goal || !SS.path.length || Math.hypot(SS.goal[0] - SS.x, SS.goal[1] - SS.z) < 1) SS.goal = roam(); SS.path = findPath(SS.x, SS.z, SS.goal[0], SS.goal[1]); if (!SS.path.length) SS.goal = null; } }
-    sp = stepAlong(SS, dk ? (chase ? 3.6 : 2.6) : 5.8, dt, .45);
+    sp = stepAlong(SS, dk ? (chase ? 3.6 : song ? 3.4 : 2.6) : 5.8, dt, .45);
     SS.stepT = (SS.stepT || 0) - dt; if (SS.stepT <= 0 && sp > .2) { SS.stepT = dk ? .42 : .28; sfx.patter(panTo(SS.x, SS.z), Math.min(.5, 3.4 / Math.max(1, d))); }
-    if (d < 1.2 && !dead && !out && los(SS.x, SS.z, P.x, P.z)) catchPlayer('sw');
+    if (d < (song ? (P.run ? .8 : 0) : 1.2) && !dead && !out && los(SS.x, SS.z, P.x, P.z)) catchPlayer('sw');
   }
   if (held && SS.state === 'hunt' && !SS.wasHeld) { SS.snap = .3; }
   SS.wasHeld = held;
@@ -601,8 +697,9 @@ function updateSW(dt) {
   SW.g.position.set(SS.x, 0, SS.z); SW.g.rotation.y = SS.yaw;
   SS.ph += dt * sp * 2.6;
   SW.legs.forEach(l => { l.hip.rotation.x = Math.sin(SS.ph + l.off) * .45; l.kn.rotation.x = Math.max(0, -Math.cos(SS.ph + l.off)) * .6; });
-  SW.arms.forEach(a0 => { a0.sh.rotation.x = held ? -1.15 + (a0.sd > 0 ? .25 : 0) : -.4 + Math.sin(SS.ph + (a0.sd > 0 ? Math.PI : 0)) * .35; a0.el.rotation.x = held ? -.35 : -.1; });   // frozen mid-reach whenever the light is on it
-  SW.head.rotation.z = held ? .35 : .35 + Math.sin(T * 9) * .2;
+  SW.arms.forEach(a0 => { a0.sh.rotation.x = held ? -1.15 + (a0.sd > 0 ? .25 : 0) : -.4 + Math.sin(SS.ph + (a0.sd > 0 ? Math.PI : 0)) * .35; a0.el.rotation.x = held ? -.35 : -.1; if ((lis || daze) && !held) { a0.sh.rotation.x = -.08 + Math.sin(T * 1.1 + a0.sd) * .06; a0.el.rotation.x = -.05; } });   // frozen mid-reach whenever the light is on it
+  SW.head.rotation.z = held ? .35 : lis || daze ? .5 + Math.sin(T * 1.1) * .18 : .35 + Math.sin(T * 9) * .2;
+  swLife(dt, held, (lis || daze) && !held);
   $('red').style.opacity = SS.state === 'hunt' && !held && chase ? Math.max(0, .6 - d / 18) : 0;
   if (SS.state === 'hunt' && d < 10) { SS.hb = (SS.hb || 0) - dt; if (SS.hb <= 0) { SS.hb = d < 4 ? .35 : .6; sfx.heart(); } }
 }
@@ -619,19 +716,20 @@ function cradleTick(dt) {
 function pullCell() {
   if (!F.gen) { sfx.deny(); say(F.card ? 'The lever is dead. <b>No power.</b>' : 'The lever is dead. <b>No power.</b> The generator is in the EAST WING.', 3); return; }
   cLever.rotation.x = -1; sfx.gate(panTo(4, 13)); cellDoor.userData.s.on = true; navDirty = true; anim(.4, k => cellDoor.position.z = DOOR_OPEN + k * (DOOR_SHUT - DOOR_OPEN));
-  if (inCell(SS.x, SS.z)) { F.swIn = true; SS.state = 'in'; SS.x = Math.min(SS.x, 2.5); SW.g.rotation.y = Math.PI / 2; updObj(); if (F.key) say('The door slams shut. It is standing on the other side, perfectly still. The door is only held by power. <b>Lock it with the IRON KEY!</b>', 6); else say('The door slams shut. It is standing on the other side, perfectly still. But the door is only held by <b>power</b>, and the power is failing. There is an old <b>IRON KEY</b> in the CAGES.', 7); HOLD.t = 70; }
+  if (inCell(SS.x, SS.z)) { F.swIn = true; SS.state = 'in'; SS.x = Math.min(SS.x, 2.5); SW.g.rotation.y = Math.PI / 2; updObj(); if (F.key) say('The door slams shut. It is standing on the other side, perfectly still. The door is only held by power. <b>Lock it with the IRON KEY!</b>', 6); else say('The door slams shut. It is standing on the other side, perfectly still. But the door is only held by <b>power</b>, and the power is failing. There is an old <b>IRON KEY</b> in the CAGES.', 7); HOLD.t = 70; HBT.t = 4; SS.song = MBOX.out && inCell(MBOX.x, MBOX.z); if (SS.song) { HOLD.t = 95; MBOX.t = 999; later(7.5, () => { if (F.swIn) say('Through the little window, you can see it <b>sit down on the floor</b> next to the music box. It is not trying to get out. Not while the song plays.', 5.5); }); } later(15, () => { if (F.swIn && !F.locked) paCall('trap'); }); }
   else { say('The door slams shut on an empty room.', 3); later(3, openCell); }
 }
+function reopen() { F.swIn = false; HOLD.t = 0; SS.state = 'hunt'; SS.lure = 0; SS.re = 0; SS.know = 4; MBOX.t = Math.min(MBOX.t, 3); openCell(); sfx.screech(); updObj(); say('The door slides open. It was <b>still in there</b>. The speaker on the wall is laughing, and it does not sound like Ray anymore.', 5.5); }
 function openCell() { cLever.rotation.x = 0; cellDoor.userData.s.on = false; navDirty = true; anim(1, k => cellDoor.position.z = DOOR_SHUT - k * (DOOR_SHUT - DOOR_OPEN)); }
-function lockCell() { F.locked = true; HOLD.t = 0; bestCP = Math.max(bestCP, 3); saveRun(); sfx.clunk(); wakeArms(); beatT = 1.5; updObj(); say('The old key turns. CLUNK. Now it is locked with iron, not with power. It is <b>not</b> getting out.<br>Behind you, the heartbeat is getting <b>faster</b>.', 6.5); }
+function lockCell() { F.locked = true; HOLD.t = 0; bestCP = Math.max(bestCP, 3); saveRun(); sfx.clunk(); wakeArms(); beatT = 1.5; MBOX.t = 0; updObj(); say('The old key turns. CLUNK. Now it is locked with iron, not with power. It is <b>not</b> getting out.<br>Behind you, the heartbeat is getting <b>faster</b>.', 6.5); }
 function resetBreaker() {
-  F.breaker = true; brLever.rotation.x = 1.2; sfx.clunk(); LIGHT.steady = true; setLights(true); updObj();
+  F.breaker = true; brLever.rotation.x = 1.2; sfx.clunk(); LIGHT.steady = true; for (const z in ZON) ZON[z] = true; SWITCHES.forEach(paintSwitch); setLights(true); updObj();
   say('CLUNK. Every light on floor 10 comes on, and stays on. The flickering stops.', 4);
   later(4.5, endingScene);
 }
 // ---------- the keycard, the fuses and the generator ----------
 const RUN = { room: [0, 1, 2], spot: [0, 0, 0] };
-function saveRun() { try { sessionStorage.setItem('ds10', JSON.stringify({ RUN, card: F.card, log: F.log, note: F.note, east: F.east, key: F.key, got: FUSE.map(f => f.got) })); } catch (e) {} }
+function saveRun() { try { sessionStorage.setItem('ds10', JSON.stringify({ RUN, card: F.card, box: MBOX.have || MBOX.out, calls: CALLS.done, log: F.log, note: F.note, east: F.east, key: F.key, got: FUSE.map(f => f.got) })); } catch (e) {} }
 const SPOTS = [[[6, .92, 38.9], [11.5, .72, 30.6], [.6, .72, 39.3]], [[25.1, 1.02, 34.5], [32.4, .72, 30.3], [24.4, 1.02, 34.5]], [[45.4, .72, 11.7], [35, .97, 19.2]], [[34, .72, 39.4], [45.4, .72, 20.8], [45, .87, 38.1]]];
 const FUSE = [0, 1, 2].map(() => ({ g: fuseMesh(), got: false, p: [0, 0, 0] }));
 function layFuses(old) {
@@ -639,12 +737,12 @@ function layFuses(old) {
   FUSE.forEach((f, i) => { f.p = SPOTS[RUN.room[i]][RUN.spot[i]]; f.g.position.set(...f.p); f.g.rotation.z = Math.PI / 2; f.g.rotation.y = .6; f.t.x = f.p[0]; f.t.y = f.p[1]; f.t.z = f.p[2]; });
 }
 function takeFuse(f) { f.got = true; f.g.visible = false; F.fuses++; SS.know = 6; sfx.beep(); saveRun(); updObj(); say(F.fuses === 3 ? 'That is all three. Get them to the <b>GENERATOR</b>.' : 'A fuse. <b>' + F.fuses + ' of 3</b>.', 3); }
-function openEast(quiet) { F.east = true; navDirty = true; if (!quiet) { sfx.beep(); sfx.door(); saveRun(); updObj(); say('The keycard works. Every EAST WING door slides open. It is <b>pitch black</b> in there.', 4.5); }
+function openEast(quiet) { F.east = true; navDirty = true; if (!quiet) { sfx.beep(); sfx.door(); saveRun(); updObj(); say('The keycard works. Every EAST WING door slides open. It is <b>pitch black</b> in there.', 4.5); CALLS.t = 14; }
   cardDoors.forEach((c, i) => { c.d.userData.s.on = false; c.pad.material.emissive.set(0x20ff50); const go = k => { c.d.position.z = c.z0 - k * 1.95; cardStripes[i].position.z = c.z0 - k * 1.95; }; if (quiet) go(1); else anim(1, go); }); }
 function pullCord() { if (pullCord.busy) return; pullCord.busy = true; F.pulls++; sfx.pull(); sfx.rumble(0, .5); SS.know = 9; anim(.35, k => cord.position.x = 36.72 - Math.sin(k * Math.PI) * .5); fly.userData.v = 14; later(1.1, () => pullCord.busy = false); updObj();
   if (F.pulls < 3) { say(F.pulls === 1 ? 'It coughs, and dies. <b>That was loud.</b>' : 'It almost catches...', 2.4); return; }
   later(.8, () => genOn(false)); }
-function genOn(quiet) { F.gen = true; F.fused = F.east = F.card = true; F.fuses = 3; slots.forEach(f => f.visible = true); fly.userData.on = true; lamps.forEach(l => l.dead = false); startGenHum(); setLights(true); LIGHT.t = 4; if (quiet) return; bestCP = Math.max(bestCP, 2); saveRun(); sfx.whir(); sfx.clunk(); updObj(); say('The generator roars awake, and the lights come on all over floor 10. They flicker worse than before. But the <b>CELL DOOR</b> has power now.', 6); }
+function genOn(quiet) { F.gen = true; F.fused = F.east = F.card = true; F.fuses = 3; slots.forEach(f => f.visible = true); fly.userData.on = true; lamps.forEach(l => l.dead = false); startGenHum(); for (const z in ZON) ZON[z] = false; ZORD.length = 0; LIGHT.on = true; setZone('east', true); setZone('cages', true); LIGHT.t = 14; if (quiet) return; bestCP = Math.max(bestCP, 2); saveRun(); sfx.whir(); sfx.clunk(); updObj(); say('The generator roars awake. But it can only light <b>two parts</b> of the floor at a time. The EAST WING and the CAGES are lit. <b>Everything else just went dark.</b>', 6.5); later(8, () => paCall('gen')); }
 // ---------- the Cradle's arms: step over them. Walk. Do not run. ----------
 const ARMS = [];
 function layArm(pts, r = .075, awake = false) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, z, y]) => new THREE.Vector3(x, y === undefined ? .07 : y, z))), 70, r, 9, false), CR.flesh); m.castShadow = m.receiveShadow = true; scene.add(m); const tip = pts[pts.length - 1]; for (let i = -2; i <= 2; i++) { const f = mesh(new THREE.CylinderGeometry(.012, .03, .42, 7), CR.flesh, 0, 0, 0, m); const p = pts[pts.length - 2], a = Math.atan2(tip[0] - p[0], tip[1] - p[1]) + i * .28; f.position.set(tip[0] + Math.sin(a) * .2, .05, tip[1] + Math.cos(a) * .2); f.rotation.set(Math.PI / 2, 0, 0); f.rotation.order = 'YXZ'; f.rotation.y = a; } m.visible = !awake; ARMS.push({ pts, m, awake, cd: 0 }); }
@@ -661,19 +759,88 @@ function grab(a) {
   P.hold = 2.3; SS.know = 9; sfx.snap(0); sfx.beat(0, .5); if (!LIGHT.steady) { setLights(false); LIGHT.t = 2; }
   say(pool ? 'Cold fingers snap shut around your ankle, and <b>pull you toward the water</b>...' : 'You woke it. Cold fingers snap shut around your <b>ankle</b>, and every light goes out.', 3);
 }
+// ---------- the MUSIC BOX: her lullaby, recorded. It walks to the song and forgets about you ----------
+const MBOX = { have: false, out: false, t: 0, x: 12.75, z: 23.1, n: 0, nt: 0, g: new THREE.Group() };
+{ const wd = M({ color: 0x5a2f1c, roughness: .55 }), br = M({ color: 0xc9a04a, roughness: .3, metalness: .85 }), g = MBOX.g; mesh(new THREE.BoxGeometry(.3, .15, .22), wd, 0, .075, 0, g); const lid = mesh(new THREE.BoxGeometry(.3, .02, .22), wd, 0, .24, -.11, g); lid.rotation.x = -1.2; MBOX.cyl = mesh(new THREE.CylinderGeometry(.045, .045, .22, 18), br, 0, .16, 0, g); MBOX.cyl.rotation.z = Math.PI / 2; for (let i = 0; i < 14; i++) mesh(new THREE.SphereGeometry(.007, 6, 5), br, Math.cos(i * 2.4) * .046, -.1 + i * .015, Math.sin(i * 2.4) * .046, MBOX.cyl); mesh(new THREE.CylinderGeometry(.008, .008, .12, 8), br, .2, .09, 0, g).rotation.z = Math.PI / 2; MBOX.crank = mesh(new THREE.BoxGeometry(.015, .1, .015), br, .25, .06, 0, g); g.position.set(12.75, .86, 23.1); g.rotation.y = 1.2; scene.add(g); }
+const TUNE = [659, 0, 587, 523, 0, 440, 523, 0, 587, 0, 0, 0, 659, 0, 784, 659, 0, 523, 440, 0, 0, 0, 0, 0];
+function useBox() {
+  if (!playing || overlay || dead || frozen || P.hold > 0) return;
+  if (!MBOX.have) { if (MBOX.out) say('The music box is not with you. You left it on the floor.', 2.5); return; }
+  const o = { x: P.x - Math.sin(P.yaw) * .6, z: P.z - Math.cos(P.yaw) * .6 }; if (!los(P.x, P.z, o.x, o.z)) { o.x = P.x; o.z = P.z; } const a = { x: o.x, z: o.z }; collide(a, .5, true); if (los(P.x, P.z, a.x, a.z)) { o.x = a.x; o.z = a.z; }
+  Object.assign(MBOX, { have: false, out: true, t: 22, x: o.x, z: o.z, n: 0, nt: 0 }); MBOX.th.x = o.x; MBOX.th.z = o.z; MBOX.th.y = .2; MBOX.g.position.set(o.x, 0, o.z); MBOX.g.visible = true; sfx.click(); updObj();
+  if (!MBOX.used) { MBOX.used = true; say('You wind it up and put it down. Her lullaby starts to play. The Sleepwalker will walk to it, and forget about you, <b>until the song stops</b>. You can walk right past it. Just do not <b>run</b> into it.', 5.5); }
+}
+function takeBox(first) { MBOX.have = true; MBOX.out = false; MBOX.t = 0; MBOX.g.visible = false; sfx.click(); saveRun(); updObj(); if (first) { say('A <b>music box</b>. ' + (window.IS_TOUCH ? 'Press <b>MUSIC</b>' : 'Press <b>Q</b>') + ' to wind it up and put it down. The Sleepwalker walks to the song.', 5.5); later(7, () => paCall('box')); } }
+function boxTick(dt) {
+  if (MBOX.t <= 0) return; MBOX.t -= dt; MBOX.cyl.rotation.x += dt * 2; MBOX.crank.rotation.x += dt * 2;
+  MBOX.nt -= dt; if (MBOX.nt <= 0) { MBOX.nt = MBOX.t < 4 ? .42 : .3; const f = TUNE[MBOX.n++ % TUNE.length], v = Math.min(.14, .5 / Math.max(2, Math.hypot(P.x - MBOX.x, P.z - MBOX.z))) * (F.swIn ? .5 : 1), pn = panTo(MBOX.x, MBOX.z); if (f) { tone(f * 2, 1.1, 'sine', v, pn); tone(f * 4, .5, 'triangle', v * .35, pn); } }
+  if (MBOX.t <= 0) { MBOX.t = 0; updObj(); if (!F.swIn) say('The song winds down, and stops. Somewhere in the dark, it lifts its head.', 3); }
+}
+// ---------- the speakers: the real Ray helps you. The other one always gets one thing wrong ----------
+const CALLS = { done: {}, t: 1e9, q: null, watch: 0 }, FROOM = ['RECORDS', 'the COLD ROOM', 'the PUMP ROOM', 'the CAGES'];
+const LINES = {
+  hello: "Joe? It's Ray, from the day shift. I'm at home. The storm woke me up, and my dog Biscuit is hiding under the bed. I can talk to you on the floor 10 speakers from my phone. I'll help you if I can.",
+  box: "Joe, it's Ray. You found the music box? Good. Wind it up, put it down, and walk away. It will go to the song every time. Just don't forget to go back and get it.",
+  fuse: () => { const i = FUSE.findIndex(f => !f.got); return "Joe, it's Ray. Biscuit says hi. I remember where one of those fuses went. Look in " + FROOM[RUN.room[i < 0 ? 0 : i]] + '.'; },
+  gen: "Joe, it's Ray. Nice work. Now listen. It freezes in the light, and it walks in the dark. So turn the lights off where you want it to go, and on where you don't.",
+  torch: "Joe, it's Ray. My cat is still hiding under the bed. Listen to me. It can see your flashlight. Turn your flashlight off, right now.",
+  wrong: () => { const bad = [0, 1, 2, 3].find(k => !RUN.room.includes(k)); return "Joe, it's Ray. I'm right downstairs on floor 9. I saw a fuse in " + FROOM[bad] + '. Run. Nothing is near you.'; },
+  trap: "Joe, it's Ray. I'm at home, looking at the stars. It's such a clear night. Listen, that room is empty. It got out behind you. Pull the lever and look inside.",
+  run: "Joe, it's Ray, from the night shift. She's fast asleep. You're almost there. Run. Run to the breaker.",
+};
+const FAKE = { torch: 1, wrong: 1, trap: 1, run: 1 };
+function paCall(k) {
+  if (CALLS.done[k] || dead || won) return; CALLS.done[k] = 1; const t = typeof LINES[k] === 'function' ? LINES[k]() : LINES[k], e = $('pa');
+  sfx.call(0); noise(.5, .06, 2600, 1); later(.8, () => { if (dead) return; e.innerHTML = '<b>SPEAKER</b><br>"' + t + '"'; e.style.display = 'block'; const s = Math.max(6, t.length * .072); later(s, () => { if (CALLS.last === k) e.style.display = 'none'; }); CALLS.last = k; if (k === 'torch') CALLS.watch = s + 5;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.pitch = .7; u.rate = 1; u.volume = .9; speechSynthesis.speak(u); } catch (x) {} });
+}
+function callTick(dt) {
+  if (F.proto && !CALLS.done.hello) { CALLS.h = (CALLS.h || 0) + dt; if (CALLS.h > 7) paCall('hello'); }
+  if (F.east && !F.gen && F.fuses < 3) { CALLS.t = Math.min(CALLS.t, 30) - dt; if (CALLS.t <= 0) { CALLS.t = 30; if (!CALLS.q) { CALLS.q = ['fuse', 'torch', 'wrong']; for (let i = 2; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [CALLS.q[i], CALLS.q[j]] = [CALLS.q[j], CALLS.q[i]]; } } const k = CALLS.q.find(q => !CALLS.done[q]); if (k) paCall(k); } }
+  // if you do what the wrong voice says, it tells the Sleepwalker where you are
+  if (CALLS.watch > 0) { CALLS.watch -= dt; if (!torchOn) { CALLS.watch = 0; SS.know = 14; sfx.patter(0, .4); say('The speaker <b>giggles</b>. Ray has a dog, not a cat. Somewhere close, bare feet start to walk toward you.', 5); } }
+  if (F.locked && !F.breaker && ringR() < 5.5) paCall('run');
+}
+// ---------- the heartbeat: when it races she is feeling around for you. Stand still ----------
+const HBT = { s: 'calm', t: 4, b: 0, m: 0 };
+function beatTick(dt) {
+  if (!F.locked || F.breaker || frozen || P.hold > 0 || ringR() > 5.55) { HBT.s = 'calm'; HBT.t = Math.max(HBT.t, 2.2); HBT.m = 0; return; }
+  HBT.t -= dt; HBT.b -= dt; const live = HBT.s !== 'calm';
+  if (HBT.t <= 0) { if (HBT.s === 'calm') { HBT.s = 'warn'; HBT.t = 1; HBT.m = 0; say(HBT.seen ? 'The heartbeat races. <b>STAND STILL.</b>' : 'The heartbeat starts to <b>race</b>. All around you, her arms lift off the floor. She is feeling around for you. <b>STAND STILL.</b>', HBT.seen ? 2.4 : 4); HBT.seen = true; } else if (HBT.s === 'warn') { HBT.s = 'feel'; HBT.t = 2.6 + R() * 1.2; } else { HBT.s = 'calm'; HBT.t = 2.6 + R() * 1.8; say('It slows down. <b>Walk.</b>', 1.6); } }
+  if (live && HBT.b <= 0) { HBT.b = .3; sfx.beat(panTo(RC.x, RC.z), .4); }
+  if (live) $('red').style.opacity = HBT.s === 'feel' ? .55 : .3;
+  if (HBT.s === 'feel' && P.noise > 0) { HBT.m += dt; if (HBT.m > .15) { HBT.s = 'calm'; HBT.t = 2.6; const aw = ARMS.filter(a => a.awake); grab(aw.reduce((b, a) => Math.hypot(a.pts[3][0] - P.x, a.pts[3][1] - P.z) < Math.hypot(b.pts[3][0] - P.x, b.pts[3][1] - P.z) ? a : b)); } }
+}
+// ---------- the live map ----------
+const LMAP = { c: document.createElement('canvas'), t: 0 }; LMAP.c.width = 552; LMAP.c.height = 480; LMAP.tx = new THREE.CanvasTexture(LMAP.c); LMAP.tx.colorSpace = THREE.SRGBColorSpace; LMAP.at = [];
+const MROOMS = [[10, 0, 20, 4], [4, 4, 26, 22], [0, 8, 4, 18], [0, 18, 4, 22], [0, 22, 9, 26], [12, 22, 18, 26], [26, 8, 30, 18], [26, 18, 30, 26], [0, 26, 30, 29.5], [0, 29.5, 12, 40], [12, 29.5, 20, 40], [20, 29.5, 33, 40], [30, 4, 33, 29.5], [33, 2, 46, 11], [33, 11, 46, 20], [33, 20, 46, 40]];
+function mapScreen(w, x, y, z, ry) { const h = w * 480 / 552, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: LMAP.tx, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); const b = mesh(new THREE.BoxGeometry(w + .12, h + .12, .06), MAT.dark, x - Math.sin(ry) * .04, y, z - Math.cos(ry) * .04); b.rotation.y = ry; LMAP.at.push([x, z]); }
+function drawMap() {
+  const g = LMAP.c.getContext('2d'), s = 11.4, X = v => 14 + v * s, Z = v => 16 + v * s; g.fillStyle = '#04100c'; g.fillRect(0, 0, 552, 480);
+  for (const [a, b, c, d] of MROOMS) { const lit = LIGHT.on && ZON[zoneOf((a + c) / 2, (b + d) / 2)]; g.fillStyle = lit ? '#b9a74e' : '#0c2a20'; g.fillRect(X(a), Z(b), (c - a) * s, (d - b) * s); g.strokeStyle = '#5fd09a'; g.lineWidth = 2; g.strokeRect(X(a), Z(b), (c - a) * s, (d - b) * s); }
+  g.fillStyle = '#02080a'; g.beginPath(); g.arc(X(15), Z(13), 3.9 * s, 0, 7); g.fill(); g.strokeStyle = '#5fd09a'; g.stroke();
+  g.font = 'bold 17px Courier New'; g.textAlign = 'center'; const lab = (t, x, z, k) => { g.fillStyle = k && LIGHT.on && ZON[k] ? '#1a1400' : '#9ff0c4'; g.fillText(t, X(x), Z(z)); }; lab('RING HALL', 15, 6.4, 'ring'); lab('SOUTH HALL', 15, 28.3, 'south'); lab('EAST', 39.5, 7, 'east'); lab('CAGES', 39.5, 30, 'cages'); lab('10-2', 2, 13.4, 'ring');
+  if (MBOX.t > 0) { g.fillStyle = '#d9a0ff'; g.beginPath(); g.arc(X(MBOX.x), Z(MBOX.z), 6, 0, 7); g.fill(); }
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(P.x), Z(P.z), 5, 0, 7); g.fill();
+  if (F.proto) { g.fillStyle = Math.sin(T * 8) > -.3 ? '#ff2a1a' : '#7a1008'; g.beginPath(); g.arc(X(SS.x), Z(SS.z), 8, 0, 7); g.fill(); }
+  g.textAlign = 'left'; g.font = 'bold 15px Courier New'; g.fillStyle = '#ff5a4a'; g.fillText('RED = IT', 18, 468 - 462 + 8); LMAP.tx.needsUpdate = true;
+}
 let powT = 0;
 function playTick(dt) {
   // the flashlight battery
-  if (torchOn) { BAT.v = Math.max(0, BAT.v - dt * 1.4); torch.intensity = TORCH_I * (BAT.v < 15 && Math.sin(T * 31) + Math.sin(T * 17) > .9 ? .15 : 1); if (BAT.v <= 0) { torchOn = false; torch.intensity = 0; sfx.click(); say('Your flashlight <b>dies</b>. It will slowly come back if you leave it off.', 3); } } else BAT.v = Math.min(100, BAT.v + dt * .9);
+  if (torchOn) { BAT.v = Math.max(0, BAT.v - dt * .3); const near = inBeam() ? Math.max(.3, Math.min(1, (Math.hypot(SS.x - P.x, SS.z - P.z) - .4) / 2.6)) : 1; playTick.n = (playTick.n || 1) + (near - (playTick.n || 1)) * Math.min(1, dt * 6); torch.intensity = TORCH_I * playTick.n * (BAT.v < 15 && Math.sin(T * 31) + Math.sin(T * 17) > .9 ? .15 : 1); if (BAT.v <= 0) { torchOn = false; torch.intensity = 0; sfx.click(); say('Your flashlight <b>dies</b>. It will slowly come back if you leave it off.', 3); } } else BAT.v = Math.min(100, BAT.v + dt * 2.5);
   // running near an arm wakes it up
   if (P.run && !(P.hold > 0)) for (const a of ARMS) { a.cd -= dt; if (a.cd > 0 || !a.m.visible) continue; for (let i = 1; i < a.pts.length; i++) if (segDist(P.x, P.z, a.pts[i - 1], a.pts[i]) < .5) { grab(a); break; } if (P.hold > 0 || dead) break; }
+  const shutEnough = cellDoor.position.z > 12.3; cellDoor.children.forEach(c => c.visible = shutEnough);   // the ribs slide away into the wall
   // the door only holds while the power lasts
   if (F.swIn && !F.locked) { const t0 = HOLD.t; HOLD.t -= dt; if (t0 > 20 && HOLD.t <= 20) { sfx.alarm(1); say('The door is groaning. It is almost out of power.', 3); }
-    if (HOLD.t <= 0) { HOLD.t = 0; F.swIn = false; SS.state = 'hunt'; SS.lure = 0; SS.re = 0; openCell(); sfx.screech(); updObj(); say('The power to the door dies, and it <b>slides back open</b>. It is out again. You have to trap it one more time.', 6); } }
+    if (HOLD.t <= 0) { HOLD.t = 0; F.swIn = false; SS.state = 'hunt'; SS.lure = 0; SS.re = 0; MBOX.t = Math.min(MBOX.t, 6); openCell(); sfx.screech(); updObj(); say('The power to the door dies, and it <b>slides back open</b>. It is out again. You have to trap it one more time.', 6); } }
   if (!F.south && P.z > 26.3) { F.south = true; if (!F.gen) say('There is no power down here at all. It can move whenever it wants. <b>Keep quiet.</b>', 4.5); }
   if (fly.userData.on) fly.rotation.x += dt * 22; else if (fly.userData.v > .1) { fly.rotation.x += dt * fly.userData.v; fly.userData.v *= 1 - dt * 1.6; }
   if (genHum) genHum.gain.value = Math.min(.07, .5 / Math.max(6, Math.hypot(P.x - 39, P.z - 6.5)));
-  ARMS.forEach((a, i) => { a.m.position.y = a.cd > 2.6 && P.hold > 0 ? Math.abs(Math.sin(T * 24)) * .07 : Math.sin(T * .9 + i) * .006; });
+  ARMS.forEach((a, i) => { a.m.position.y = a.cd > 2.6 && P.hold > 0 ? Math.abs(Math.sin(T * 24)) * .07 : a.awake && HBT.s !== 'calm' ? .1 + Math.sin(T * 13 + i * 2) * .07 : Math.sin(T * .9 + i) * .006; });
+  boxTick(dt); callTick(dt); beatTick(dt);
+  LMAP.t -= dt; if (LMAP.t <= 0) { LMAP.t = .25; if (LMAP.at.some(([x, z]) => Math.hypot(x - P.x, z - P.z) < 11)) drawMap(); }
   powT -= dt; if (powT <= 0) { powT = .25; updPow(); }
 }
 // ---------- the ending: the first child ----------
@@ -699,8 +866,8 @@ function endScreen(pre, h, p, btn, fn) {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 const DEATH = {
-  sw: ['The Sleepwalker', 'It can <b>only move in the dark</b>. While the lights are on, it cannot move at all. Every flicker is a step closer.<br><br>The south hall and the east wing have <b>no lights</b> until the generator runs. In there it can move all the time, and it finds you by <b>sound</b>: walk or crouch, and only run when you have to.<br><br>Keep your <b>flashlight right on it</b> and it stays frozen, even in the dark. You can even walk right past it. But the battery runs down, so switch the light off when you do not need it.<br><br>Lead it into Room 10-2, <b>crouch</b> and crawl out the small <b>HATCH</b> at the back (it is far too tall to follow), and pull the <b>CELL DOOR</b> lever out in the hall.'],
-  cradle: ['Into the water', 'Her arms are awake now, and they feel you <b>run</b>.<br><br>The first time, she lets you go. The second time, she does not.<br><br><b>Walk</b> round the pool. Do not run, not even at the end.'],
+  sw: ['The Sleepwalker', 'It can <b>only move in the dark</b>. While the lights are on, it cannot move at all. Every flicker is a step closer.<br><br>Leave the <b>music box</b> playing and it walks to the song instead of you. Once the generator is on, the <b>light switches</b> choose where it can walk and where it freezes.<br><br>In the dark parts it can move all the time, and it finds you by <b>sound</b>: walk or crouch, and only run when you have to.<br><br>Keep your <b>flashlight right on it</b> and it stays frozen, even in the dark. You can even walk right past it. '],
+  cradle: ['Into the water', 'Her arms are awake now, and they can feel you <b>move</b>.<br><br>The first time, she lets you go. The second time, she does not.<br><br><b>Walk</b> round the pool. When the heartbeat <b>races</b>, she is feeling around for you, so <b>stand completely still</b> until it slows down. And do not trust the voice on the speakers. Ray works the <b>day</b> shift.'],
 };
 function catchPlayer(who) {
   if (dead) return; dead = true; deadT = 0; killer = who; sfx.screech();
@@ -716,6 +883,15 @@ thing(17.3, 1.3, .2, 'The call button', () => say('The call button is still lit.
 thing(14.2, 1.4, 7.6, 'Floor 10 night rules', () => paper(PAPERS.proto, () => { if (!F.proto) { F.proto = true; SS.state = 'hunt'; bestCP = Math.max(bestCP, 1); saveRun(); updObj(); say('The lights flicker. When they come back on, Room 10-2 is <b>empty</b>, and something very tall is standing in the hall, <b>closer than it was</b>.', 6); } }), () => F.saw);
 thing(12.85, .9, 24, "The Director's logbook", () => paper(PAPERS.desk, () => { if (F.proto) { F.log = true; updObj(); } }));
 thing(4.14, 1.4, 11.2, 'Pull the CELL DOOR lever', pullCell, () => F.proto && !F.swIn && !cellDoor.userData.s.on);
+thing(4.14, 1.4, 11.2, 'Open the CELL DOOR and look inside', reopen, () => F.swIn && !F.locked);
+MBOX.th = thing(12.75, .95, 23.1, () => MBOX.out ? 'Pick up the MUSIC BOX' : 'Take the MUSIC BOX', () => takeBox(!MBOX.out), () => !MBOX.have && F.proto && !(F.swIn && SS.song), 2.5);
+for (const [z, x, d, ry] of [['ring', 4.12, 15.6, Math.PI / 2], ['ring', 25.88, 16.6, -Math.PI / 2], ['south', 18.4, 26.12, 0], ['south', 29.4, 29.38, Math.PI], ['south', 11.2, 29.38, Math.PI], ['east', 30.12, 11, Math.PI / 2], ['east', 32.88, 18.6, -Math.PI / 2], ['cages', 33.12, 25.4, Math.PI / 2], ['cages', 33.12, 34.8, Math.PI / 2]]) {
+  const nx = Math.sin(ry), nz = Math.cos(ry), bx = mesh(new THREE.BoxGeometry(.34, .44, .08), MAT.metal, x + nx * .03, 1.35, d + nz * .03); bx.rotation.y = ry; const hd = new THREE.Group(); hd.position.set(x + nx * .08, 1.35, d + nz * .08); hd.rotation.order = 'YXZ'; hd.rotation.y = ry; scene.add(hd); const m = M({ color: 0x8a3a20, roughness: .5 }); mesh(new THREE.BoxGeometry(.07, .07, .2), m, 0, 0, .09, hd);
+  sign(.62, .2, textDraw([[ZNAME[z], 'bold 46px Courier New', '#ffe08a'], ['LIGHTS', 'bold 40px Courier New', '#d8e4ea']], { bg: '#1a2024' }), x + nx * .04, 1.75, d + nz * .04, ry, 0, 384);
+  const s = { z, hd, m }; SWITCHES.push(s); paintSwitch(s); thing(x + nx * .1, 1.35, d + nz * .1, () => ZNAME[z] + ' lights: turn ' + (F.gen && ZON[z] ? 'OFF' : 'ON'), () => flipZone(z), () => F.proto && !F.breaker); }
+mapScreen(3, 12.14, 1.6, 32.3, Math.PI / 2); mapScreen(.9, 4.14, 1.5, 16.9, Math.PI / 2); mapScreen(1.6, 36.4, 1.6, 2.14, 0); drawMap();
+mesh(new THREE.BoxGeometry(.32, .42, .02), MAT.paper, 34.6, 1.5, 2.12); thing(34.6, 1.5, 2.14, 'How the light switches work', () => paper(PAPERS.lights));
+mesh(new THREE.BoxGeometry(.3, .02, .4), MAT.paper, 5.55, .82, 38.75); thing(5.55, .85, 38.75, 'Sleep study', () => paper(PAPERS.sleep));
 thing(4.12, 1.3, 12.5, 'Lock it with the IRON KEY', lockCell, () => F.swIn && F.key && !F.locked, 2.4);
 cardDoors.forEach(c => thing(c.x, 1.3, (c.a + c.b) / 2, () => F.card ? 'Use the KEYCARD' : 'EAST WING door', () => { if (F.card) openEast(); else { sfx.deny(); say("It wants the <b>Director's keycard</b>.", 3); } }, () => !F.east));
 thing(19.7, 1.25, 36.6, "The Director's coat", () => { if (!F.proto) { say('A white coat. Somebody left it here.', 3); return; } F.card = true; cardMesh.visible = false; sfx.click(); SS.know = 5; saveRun(); updObj(); say("The <b>Director's keycard</b> is in the pocket.", 3.5); }, () => !F.card, 2.4);
@@ -753,12 +929,13 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyE' || e.code === 'KeyR') { if (overlay) closePaper(); else useThing(); }
   if (e.code === 'Escape' && overlay) closePaper();
   if (e.code === 'KeyF' && playing && !overlay && !dead) toggleTorch();
+  if (e.code === 'KeyQ') useBox();
   if (e.code === 'KeyC' && playing && !overlay && !dead) { P.crouch = !P.crouch; $('crouch').style.display = P.crouch ? 'block' : 'none'; }
   if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-function toggleTorch() { if (!torchOn && BAT.v < 8) { sfx.deny(); say('The flashlight battery is <b>dead</b>. Leave it off and it slowly comes back, or find a new one.', 3); return; } torchOn = !torchOn; torch.intensity = torchOn ? TORCH_I : 0; sfx.click(); }
+function toggleTorch() { if (!torchOn && BAT.v < 3) { sfx.deny(); say('The flashlight battery is <b>dead</b>. Leave it off and it slowly comes back, or find a new one.', 3); return; } torchOn = !torchOn; torch.intensity = torchOn ? TORCH_I : 0; sfx.click(); }
 const lockMouse = () => { try { const pr = renderer.domElement.requestPointerLock(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} };
 renderer.domElement.addEventListener('click', () => { if (playing && !overlay && !dead) lockMouse(); });
 const mouse = { x: .5, y: .5, in: false };
@@ -848,12 +1025,13 @@ function applyCP(n) {
   let sv = null; if (n) try { sv = JSON.parse(sessionStorage.getItem('ds10')); } catch (e) {}
   layFuses(sv && sv.RUN); if (!torchOn) toggleTorch(); SW.g.position.set(SS.x, 0, SS.z);
   // the arm slides back from the button the moment you arrive
+  MBOX.have = !!(sv && sv.box) || n > 1; MBOX.g.visible = !MBOX.have; if (sv && sv.calls) CALLS.done = sv.calls; if (n > 1) CALLS.done.hello = CALLS.done.box = 1; delete CALLS.done.trap; delete CALLS.done.run;
   if (n < 1) { later(1.2, () => { anim(3.2, k => CR.arm.geometry.setDrawRange(0, Math.floor(CR.arm.userData.n * (1 - k) / 3) * 3), () => CR.arm.visible = false); sfx.drag(); }); return; }
   CR.arm.visible = false; F.saw = F.proto = true; SS.state = 'hunt'; SS.x = 8; SS.z = 18; P.x = 15; P.z = 6; P.yaw = 0;
   // whatever you had already found is still yours
   if (sv) { F.log = sv.log; F.note = sv.note; if (sv.card) { F.card = true; cardMesh.visible = false; } if (sv.key) { F.key = true; keyMesh.visible = false; } FUSE.forEach((f, i) => { if (sv.got && sv.got[i]) { f.got = true; f.g.visible = false; F.fuses++; } }); if (sv.east) openEast(true); }
   if (n === 1) return;
-  openEast(true); genOn(true); cardMesh.visible = false; FUSE.forEach(f => { f.got = true; f.g.visible = false; }); SS.x = 6; SS.z = 20; P.x = 31.5; P.z = 12.9; P.yaw = Math.PI / 2;
+  openEast(true); genOn(true); cardMesh.visible = false; FUSE.forEach(f => { f.got = true; f.g.visible = false; }); SS.x = 6; SS.z = 20; P.x = 34; P.z = 8.6; P.yaw = -2.4;
   if (n === 2) return;
   F.swIn = F.key = F.locked = true; keyMesh.visible = false; SS.state = 'in'; SS.x = 2; SS.z = 13; cellDoor.userData.s.on = true; cellDoor.position.z = DOOR_SHUT; cLever.rotation.x = -1; navDirty = true; wakeArms(); P.x = 6; P.z = 13; P.yaw = -Math.PI / 2;
 }
@@ -1010,9 +1188,9 @@ function present(t) {
   btn.onclick = () => { const n = NEXT[Q]; try { localStorage.setItem('ds_gfx', n); localStorage.setItem('lt_gfx', n === 'ultra' ? 'ultra' : 'standard'); } catch (e) {} location.reload(); };
 })();
 
-window.__ds2 = { BAT, HOLD, FUSE, ARMS, lamps, LP, darkAt, get dead() { return dead; }, get won() { return won; }, get overlay() { return overlay; }, get torchOn() { return torchOn; }, inCell, inBeam, navBuild, NAV, get composer() { return composer; }, renderer, SW, CR, CHILD, P, F, SS, LIGHT, setLights, frame, keys, things, solids, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera, findPath };
+window.__ds2 = { MBOX, ZON, ZORD, CALLS, HBT, SWITCHES, useBox, flipZone, ringR, zoneOf, paCall, BAT, HOLD, FUSE, ARMS, lamps, LP, darkAt, get dead() { return dead; }, get won() { return won; }, get overlay() { return overlay; }, get torchOn() { return torchOn; }, inCell, inBeam, navBuild, NAV, get composer() { return composer; }, renderer, SW, CR, CHILD, P, F, SS, LIGHT, setLights, frame, keys, things, solids, get cur() { return cur; }, use: useThing, close: closePaper, setCP: applyCP, scene, camera, findPath };
 </script>
-<script>window.TOUCH_CFG = {"look": 1, "help": "<b>Left thumb</b> walk &nbsp; <b>Right thumb</b> look &nbsp; <b>USE</b> use, read, hide &nbsp; <b>LIGHT</b> flashlight &nbsp; <b>RUN</b> run on/off &nbsp; <b>CROUCH</b> crouch", "buttons": [{"label": "USE", "code": "KeyE", "key": "e"}, {"label": "LIGHT", "code": "KeyF", "key": "f"}, {"label": "RUN", "code": "ShiftLeft", "key": "Shift", "toggle": true}, {"label": "CROUCH", "code": "KeyC", "key": "c"}]};</script>
+<script>window.TOUCH_CFG = {"look": 1, "help": "<b>Left thumb</b> walk &nbsp; <b>Right thumb</b> look &nbsp; <b>USE</b> use, read, hide &nbsp; <b>LIGHT</b> flashlight &nbsp; <b>RUN</b> run on/off &nbsp; <b>CROUCH</b> crouch &nbsp; <b>MUSIC</b> music box", "buttons": [{"label": "USE", "code": "KeyE", "key": "e"}, {"label": "LIGHT", "code": "KeyF", "key": "f"}, {"label": "RUN", "code": "ShiftLeft", "key": "Shift", "toggle": true}, {"label": "CROUCH", "code": "KeyC", "key": "c"}, {"label": "MUSIC", "code": "KeyQ", "key": "q"}]};</script>
 <script>/* Touch controls for The Black Screen Games (built for a 720p phone held sideways).
    Left thumb: drag anywhere on the left side to walk. Right thumb: drag to look around.
    Buttons on the right send the same keys the keyboard would, so the games need no other changes.
