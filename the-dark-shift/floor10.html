@@ -448,11 +448,11 @@ function buildSleepwalker() {
   // ---- torso: a hollow belly, every rib showing, shoulder blades like folded wings
   const torso = new THREE.Group(); torso.position.y = 1.5; body.add(torso); torso.rotation.x = .42;
   const rib = (a, y) => { const s = front(a), v = y + (s > 0 ? -.11 * s * s : .05 * -s); return sm(.34, .42, y) * sm(.84, .74, y) * (.04 + .96 * sm(.16, .62, side(a))) * Math.pow(.5 + .5 * Math.sin(v * 112), 1.6); };
-  loft([[-.09, .05, .045], [-.03, .112, .076], [.05, .122, .078], [.14, .084, .058, 0, -.004], [.25, .062, .042, 0, -.014], [.35, .084, .058, 0, -.006], [.5, .12, .084], [.66, .13, .088], [.8, .134, .074], [.89, .112, .056], [.95, .058, .046, 0, .004], [1.0, .042, .042, 0, .012]], torso, { rings: 150, seg: 64,
+  loft([[-.055, .03, .02, 0, .03], [-.02, .098, .05, 0, .018], [.05, .118, .07, 0, .004], [.14, .084, .058, 0, -.004], [.25, .062, .042, 0, -.014], [.35, .084, .058, 0, -.006], [.5, .12, .084], [.66, .13, .088], [.8, .134, .074], [.89, .112, .056], [.95, .058, .046, 0, .004], [1.0, .042, .042, 0, .012]], torso, { rings: 150, seg: 64,
     bumps: (a, t, y) => { const s = front(a); return rib(a, y) * .0085 - bell(y, .25, .1) * Math.max(0, s) * .014 - Math.pow(Math.max(0, -s), 14) * .008 * sm(0, .2, y) - Math.pow(Math.max(0, s), 18) * .009 * sm(.45, .6, y) * sm(.9, .8, y) + bell(y, .04, .05) * Math.pow(side(a), 3) * Math.max(0, s + .4) * .014; },
     shade: (a, t, y) => 1 - (1 - rib(a, y)) * .24 * sm(.34, .42, y) * sm(.84, .74, y) * Math.min(1, side(a) * 1.4 + .3) - bell(y, .25, .12) * .16 });
-  P3(new THREE.SphereGeometry(1, 28, 20), sk, 0, -.045, -.012, torso).scale.set(.098, .085, .078);
-  for (let k = 0; k < 15; k++) { const y = -.02 + k * .066, z = [-.08, -.079, -.068, -.06, -.056, -.06, -.067, -.077, -.083, -.086, -.084, -.079, -.068, -.054, -.044][k], s = P3(new THREE.SphereGeometry(.0165, 14, 10), sk, 0, y, z, torso); s.scale.set(.85, 1.15, 1.35); }
+  P3(new THREE.SphereGeometry(1, 28, 20), sk, 0, .0, .022, torso).scale.set(.1, .07, .05);
+  for (let k = 0; k < 15; k++) { const y = -.02 + k * .066, z = [-.03, -.062, -.062, -.06, -.056, -.06, -.067, -.077, -.083, -.086, -.084, -.079, -.068, -.054, -.044][k], s = P3(new THREE.SphereGeometry(.0165, 14, 10), sk, 0, y, z, torso); s.scale.set(.85, 1.15, 1.35); }
   [-1, 1].forEach(sd => {
     const bl = P3(new THREE.SphereGeometry(.07, 22, 18), sk, sd * .068, .7, -.066, torso); bl.scale.set(.62, 1.35, .3); bl.rotation.set(.1, sd * .45, sd * -.16);
     const cl = P3(new THREE.CapsuleGeometry(.0105, .115, 6, 12), sk, sd * .07, .872, .052, torso); cl.rotation.z = Math.PI / 2 + sd * .2; cl.rotation.y = sd * .3;
