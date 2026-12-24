@@ -8,7 +8,7 @@ const DEBUG = /[?&]debug/.test(location.search);
 const SAVE = 'theInspection_v1', OPTS = 'theInspectionOpts_v1';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
 const TOUCH = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
-const opts = Object.assign({ gfx: TOUCH ? 0 : 2, diff: 1, sens: 1, vol: 0.9, bright: 1, shake: 1 }, store.get(OPTS) || {});
+const opts = Object.assign({ gfx: TOUCH ? 0 : 2, diff: 1, sens: 1, vol: 0.9, bright: 1, shake: 1, calm: 0 }, store.get(OPTS) || {});
 const GFX = [{ n: 'Low', px: 0.75, lights: 3, sh: 512, aa: 0, dust: 120, bloom: 1 }, { n: 'Medium', px: 1, lights: 4, sh: 1024, aa: 0, dust: 260, bloom: 1 }, { n: 'High', px: 1.25, lights: 6, sh: 2048, aa: 4, dust: 500, bloom: 1 }, { n: 'Ultra', px: 2, lights: 8, sh: 4096, aa: 8, dust: 900, bloom: 1 }];
 const DIFF = [{ n: 'Easy', see: 0.75, sp: 0.88, learn: 0.6, nerve: 4 }, { n: 'Normal', see: 1, sp: 1, learn: 1, nerve: 3 }, { n: 'Nightmare', see: 1.25, sp: 1.12, learn: 1.5, nerve: 2 }];
 // ---------- renderer ----------

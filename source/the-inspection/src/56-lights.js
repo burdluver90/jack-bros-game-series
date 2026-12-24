@@ -17,6 +17,7 @@ function lightsBuild() {
 const lampSet = (E, v) => { E.lvl = v; E.l.I = 2.3 * v; E.l.on = v > 0.01; E.bulb.material.color.setRGB(0.09 + 7 * v, 0.08 + 5.4 * v, 0.06 + 3.4 * v); };
 function flip(E) {
   E.up = E.up ? 0 : 1; E.tg.scale.y = E.up ? 1 : -1; S.switch(new V3(E.x, 1.3, E.z)); noise(E.x, E.z, 2.5); if (ELEC.ev) { const v = ELEC.ev, slow = ['flicker', 'please'].includes(v.m) && v.t > 3.4; if (!slow && v.E !== E && ['closer', 'hand', 'other'].includes(v.m)) return; if (v.E === E && !slow) return; lampSet(v.E, 0); if (v.o && v.o.l) lampSet(v.o, 0); ELEC.ev = null; if (v.E === E) return; } if (E.lvl > 0) { lampSet(E, 0); return; } if (!E.up) return;
+  if (opts.calm) { E.used = 1; ELEC.n++; ELEC.ev = { E, m: ELEC.n === 2 ? 'dead' : 'please', t: 0, s: 0 }; return; } /* "Less scary": no hand, no skeleton, nobody coming closer */
   if (E.used) { ELEC.ev = { E, m: Math.random() < 0.5 ? 'dead' : 'flicker', t: 0, s: 0 }; return; } E.used = 1; const left = ELEC.order, last = freed() >= 4 || left.length === 1, m = last && left.includes('hand') ? 'hand' : left[0] === 'hand' && left.length > 1 ? left[1] : left[0]; if (left.length > 1 || m === 'hand') left.splice(left.indexOf(m), 1); ELEC.n++; ELEC.ev = { E, m: m || 'flicker', t: 0, s: 0 };
 }
 function lightsEvent(dt, T) {
