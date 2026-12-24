@@ -1,0 +1,5 @@
+// the same places with ordinary graphics, ray tracing, and Absolute Perfection: node dev/gfx.js <folder>
+const { open } = require('./lib'); const OUT = process.argv[2] || '/tmp/ph';
+(async () => { const { b, p, errs, snap } = await open({ w: 960, h: 540 }); await p.evaluate(() => { const d = window.__dbg; d.begin(0); d.skipScene(); fr(5); d.G.stage = 'memories'; });
+  for (const [n, x, z, yaw, pitch] of [['hall', 3.2, 9.5, 0.42, -0.2], ['dining', -9.4, 13, 0.55, -0.12]]) for (const [m, gfx, rt] of [['high', 2, 0], ['rt', 2, 1], ['perfect', 4, 0], ['both', 4, 1]]) { const t = Date.now(); await p.evaluate(([x, z, yaw, pitch, gfx, rt]) => { const d = window.__dbg; Object.assign(d.opts, { gfx, rt }); d.gfxApply(); fr(40, () => { Object.assign(d.P, { x, z, yaw, pitch, fear: 0 }); d.mon.st = 'off'; }); }, [x, z, yaw, pitch, gfx, rt]); await snap(OUT + '/gfx_' + n + '_' + m + '.jpg'); console.log(n, m, Date.now() - t, 'ms', errs.slice(0, 2).map((e) => String(e).slice(0, 500))); errs.length = 0; }
+  console.log('ERRS', errs); await b.close(); })();
