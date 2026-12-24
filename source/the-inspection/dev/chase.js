@@ -1,0 +1,9 @@
+// photos of the lunge and the catch, and proof that a lunge can be dodged by stepping aside, and that a catch is final: node dev/chase.js <folder>
+const { open } = require('./lib'); const OUT = process.argv[2] || '/tmp/ph';
+(async () => { const { b, p, errs, snap } = await open(); await p.evaluate(() => { const d = window.__dbg; d.begin(0); d.skipScene(); fr(5); d.G.stage = 'memories'; });
+  const set = () => p.evaluate(() => { const d = window.__dbg, P = d.P, m = d.mon; Object.assign(P, { x: 0, z: 10, yaw: 0, pitch: 0, grace: 0, hide: null }); Object.assign(m, { st: 'hunt', see: 1.3, los: true, stun: 0, heat: 0, x: 0, z: 7.2, yaw: 0, lunge: null, rest: 0, lcd: 0, sp: 0, path: [], re: 0, door: null }); m.last.set(0, 0, 10); d.MON.rise = 1; });
+  await set(); console.log('winds up', await p.evaluate(() => { fr(9); return !!window.__dbg.mon.lunge; })); await snap(OUT + '/lunge.jpg');
+  const run = (side) => p.evaluate((s) => { const d = window.__dbg, { G, P, mon: m, keys } = d; let n = 0, near = 9; while (n++ < 60 && G.mode === 'play' && !(m.rest > 0)) { if (s && n > 8) { keys[s] = true; keys.ShiftLeft = true; } fr(1); near = Math.min(near, Math.hypot(P.x - m.x, P.z - m.z)); } keys.KeyA = keys.KeyD = keys.ShiftLeft = false; return [G.mode, 'closest ' + near.toFixed(2), 'frames ' + n]; }, side);
+  await set(); console.log('step right', await run('KeyD')); await set(); console.log('step left', await run('KeyA')); await set(); console.log('stand still', await run(''));
+  for (const [n, k] of [['caught1', 14], ['caught2', 14], ['caught3', 16]]) { await p.evaluate((q) => fr(q), k); await snap(OUT + '/' + n + '.jpg'); } console.log('caught is final', await p.evaluate(() => { const d = window.__dbg; for (let i = 0; i < 40; i++) { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE' })); fr(1); } return d.G.mode; }));
+  console.log('ERRS', errs.slice(0, 5)); await b.close(); })();
