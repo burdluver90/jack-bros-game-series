@@ -119,15 +119,34 @@ a.jcard:hover,a.jcard:focus-visible{border-color:#fff;transform:translateY(-2px)
 @media (prefers-reduced-motion:reduce){.inspect .win{animation:none}}
 .inspect .tag{color:#f0a850}.inspect h2{color:#efe6d0;font-family:Georgia,"Times New Roman",serif;font-weight:400}.inspect .sub{color:#c9b78f}.inspect .blurb{color:#d8d2c4}
 .inspect .play{background:#e8d9b4;color:#17120a}.inspect .play:hover,.inspect .play:focus-visible{background:#fff1cd}
+/* Crew Remaining: a small ship, a very large planet */
+.crewr{background:radial-gradient(circle at 74% 118%,transparent 0 0),repeating-linear-gradient(172deg,rgba(60,24,8,.35) 0 9px,rgba(255,220,170,.16) 9px 20px,rgba(120,60,24,.28) 20px 34px),#04070d;background-blend-mode:normal;overflow:hidden}
+.crewr::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 135%,transparent 0 62%,rgba(255,170,100,.35) 62.4%,#04070d 64%),radial-gradient(circle at 78% 135%,rgba(190,110,50,.55) 0 62%,transparent 62.4%)}
+.crewr .shp{position:absolute;right:7%;top:9%;width:112px;height:20px;border-radius:12px 10px 10px 12px;background:linear-gradient(#aab3bc,#434b54);transform:rotate(-14deg);box-shadow:26px 0 0 -4px #2b3138}
+.crewr .shp::before{content:"";position:absolute;left:34px;top:-24px;width:12px;height:68px;background:#2f6ea8}
+.crewr .shp::after{content:"";position:absolute;right:-32px;top:2px;width:16px;height:16px;border-radius:50%;background:#bff0ff;box-shadow:0 0 26px 10px rgba(80,190,255,.75)}
+.crewr .tag{color:#ffb84a}.crewr h2{color:#f2f7fb;font-weight:300;letter-spacing:-.01em}.crewr h2 b{font-weight:700}.crewr .sub{color:#a9c4d8}.crewr .blurb{color:#d9e4ec}
+.crewr .play{background:#ffb84a;color:#10151a}.crewr .play:hover,.crewr .play:focus-visible{background:#ffd48c}
 </style></head><body>
 
 <section class="series">
 <h1 class="bsg-title">THE BLACK SCREEN GAMES</h1>
 <p class="bsg-sub">HORROR</p>
 
+<div class="card crewr">
+<span class="shp" aria-hidden="true"></span>
+<p class="tag">NEW GAME</p>
+<h2>CREW <b>REMAINING</b></h2>
+<p class="year">100 MILES FROM JUPITER</p>
+<p class="sub">Full 3D · About 45 minutes · Two endings · Best with headphones</p>
+<p class="blurb">Five people went to Jupiter. Something was already there. Watch the heartbeats on your tablet, listen to your crew, build something to fight back with, and try to bring your best friend home. What you choose matters. Pick Full scares or Less scary.</p>
+<a class="play" href="crew-remaining/">Play now</a>
+<p class="rating">RATED M</p>
+</div>
+
 <div class="card inspect">
 <span class="win" aria-hidden="true"></span>
-<p class="tag">NEW · A NEW STORY</p>
+<p class="tag">A NEW STORY</p>
 <h2>THE INSPECTION</h2>
 <p class="year">HARROW HOUSE · 1891 AND TONIGHT</p>
 <p class="sub">Full 3D · Made to last about 90 minutes · Save books · Best with headphones</p>

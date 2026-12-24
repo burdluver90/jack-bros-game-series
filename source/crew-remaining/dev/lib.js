@@ -1,0 +1,12 @@
+// opens the game in a test browser with its clock stopped; tests move time themselves
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const THREE_JS = process.env.THREE_JS || ['/home/claude/work/three/node_modules/three/build/three.min.js', path.join(__dirname, 'node_modules/three/build/three.min.js')].find((f) => fs.existsSync(f));
+exports.open = async (o = {}) => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), errs = []; const p = await b.newPage({ viewport: { width: o.w || 1120, height: o.h || 630 }, hasTouch: !!o.touch, isMobile: !!o.touch }); p.setDefaultTimeout(280000);
+  p.on('pageerror', (e) => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' '))); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/willReadFrequently|GPU stall|GL Driver|ReadPixels/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 300)); });
+  await p.route('**/three.min.js', (r) => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(THREE_JS) })); await p.route('http://game.test/**', (r) => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(__dirname, '..', '..', '..', 'crew-remaining', 'index.html')) }));
+  await p.addInitScript((g) => { window.requestAnimationFrame = (f) => { window.__f = f; return 1; }; window.__nodraw = 1; let clk = 1000; window.fr = (n = 1, fn) => { for (let i = 0; i < n; i++) { clk += 33.34; window.__f(clk); if (fn && fn(i)) return i; } return n; }; window.shot = () => { window.__nodraw = 0; window.fr(1); window.__nodraw = 1; return document.getElementById('c').toDataURL('image/jpeg', 0.9); }; if (g !== undefined) localStorage.setItem('crewRemainingOpts_v1', JSON.stringify({ gfx: g })); }, o.gfx === undefined ? 2 : o.gfx);
+  await p.goto('http://game.test/?debug'); await p.waitForFunction(() => window.__dbg || document.getElementById('loadT').textContent.includes('would not'), null, { timeout: 200000, polling: 250 });
+  if (errs.length) console.log('START', errs.slice(0, 5), await p.evaluate(() => document.getElementById('loadT').textContent)); const snap = async (f, ui) => { if (ui) { await p.evaluate(() => { window.__nodraw = 0; window.fr(1); window.__nodraw = 1; }); await p.screenshot({ path: f }); } else { const d = await p.evaluate(() => window.shot()); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')); } };
+  return { b, p, errs, snap };
+};
