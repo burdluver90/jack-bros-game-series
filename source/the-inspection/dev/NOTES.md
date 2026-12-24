@@ -15,6 +15,8 @@ A first-person 3D horror game. This folder is `source/the-inspection` in the web
 Timers inside the game use `later(seconds, f)`, not setTimeout. In long lines use `/* */`, never `//`. Three.js is r128: some newer functions (CapsuleGeometry, geometry.applyQuaternion) do not exist.
 ## Ideas for later
 Upstairs (behind the roots on the stairs), the cellar, rooms that move, a second ending when notes are missed.
+## BEING BUILT RIGHT NOW (24 December) - do not build these
+Lee asked for a game of 45 to 60 minutes. The upstairs (behind the roots on the stairs), the cellar, and the story between the five candles and the chapel are being built in his own chat and will arrive as one commit. Until this paragraph is gone: do not touch the stairs, the order of the story, `SCENES`, `goalNow`, `ROOMS`, `DOORS`, `NAV` or the save format, and keep an update small and to itself: better sounds and music (40-audio), the look of the monster, people and textures (10-core, 30-people), or a new scare in `SCARES` (55-dread). Small separate edits merge easily.
 ## Rules for things Lee asked for
 - Light switches: the first flickers, the second does not work, the last turns on, goes out halfway, and a skeletal hand slips away around the door.
 - Following the hand is always the end: a skeleton pulls you close, its skull fills the view and it holds your arms. No escape, no blood (a red glow only). Wren warns you first.
