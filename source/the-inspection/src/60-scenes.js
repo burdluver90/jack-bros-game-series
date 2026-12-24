@@ -69,7 +69,7 @@ function endScene() {
   else { P.x = G.pre.x; P.z = G.pre.z; P.yaw = G.pre.yaw; P.pitch = G.pre.pitch; pushOut(P, 0.3); G.room = null; }
   if (id === 'wake') { G.stage = 'memories'; mon.st = 'gone'; mon.out = 11; MON.rise = 0; mon.x = 0; mon.z = -0.6; P.fear = 0.6; hallDark(); goalNow(); banner('Hide', '', 3.4); later(5.2, () => say('It is made of how angry we are. Find what we loved, and it gets smaller. Look at your clipboard! ' + (touch.on ? '' : '(TAB)'), 'Wren', 7)); save(); }
   if (id === 'memory') { G.done[arg] = 1; seek.g.setK(0); P.batt = 100; P.fear = 0; G.resist = 0; if (arg === 'father') { clk.h = 11; clk.m = 50; clockHands(); } freeFace(arg); const n = freed(); monPlace(...(hyp(P.x - 0, P.z + 3) > 12 ? [0, -3] : [P.x > 0 ? -12 : 12, 9])); mon.st = 'gone'; mon.out = n >= 5 ? 60 : 12; mon.see = 0; MON.rise = 0; mon.goal = null; banner(FIRST[arg] + '\'s candle', n + ' of 5. One voice has gone quiet.', 4); if (n >= 5) { G.stage = 'up'; later(2.6, () => startScene('stairs')); } goalNow(); save(); }
-  if (endScene2(id)) { /* upstairs and cellar */ } if (id === 'gate') { const d = doorOf('gate'); d.sealed = 0; d.open = true; d.t = 1; d.dir = -1; growth.gate.keep = 0; navBuild(); goalNow(); save(); mon.st = 'gone'; mon.out = 9999; atticHint(12); }
+  if (endFar(id) || endScene2(id)) { /* upstairs and cellar */ } if (id === 'gate') { const d = doorOf('gate'); d.sealed = 0; d.open = true; d.t = 1; d.dir = -1; growth.gate.keep = 0; navBuild(); goalNow(); save(); mon.st = 'gone'; mon.out = 9999; atticHint(12); }
   keysOff(); lag.yaw = P.yaw; lag.pitch = P.pitch; lock();
 }
 const hallDark = () => { for (const l of LIGHTS) if (l.room === 'hall' && l.fl && !l.keep) l.on = l.p.x < -5 && l.p.z > 11; flamesSync(); };

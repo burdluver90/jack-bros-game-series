@@ -1,7 +1,7 @@
 #!/bin/bash
 # joins src/ into the playable page, the-inspection/index.html at the top of the repository
 cd "$(dirname "$0")/.."; OUT=../../the-inspection/index.html; mkdir -p ../../the-inspection
-cat src/00-head.html src/10-core.js src/20-house.js src/25-floors.js src/26-attic-rooms.js src/30-people.js src/40-audio.js src/45-hand.js src/50-game.js src/55-dread.js src/56-lights.js src/57-bones.js src/58-quest.js src/59-attic.js src/60-scenes.js src/62-scenes2.js src/70-main.js src/99-tail.html > $OUT
+cat src/00-head.html src/10-core.js src/20-house.js src/25-floors.js src/26-attic-rooms.js src/27-far-rooms.js src/30-people.js src/40-audio.js src/45-hand.js src/50-game.js src/55-dread.js src/56-lights.js src/57-bones.js src/58-quest.js src/59-attic.js src/60-scenes.js src/62-scenes2.js src/63-grounds.js src/64-other.js src/65-save.js src/70-main.js src/99-tail.html > $OUT
 python3 - "$OUT" <<'PY'
 import re,subprocess,sys
 h=open(sys.argv[1]).read(); s=re.findall(r'<script>(.*?)</script>',h,re.S)

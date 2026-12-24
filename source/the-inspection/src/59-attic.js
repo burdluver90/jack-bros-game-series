@@ -19,7 +19,7 @@ Object.assign(S, {
 });
 // ---------- which walls are where ----------
 function setLink(id, open, rate = 0.5) { const d = doorOf(id); d.open = open; d.sealed = open ? 0 : 1; d.rate = rate; }
-function joined(room) { const s = new Set([room]), q = [room]; while (q.length) { const r = q.pop(); for (const d of DOORS) { if (!d.b || d.sealed || floorOf(d.z) !== 3 || (d.a !== r && d.b !== r)) continue; const o = d.a === r ? d.b : d.a; if (!s.has(o)) { s.add(o); q.push(o); } } } return s; }
+function joined(room) { const s = new Set([room]), q = [room], fl = floorOf((ROOMS[room] || ROOMS.atop).r[1] + 1); while (q.length) { const r = q.pop(); for (const d of DOORS) { if (!d.b || d.sealed || floorOf(d.z) !== fl || (d.a !== r && d.b !== r)) continue; const o = d.a === r ? d.b : d.a; if (!s.has(o)) { s.add(o); q.push(o); } } } return s; }
 function linksNow() { const w = TURNS[G.q.turn] || TURNS[0]; for (const d of DOORS) if (d.turns) setLink(d.id, w.includes(d.id)); }
 function atticTurn() { // everything grinds round, and then the way you came in is somewhere else
   if (AT.busy > 0 || AT.esc) return; G.q.turn = (G.q.turn + 1) % 3; AT.busy = 3.2; linksNow(); navBuild(); S.grind(2.9); P.shake = Math.max(P.shake, 0.35); AT.crankA = (AT.crankA || 0) + TAU / 3; save(); AT.alone = 0;

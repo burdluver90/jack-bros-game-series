@@ -50,6 +50,9 @@
   @media (max-height: 480px) { #title h1 { font-size: 44px; } #title h1 br { display: none; } #title .sub { margin: 4px 0 6px; } #title .menu > button { font-size: 21px; padding: 10px 0; } }
   @media (prefers-reduced-motion: reduce) { #grab, .dial.low { animation: none; } }
   #breath.low { color: #ff6a4a; } #breath.low i { background: #ff5230; }
+  .slots { width: 100%; max-width: 560px; } .slot { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid rgba(128,100,60,.4); text-align: left; } .slot b { display: block; font-weight: 400; font-size: 19px; } .slot span { display: block; font-size: 15px; opacity: .72; } .slot.empty b { opacity: .6; } .slot button { flex: none; font-size: 18px; padding: 8px 4px; }
+  body:has(#loadL:not(.hidden)) #warn { display: none; } #reg .paper { transform: none; max-height: 96vh; overflow-y: auto; } @media (max-height: 480px) { #reg .paper { padding: 16px 30px 12px; } #reg .paper h2 { font-size: 25px; margin-bottom: 4px; } #reg .paper p { font-size: 16px; margin: 0 0 4px; } #reg .slot { padding: 5px 0; } } #reg .slot button { color: var(--blood); } #title .slots { background: rgba(6,8,12,.72); padding: 4px 14px; } #title .slot button { color: var(--amber); }
+  #saved { position: fixed; right: 22px; top: 54px; z-index: 30; font: italic 17px Georgia, serif; color: #e8d9b0; text-shadow: 0 1px 6px #000; opacity: 0; transition: opacity .35s; pointer-events: none; } #saved.on { opacity: .95; } #saved::before { content: "\270E "; font-style: normal; } #deadS { display: block; margin: 14px auto 0; } #deadS.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -59,7 +62,7 @@
   <h1>The <br>Inspection</h1>
   <p class="sub">Harrow House has been empty since 1891. It does not feel empty.</p>
   <div class="menu">
-    <button id="contB" class="hidden">Continue</button><button id="newB">Go inside</button><button id="atticB" class="hidden">Go straight to the attic</button><button id="howB">How to play</button>
+    <button id="contB" class="hidden">Continue</button><button id="loadB" class="hidden">Load a saved page</button><div id="loadL" class="slots hidden"></div><button id="newB">Go inside</button><button id="atticB" class="hidden">Go straight to the attic</button><button id="howB">How to play</button>
     <div id="how" class="hidden"><p class="only-mouse"><b>WASD</b> walk. <b>Mouse</b> look. <b>Shift</b> run. <b>C</b> crouch. <b>E</b> use, open, hide, hold a door shut. <b>F</b> light on and off. <b>Right mouse</b> (or V) beam: slows it down for a moment. <b>R</b> wind up your light. <b>Q</b> camera flash: stuns it and shows hidden things. <b>Space</b> hold your breath while hiding, but never run out of air: it will hear you. <b>Tab</b> clipboard and map. <b>Esc</b> pause.</p><p class="only-touch"><b>Left thumb</b> walks, <b>right thumb</b> looks. <b>Beam</b> slows it down. <b>Flash</b> stuns it and shows hidden things. <b>Wind</b> fills your light. <b>Use</b> opens, hides, and holds doors shut.</p><p style="margin-top:8px">If it catches you, you do not get away. Keep moving: it is heavy, it turns slowly, and when it lunges it cannot steer. It hears running and slamming, it sees your light, and it remembers where you hide.</p></div>
     <button id="calmB">Scares: Full</button><button id="setB">Settings</button><div id="setT" class="set hidden"></div>
   </div>
@@ -80,7 +83,8 @@
 <div id="note" class="over hidden"><div class="paper"><h2 id="noteT"></h2><div id="noteB"></div><button id="noteX">Put it down</button></div></div>
 <div id="clip" class="over hidden"><div class="paper"><h2>Inspection of Harrow House</h2><ul id="clipL"></ul><canvas id="map" width="300" height="300"></canvas><p id="clipW"></p><button id="clipX">Put it away</button></div></div>
 <div id="pause" class="over hidden"><div><h2>Paused</h2><div id="setP" class="set"></div><div class="menu"><button id="resB">Keep going</button><button id="quitB">Save and leave</button></div></div></div>
-<div id="dead" class="over hidden"><div><p id="deadN"></p><p id="deadH"></p><button id="deadB" class="big">Wake up</button></div></div>
+<div id="dead" class="over hidden"><div><p id="deadN"></p><p id="deadH"></p><button id="deadB" class="big">Wake up</button><button id="deadS" class="hidden">Go back to your last signed page</button></div></div>
+<div id="reg" class="over hidden"><div class="paper"><h2>The Register</h2><p>Sign your name on a page, and you can come back to this moment.</p><div id="regL" class="slots"></div><button id="regX">Close the book</button></div></div><div id="saved" aria-live="polite"></div>
 <div id="done" class="over hidden"><div class="paper"><h2>Harrow House</h2><div class="stamp" id="doneS">Inspection complete</div><p>House: empty.</p><p id="doneR"></p><p>Signed, E. Vane</p><p id="doneT" style="font:italic 17px Georgia,serif"></p><button id="doneB" class="hidden">The End</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>

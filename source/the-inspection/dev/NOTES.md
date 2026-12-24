@@ -13,17 +13,23 @@ A first-person 3D horror game. This folder is `source/the-inspection` in the web
 `bash dev/setup.sh` once, then `bash dev/check.sh` must say ALL CLEAN; `bash dev/ship.sh "message"` checks, pushes and waits for the website (about 5 minutes).
 `dev/play.js calm|real [0-2]` plays start to end; `dev/monster-brain.js`; `dev/save.js`; photos: `dev/scares.js`, `dev/lights.js`, `dev/rooms.js`, `dev/scenes.js <folder> <scene>`, `dev/monster.js`, `dev/ui.js <folder> [touch]`.
 Timers inside the game use `later(seconds, f)`, not setTimeout. In long lines use `/* */`, never `//`. Three.js is r128: some newer functions (CapsuleGeometry, geometry.applyQuaternion) do not exist.
-## BEING BUILT right now (Dec 24, afternoon), in another chat
-Two big new story parts between the cellar and the chapel: the grounds (snow garden, maze, crypt; floor 4) and "the other house" (floor 5), plus a harder chapel. The game is going to take about 90 minutes. Until this paragraph is gone, do NOT change: stages, `goalNow`, `questSync`, save format, floors, ROOMS/DOORS/NAV, SCENES, the chapel, dev/play.js, dev/save.js. Do not build a garden. Small separate things are fine (sounds, one scare on the existing floors, bug fixes).
 ## Ideas for later
-A garden, Mr. Vane's own side of the story, moving rooms on another floor, something new behind the cellar walls.
+Moving rooms on another floor, something new behind the cellar walls.
 ## The story, in order (`G.stage`)
-`leave` (inspect, guest book) - `memories` (five candles, ground floor) - `up` (upstairs: four brass shapes open Mr. Vane's door) - `cellar` (three fuses, the lights, the Quiet Room, five things they loved) - `gate` - `chapel` - ending. Lee wants a first play to take about 90 minutes (decided Dec 24). New story things go in `G.q` (`newQuest` gives the starting values, `questSync` puts the world right after loading), and old saves without a value must still work.
+`leave` (inspect, guest book) - `memories` (five candles, ground floor) - `up` (upstairs: four brass shapes open Mr. Vane's door) - `cellar` (three fuses, the lights, the Quiet Room, five things they loved) - `grounds` (snow garden, maze, pond, tomb) - `other` (Mr. Vane's copy of the house) - `gate` - `chapel` - ending. Lee wants a first play to take about 90 minutes (decided Dec 24). New story things go in `G.q` (`newQuest` gives the starting values, `questSync` puts the world right after loading), and old saves without a value must still work.
 The floors stand side by side on one map (`floorOf(z)`); `travel` moves you, and the monster follows if it was chasing. What happened that night: Vane told the family the roof was on fire, locked them in the cellar and never came back; it was the coldest night. Tell it gently, never show anyone being hurt.
 ## Rules for things Lee asked for
 - Light switches: the first flickers, the second does not work, the last turns on, goes out halfway, and a skeletal hand slips away around the door.
 - Following the hand is always the end: a skeleton pulls you close, its skull fills the view and it holds your arms. No escape, no blood (a red glow only). Wren warns you first.
 - When you die you are suddenly outside in the snow: a scream inside, every door slams, the windows go dark, the front door shuts (`deadOutside`; it can be skipped after a moment).
+## The grounds (floor 4, `src/63-grounds.js`) and the other house (floor 5, `src/64-other.js`)
+- The Cold Store steps lead up to the garden. Three fires must be lit with a carried candle (running or walking in the wind blows it out); that melts the fountain with the tomb key. Tomb: pull five rings from oldest to youngest (the flash shows the years), then the black glass.
+- The women of stone move only when nobody looks. Flash = still for 3.5 s. Holding the beam (or, close up, the carried candle) on one sends her into the snow for 15 s: without it a maze lane could be blocked for ever.
+- The corridor: say whether anything changed, six right in a row (wrong = minus two). `ODD` holds the changes; `node dev/odd.js` measures how visible each is (small numbers: look at a photo).
+- Mr. Vane uses the monster's brain (`G.skin = 'host'`). Light does nothing to him, so he may never be faster than a running player (4.12). With your candle out (F) he hardly sees you. Five clocks, then midnight, the key that does not swing, and the run to the front door.
+- `navBuild` treats locked doors as walls and rebuilds itself when a door is unlocked. Loose things made with `mk` must never leave a solid behind.
+## Saving (`src/65-save.js`)
+- Saves by itself (`theInspection_v1`) and in three signed pages (`theInspectionSlots_v1`) at eight register books (`BOOKS`). Not while hunted. Load from the title or the death screen. Never rename the keys. Test: `node dev/slots.js`.
 ## The attic (optional, floor 3, z 104 to 134)
 - The ladder is in the Trunk Room and works once Mr. Vane's door is open (`q.vane`); before that the cord is pulled out of your hand. It is never needed for the normal ending. Clipboard, goal and Wren point to it.
 - `TURNS` says which walls are open in each of the three positions; `linksNow` applies it, `atticTurn` moves to the next (handle, bell ropes, or by itself after 13 seconds if you are cut off, so nobody is ever stuck). `joined(room)` = the rooms you can reach. The house never shuts you into a dead end with the monster.
@@ -31,6 +37,7 @@ The floors stand side by side on one map (`floorOf(z)`); `travel` moves you, and
 - "Go straight to the attic" on the title shows after one ending (or at the gate). It sets `G.side`, and then `save()` does nothing: a saved game is never touched.
 - `node dev/attic.js <folder> photos` for photos, `play [0-2] [slow|less]` for the bot, `dev/attic-soak.js` for the long test, a phone and the endings. All are in check.sh.
 ## Log
+- Dec 24, evening: the 90-minute version: grounds, tomb, corridor, the other house, Mr. Vane, harder chapel, save books. The bot finishes in 14 minutes without a monster (it knows every answer), 15 to 21 with one. Nobody has timed a real first play yet.
 - v5: the attic: eight rooms, a dolls' house that turns the real walls, knocking, coats, a box with nothing in it, paper birds that point at the monster, pictures that only look in the dark, the roof window, the run out, a true report and a second ending. If you are caught upstairs, in the cellar or in the attic during the `gate` stage you now wake up on that floor. A scare can no longer open a locked door.
 - v4: the game is more than twice as long: nine rooms upstairs, seven in the cellar, a safe, star lantern, steam mirror, moving figures, a rhyme lock, fuses, the eleven inspectors, and what Mr. Vane did.
 - "Less scary" (`opts.calm`, button on the title and in Settings): brighter, only the scares in SOFT, no figures, no hand or skeleton, quieter screams, a slower monster, and being caught just fades to black. Every NEW jump scare must be skipped when `opts.calm` is on. `node dev/calm.js` proves it.
