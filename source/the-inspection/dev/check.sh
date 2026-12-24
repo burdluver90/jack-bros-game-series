@@ -1,0 +1,7 @@
+#!/bin/bash
+# builds, then runs every test; must end with ALL CLEAN
+cd "$(dirname "$0")"; export NODE_PATH=$(npm root -g); bash build.sh || { echo "NOT CLEAN: build"; exit 1; }; T=$(mktemp -d); bad=0
+run() { n="$1"; shift; timeout 280 node "$@" > $T/$n.txt 2>&1; grep -q "ERRS \[\]" $T/$n.txt || { echo "NOT CLEAN: $n"; tail -5 $T/$n.txt; bad=1; }; }
+run calm play.js calm; grep -q "mode end" $T/calm.txt || { echo "NOT CLEAN: the game cannot be finished"; tail -12 $T/calm.txt; bad=1; }
+run real play.js real 0; run save save.js; run lights lights.js $T; run intro scenes.js $T intro; run angel scenes.js $T angel
+[ $bad = 0 ] && echo "ALL CLEAN" || exit 1

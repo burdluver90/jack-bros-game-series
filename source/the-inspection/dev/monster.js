@@ -1,0 +1,10 @@
+// photos of the monster, the family and the angel: node dev/monster.js <folder>
+const { open } = require('./lib'); const OUT = process.argv[2] || '/tmp/ph';
+(async () => { const { b, p, errs, snap } = await open(); await p.evaluate(() => { const d = window.__dbg; d.begin(0); d.skipScene(); fr(5); d.G.stage = 'memories'; }); const go = async (n, js) => { await p.evaluate(js); await snap(OUT + '/' + n + '.jpg'); };
+  await go('mon1', () => { const d = window.__dbg, P = d.P, m = d.mon; P.x = 0; P.z = 10; P.yaw = 0; P.pitch = 0.02; m.st = 'idle'; m.idle = 99; m.t = 0; m.x = 0; m.z = 6.6; m.yaw = 0.2; d.MON.rise = 1; fr(20, () => { m.st = 'idle'; m.see = 0; m.t = 0; P.z = 10; m.x = 0; m.z = 6.6; }); });
+  await go('mon2', () => { const d = window.__dbg, P = d.P, m = d.mon; fr(24, () => { m.st = 'hunt'; m.see = 1; P.z = 10; P.x = 0; P.grace = 1; m.x = 0.3; m.z = 7.9; P.shake = 0; m.stun = 0; }); });
+  await go('mon3', () => { const d = window.__dbg, P = d.P, m = d.mon; fr(10, () => { m.st = 'hunt'; m.see = 1; P.z = 10; P.x = 0; P.grace = 1; m.x = 0.3; m.z = 6.5; m.heat = 0; P.rmb = true; P.batt = 100; P.shake = 0; }); P.rmb = false; });
+  await go('grab', () => { const d = window.__dbg, P = d.P; d.G.nerve = 3; d.grab(); fr(14, () => { if (P.grab) P.grab.k = 0.5; }); });
+  await go('fam', () => { const d = window.__dbg, P = d.P; P.grab = null; document.getElementById('grab').classList.add('hidden'); d.mon.st = 'off'; P.x = 0; P.z = 10; P.yaw = 0; P.pitch = -0.05; let i = 0; for (const k of ['father', 'mother', 'gran', 'son', 'wren', 'guest']) { const f = d.fam[k].g; f.visible = true; f.position.set((i++ - 2.5) * 0.62, 0, 8.0); f.rotation.y = 0.1; } fr(20, () => { P.x = 0; P.z = 10; }); });
+  await go('ghosts', () => { const d = window.__dbg, P = d.P; let i = 0; for (const k of ['father', 'mother', 'gran', 'son', 'wren', 'guest']) d.fam[k].g.visible = false; for (const k of ['father', 'mother', 'gran', 'son', 'wren']) { const f = d.spirits[k]; f.setK(0.9); f.g.position.set((i++ - 2) * 0.7, 0, 8.0); } fr(4, () => { P.x = 0; P.z = 10; }); });
+  console.log('ERRS', errs.slice(0, 5)); await b.close(); })();

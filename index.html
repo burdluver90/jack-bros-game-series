@@ -110,11 +110,31 @@ a.jcard:hover,a.jcard:focus-visible{border-color:#fff;transform:translateY(-2px)
 .grown .ufo{position:absolute;right:1.6rem;top:1.1rem;width:70px;height:20px;border-radius:50%;background:#9aa4b8;box-shadow:0 0 14px rgba(140,255,170,.6)}
 .grown .ufo::before{content:"";position:absolute;left:22px;top:-11px;width:26px;height:16px;border-radius:50% 50% 0 0;background:rgba(150,255,190,.75)}
 .grown .ufo::after{content:"";position:absolute;left:18px;top:18px;width:34px;height:70px;background:linear-gradient(rgba(140,255,170,.45),transparent);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
+/* The Inspection: a dark house in the snow, and one window with somebody in it */
+.inspect{background:linear-gradient(180deg,transparent 80%,#a9b6c8 80.3%,#5c6a80) 0 0/100% 100% no-repeat,linear-gradient(#0a0c12,#06070b) 50% 100%/62% 58% no-repeat,radial-gradient(circle at 82% 20%,#dfe8f5 0 22px,rgba(150,180,230,.35) 24px,transparent 120px),linear-gradient(180deg,#0a1226,#1a2744 75%,#24324e)}
+.inspect::before{background:radial-gradient(ellipse at 50% 50%,transparent 20%,rgba(0,0,0,.82) 82%)}
+.inspect .win{position:absolute;right:21.5%;top:64%;width:18px;height:32px;background:#e59a3c;box-shadow:0 0 22px rgba(240,140,50,.7);animation:inswin 9s infinite}
+.inspect .win::after{content:"";position:absolute;left:6px;bottom:0;width:8px;height:22px;background:#050505;border-radius:5px 5px 0 0}
+@keyframes inswin{0%,58%{opacity:0}60%,90%{opacity:1}92%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.inspect .win{animation:none}}
+.inspect .tag{color:#f0a850}.inspect h2{color:#efe6d0;font-family:Georgia,"Times New Roman",serif;font-weight:400}.inspect .sub{color:#c9b78f}.inspect .blurb{color:#d8d2c4}
+.inspect .play{background:#e8d9b4;color:#17120a}.inspect .play:hover,.inspect .play:focus-visible{background:#fff1cd}
 </style></head><body>
 
 <section class="series">
 <h1 class="bsg-title">THE BLACK SCREEN GAMES</h1>
 <p class="bsg-sub">HORROR</p>
+
+<div class="card inspect">
+<span class="win" aria-hidden="true"></span>
+<p class="tag">NEW · A NEW STORY</p>
+<h2>THE INSPECTION</h2>
+<p class="year">HARROW HOUSE · 1891 AND TONIGHT</p>
+<p class="sub">Full 3D · Best with headphones</p>
+<p class="blurb">Harrow House has been empty since 1891. It does not feel empty. You cannot leave, you cannot fight it, and it remembers where you hide.</p>
+<a class="play" href="the-inspection/">Play now</a>
+<p class="rating">RATED M</p>
+</div>
 
 <div class="card shift">
 <span class="num">2017</span>
