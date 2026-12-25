@@ -14,6 +14,8 @@ Object.assign(S, {
   groan: sfx((t, v = 1) => { const o = out(null, v, 1.2); for (const f of [58, 87.5, 131]) tone(o, t, f, f * 0.72, 2.4, 'sawtooth', 0.09, 0.5); hiss(o, t, 1.6, 'bandpass', 240, 90, 6, 0.9, 0.3); }),
   rip: sfx((t) => { const o = out(null, 0.8, 0.4); hiss(o, t, 0.3, 'highpass', 1800, 4600, 1, 1); tone(o, t, 90, 34, 0.3, 'sine', 1.2); hiss(o, t + 0.3, 1.2, 'highpass', 5200, 3000, 1, 0.22); }),
   boom: sfx((t, v = 1) => { const o = out(null, v, 1.2); tone(o, t, 64, 20, 1.6, 'sine', 1.4); hiss(o, t, 1.1, 'lowpass', 900, 60, 1, 1); }),
+  gat: sfx((t) => { const o = out(null, 0.62, 0.35); for (let i = 0; i < 2; i++) { const q = t + i * 0.05; tone(o, q, 150, 44, 0.075, 'triangle', 1.2); hiss(o, q, 0.05, 'bandpass', 2600, 700, 0.8, 1.1); } }),
+  whirr: sfx((t, v = 1) => { const o = out(null, 0.22 * v, 0.2); tone(o, t, 110, 460, 0.5, 'sawtooth', 0.3, 0.05); tone(o, t + 0.45, 460, 120, 1.2, 'sawtooth', 0.12, 0.05); hiss(o, t, 1.2, 'bandpass', 900, 2200, 3, 0.4, 0.2); }),
   splash: sfx((t, v = 0.3) => { const o = out(null, v, 0.4); hiss(o, t, 0.22, 'bandpass', 700, 1900, 1.1, 0.8, 0.03); }),
   chirp: sfx((t) => { const o = out(null, 0.25, 0.3); [523, 659, 784, 1046].forEach((f, i) => tone(o, t + i * 0.09, f, f, 0.12, 'triangle', 0.5)); }),
   // a voice on the radio: not words, only the shape of somebody talking
