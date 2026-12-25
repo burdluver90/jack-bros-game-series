@@ -21,3 +21,4 @@ It has to spin up, fires 20 rounds a second, and you can not run while firing. N
 - After the last clamp the monsters wake one after another, and a little slower after each death outside (`hullDies`).
 ## Tests (NODE_PATH=$(npm root -g))
 `node dev/play.js calm|real 0-2 full|less good|bad` plays it all; `node dev/pages.js` starts from every save; `node dev/live.js` uses real keys; `photos*.js` take pictures (look at them).
+- `dev/chaos.js` runs a mad player on a slow phone and checks that he never leaves the ship (a hit used to throw people through walls: the player now moves in small steps, and `P.ok` is the last good place). `dev/phone.js` checks real phone sizes, upright and sideways, for overlapping buttons and words. The owner plays on a phone held upright. Run both after changing walls, movement or the HUD.

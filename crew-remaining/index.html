@@ -44,6 +44,47 @@
   @media (max-height: 520px) { #title { padding-top: 3vh; } #title h1 { font-size: 42px; } #title .sub { margin: 4px 0 6px; font-size: 15px; } .menu > button { font-size: 19px; padding: 6px 0; } #warn { display: none; } #tab { width: 196px; top: 8px; right: 8px; padding: 6px; } #tab:not(.big):not(.peek) #crewL { display: none; } #tab.call:not(.big) .cw { margin-bottom: 0; } #sub { bottom: 21%; font-size: 16px; width: 60vw; } #choice { bottom: 8%; } body:has(#choice:not(.hidden)) #sub { bottom: 45%; } body:has(#choice:not(.hidden)) #low { visibility: hidden; } #choice button { padding: 8px 12px; font-size: 15px; } #goal { top: 10px; left: 14px; font-size: 14px; max-width: 18em; } #tab.big { width: 380px; transform: scale(.82); } #doneL li { padding: 3px 0; font-size: 14px; } .over h2 { font-size: 26px; margin-bottom: 4px; } #puz > div { padding: 10px 16px; } #puzC { height: 110px; } #puzR button { height: 34px; } #clock { font-size: 26px; } }
   @media (max-width: 620px) { #warn { display: none; } #doneL li { grid-template-columns: 1fr; gap: 0; } #tab { width: 200px; } #goal { max-width: 46vw; font-size: 14px; left: 14px; } } @media (prefers-reduced-motion: reduce) { #goal.new, #room.new { animation-duration: 1ms; } }
 #calmT{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);color:#8fd0ff;font-size:15px;text-shadow:0 1px 6px #000,0 0 3px #000;opacity:0;transition:opacity .15s;white-space:nowrap}#calmT.on{opacity:1}#dot.calm{background:#5ab8ff!important}
+
+/* a phone held sideways: the words stay between the two groups of buttons */
+@media (max-height: 520px) and (orientation: landscape) {
+ .touch #sub { left: calc((100vw - 86px) / 2); width: calc(100vw - 426px); bottom: 90px; font-size: 15px; }
+ .touch #choice { left: calc((100vw - 86px) / 2); width: calc(100vw - 426px); bottom: 10px; }
+ .touch #choice button { font-size: 14px; }
+}
+/* a phone held upright: words on top, thumbs at the bottom, and nothing on top of anything else */
+@media (max-width: 620px) and (orientation: portrait) {
+ .touch #tab:not(.big) { width: 160px; top: 10px; right: 10px; padding: 7px; }
+ .touch #tab:not(.big) .cr { grid-template-columns: 1fr 30px; font-size: 12px; height: 19px; }
+ .touch #tab:not(.big) .cr canvas { display: none; }
+ .touch #tab:not(.big) .cr.lost { grid-template-columns: 1fr auto; }
+ .touch #tab:not(.big) .cr.lost em { font-size: 9.5px; }
+ .touch #tab:not(.big) #sig { font-size: 11px; }
+ .touch #tab.call:not(.big):not(.peek) #crewL { display: block; }
+ .touch #goal { top: 12px; left: 12px; max-width: calc(100vw - 200px); font-size: 14px; padding-left: 9px; }
+ .touch #clock { top: 142px; left: 12px; right: auto; text-align: left; font-size: 24px; }
+ .touch #eye { left: 36px; top: 178px; }
+ .touch #room { top: 36%; left: 0; right: 0; text-align: center; }
+ .touch #prompt { top: 41%; width: 84vw; white-space: normal; font-size: 17px; }
+ .touch #calmT { top: calc(50% + 18px); }
+ .touch #banner { top: 39%; padding: 0 16px; }
+ .touch #sub { bottom: 268px; width: 94vw; font-size: 16px; }
+ .touch #choice { bottom: 268px; width: 94vw; }
+ .touch body:has(#choice:not(.hidden)) #sub, body.touch:has(#choice:not(.hidden)) #sub { bottom: 432px; }
+ body:has(#choice:not(.hidden)) #tab:not(.big) #crewL { display: none !important; }
+ .touch #low { left: 12px; transform: none; bottom: 14px; gap: 10px; }
+ .touch #low #vit { width: 92px; }
+ .touch #low #inv { white-space: pre-line; font-size: 13px; }
+ .touch #touch button { width: 60px; height: 60px; }
+ .touch #touch #tE { right: 14px; bottom: 112px; }
+ .touch #touch #tS { right: 100px; bottom: 116px; width: 68px; height: 68px; }
+ .touch #touch #tR { right: 22px; bottom: 36px; }
+ .touch #touch button#tC { right: 104px; bottom: 36px; }
+ .touch #touch #tQ { right: 26px; bottom: 202px; width: 52px; height: 52px; }
+ .touch #touch #tG { right: 108px; bottom: 202px; width: 52px; height: 52px; }
+ .touch #touch #tF { left: 10px; bottom: 202px; width: 50px; height: 50px; }
+ .touch #touch #tJ { left: 66px; bottom: 202px; width: 50px; height: 50px; }
+ .touch #touch #tP { left: 122px; bottom: 202px; width: 50px; height: 50px; }
+}
 </style>
 </head>
 <body>
@@ -707,7 +748,8 @@ function playerStep(dt, T) {
   P.grace = Math.max(0, P.grace - dt); if (P.hide) { P.stam = Math.min(1, P.stam + dt * 0.3); P.eyeY = P.hide.eye.y; fearStep(dt); return; }
   if (P.ride) { P.eyeY = damp(P.eyeY || 1.62, 2.0, 5, dt); P.crouch = false; P.run = false; P.stam = 1; G.room = roomAt(P.x, P.z) || G.room; fearStep(dt); gunStep(dt); return; } const flt = (P3.fl || 0) > 0.5; let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + touch.x, mz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + touch.y; const l = hyp(mx, mz); if (l > 1) { mx /= l; mz /= l; } if (G.busy) mx = mz = 0;
   const mv = hyp(mx, mz), want = (keys.ShiftLeft || keys.ShiftRight || touch.run) && mv > 0.4 && mz < 0.3; if (P.tired && P.stam > 0.35) P.tired = 0; P.run = want && !P.crouch && !P.tired && P.stam > 0.01 && !(P.fire && P.gun); P.stam = clamp(P.stam + dt * (P.run ? -0.13 : mv > 0.1 ? 0.12 : 0.22), 0, 1); if (P.stam <= 0.01 && !P.tired) { P.tired = 1; S.gasp(null, 0.4); }
-  const sp = P.run ? 4.5 : P.crouch ? 1.35 : 2.6, s = Math.sin(P.yaw), c = Math.cos(P.yaw), wx = (mx * c + mz * s) * sp, wz = (-mx * s + mz * c) * sp; P.vx = damp(P.vx, wx * (flt ? 1.15 : 1), flt ? 1.5 : 11, dt); P.vz = damp(P.vz, wz * (flt ? 1.15 : 1), flt ? 1.5 : 11, dt); P.x += P.vx * dt; P.z += P.vz * dt; pushOut(P, 0.27); const r = ROOMS[G.room || 'fore'].r; void r;
+  const sp = P.run ? 4.5 : P.crouch ? 1.35 : 2.6, s = Math.sin(P.yaw), c = Math.cos(P.yaw), wx = (mx * c + mz * s) * sp, wz = (-mx * s + mz * c) * sp; P.vx = damp(P.vx, wx * (flt ? 1.15 : 1), flt ? 1.5 : 11, dt); P.vz = damp(P.vz, wz * (flt ? 1.15 : 1), flt ? 1.5 : 11, dt); { /* small steps, so that nothing can throw you through a wall, not even on a slow phone */ const n = Math.max(1, Math.ceil((hyp(P.vx, P.vz) * dt) / 0.09)); for (let i = 0; i < n; i++) { P.x += (P.vx * dt) / n; P.z += (P.vz * dt) / n; pushOut(P, 0.27); } }
+  /* and if you are outside anyway, you go back to the last good place */ if (roomAt(P.x, P.z)) { if (freeAt(P.x, P.z, 0.2)) P.ok = [P.x, P.z]; } else if (P.ok && floorOf(P.ok[1]) === floorOf(P.z) && hyp(P.ok[0] - P.x, P.ok[1] - P.z) < 30) { [P.x, P.z] = P.ok; P.vx = P.vz = 0; } else if (G.room) { const r = ROOMS[G.room].r; P.x = clamp(P.x, r[0] + 0.5, r[2] - 0.5); P.z = clamp(P.z, r[1] + 0.5, r[3] - 0.5); P.vx = P.vz = 0; pushOut(P, 0.27); } const r = ROOMS[G.room || 'fore'].r; void r;
   const v = hyp(P.vx, P.vz); P.bob += v * dt * (P.run ? 2.5 : 3.0); P.stepT -= v * dt; if (P.stepT <= 0 && v > 0.4 && !flt) { P.stepT = P.run ? 1.2 : 0.82; S.step(null, 'stone', P.run ? 0.4 : P.crouch ? 0.05 : 0.17); const wet = G.room && ROOMS[G.room].wet ? 1.8 : 1; if (wet > 1) S.splash(P.run ? 0.5 : P.crouch ? 0.06 : 0.22); if (floorOf(P.z) < 2) noise(P.x, P.z, (P.run ? 9.5 : P.crouch ? 0.6 : 3.2) * wet); }
   P.eyeY = damp(P.eyeY || 1.62, P.crouch ? 1.05 : 1.62, 9, dt); const nr = roomAt(P.x, P.z); if (nr && nr !== G.room) { G.room = nr; $('room').textContent = ROOMS[nr].n; $('room').classList.remove('new'); void $('room').offsetWidth; $('room').classList.add('new'); enterRoom(nr); G.seen[nr] = 1; } fearStep(dt); gunStep(dt, T);
 }
@@ -760,7 +802,7 @@ function respawn() { hide('dead'); load(); }
 const show = (id) => $(id).classList.remove('hidden'), hide = (id) => $(id).classList.add('hidden');
 // ---------- the camera and your light ----------
 const _d = new V3(), _r = new V3(), lag = { yaw: 0, pitch: 0 };
-function camStep(dt) { P.shake = damp(P.shake, 0, 3.2, dt); const k = P.shake * 0.05 * opts.shake; P.y = (P.eyeY || 1.62) + Math.sin(P.bob * 2) * 0.018 * clamp(hyp(P.vx, P.vz), 0, 1.4) + groundY(P.x, P.z) + (P3.fl || 0) * (0.45 + Math.sin(TT * 0.8) * 0.2); camera.position.set(P.x + (Math.random() - 0.5) * k, P.y + (Math.random() - 0.5) * k, P.z + (Math.random() - 0.5) * k); camera.rotation.order = 'YXZ'; camera.rotation.set(P.pitch, P.yaw, Math.sin(P.bob) * 0.003 + (G.dead.nora ? Math.sin(TT * 0.27) * 0.022 : 0) + (P3.fl || 0) * Math.sin(TT * 0.5) * 0.05 + (Math.random() - 0.5) * k * 0.4); const f = P.run ? 78 : 72; if (Math.abs(camera.fov - f) > 0.05) { camera.fov = damp(camera.fov, f, 6, dt); camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); }
+function camStep(dt) { P.shake = damp(P.shake, 0, 3.2, dt); const k = P.shake * 0.05 * opts.shake; P.y = (P.eyeY || 1.62) + Math.sin(P.bob * 2) * 0.018 * clamp(hyp(P.vx, P.vz), 0, 1.4) + groundY(P.x, P.z) + (P3.fl || 0) * (0.45 + Math.sin(TT * 0.8) * 0.2); camera.position.set(P.x + (Math.random() - 0.5) * k, P.y + (Math.random() - 0.5) * k, P.z + (Math.random() - 0.5) * k); camera.rotation.order = 'YXZ'; camera.rotation.set(P.pitch, P.yaw, Math.sin(P.bob) * 0.003 + (G.dead.nora ? Math.sin(TT * 0.27) * 0.022 : 0) + (P3.fl || 0) * Math.sin(TT * 0.5) * 0.05 + (Math.random() - 0.5) * k * 0.4); const f = (P.run ? 78 : 72) + (camera.aspect < 0.8 ? 14 : 0); /* an upright phone needs a wider eye */ if (Math.abs(camera.fov - f) > 0.05) { camera.fov = damp(camera.fov, f, 6, dt); camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); }
 function torchStep(dt, T, showIt) { lag.yaw += angDiff(lag.yaw, P.yaw) * (1 - Math.exp(-11 * dt)); lag.pitch = damp(lag.pitch, P.pitch, 11, dt); let near = 99; for (const m of ALIENS) if (!['off', 'dead'].includes(m.st)) near = Math.min(near, hyp(m.x - P.x, m.z - P.z)); const on = showIt && P.light && !P.hide, spook = near < 5 ? (Math.random() < 0.12 ? 0.5 : 1) : 1, cy = Math.cos(lag.yaw), sy = Math.sin(lag.yaw), cp = Math.cos(lag.pitch), sp = Math.sin(lag.pitch); _d.set(-sy * cp, sp, -cy * cp); _r.set(cy, 0, -sy); const s = L.spot; s.position.copy(camera.position).addScaledVector(_r, 0.2); s.position.y -= 0.16; s.target.position.copy(camera.position).addScaledVector(_d, 6); s.target.updateMatrixWorld(); s.angle = 0.46; s.intensity = damp(s.intensity, on ? 3.4 * spook : 0, 30, dt); s.color.setHex(0xe2f0ff); s.castShadow = s.intensity > 0.02; let hit = 9; for (let i = 1; i < 18; i++) { const x = s.position.x + _d.x * i * 0.5, z = s.position.z + _d.z * i * 0.5, y = s.position.y + _d.y * i * 0.5; if (y < 0.05 || !freeAt(x, z, 0.02, y)) { hit = i * 0.5; break; } } L.bounce.position.copy(s.position).addScaledVector(_d, Math.max(0.4, hit - 0.7)); const fl = GUN.fl || 0; L.bounce.color.setHex(fl > 0.05 ? 0x60c0ff : 0xd8e8ff); L.bounce.intensity = damp(L.bounce.intensity, s.intensity * 0.11 * clamp(1.5 - hit / 9, 0.3, 1.2), 14, dt) + fl * 0.6; L.lens.visible = s.intensity > 0.1; handU.k.value = damp(handU.k.value, 0.3 + 0.4 * clamp(s.intensity / 3.3, 0, 1.3), 10, dt); L.torch.position.set(0.25 + Math.sin(P.bob) * 0.008, -0.235 + Math.abs(Math.cos(P.bob)) * 0.008 - (P.run ? 0.05 : 0), -0.5); L.torch.rotation.set(0.09, 0.07 - angDiff(lag.yaw, P.yaw) * 0.9, 0); gunShow(dt, showIt); const u = L.dust.material.uniforms; u.c.value.copy(camera.position); u.d.value.copy(_d); u.time.value = T; u.k.value = clamp(s.intensity / 3.2, 0, 1.2); u.ang.value = Math.cos(s.angle); }
 // ---------- the gatling gun: six barrels, two thousand rounds. It was made for shooting rocks out of the way ----------
 const GUN = {}, ROUNDS = 2000; function gunBuild() {
@@ -980,7 +1022,7 @@ function journeyBuild() {
 function journeySync() { const s = G.stage; P3.card.visible = !!G.alarm && !G.flags.card; P3.cr = G.parts.ammo || G.flags.crane ? 1 : 0; P3.cgo = 0; P3.dark = 0; P3.ch = 0; P3.runner = 0; P3.ev = {}; P3.gs = -1; RIDE.a = RIDE.b = 0; P.ride = 0; P3.am.forEach((g, i) => { g.visible = !!P.gun && !G.seen['am' + i]; }); if (['spine', 'store', 'tram'].includes(s)) { spineSet(); if (s !== 'spine') for (const d of DOORS) if (/^p\d+$/.test(d.id)) { d.open = true; d.t = 1; d.sealed = 0; } } for (const [k] of EV) if (k < (G.flags.sec || 0)) P3.ev[k] = 1; }
 // ---------- little films ----------
 const cut = { id: '', i: 0, t: 0, L: null, said: -1 }, SET = {}, dummy = new THREE.Object3D();
-function aim(p, t, fov = 50) { camera.position.copy(p); camera.up.set(0, 1, 0); camera.lookAt(t); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); }
+function aim(p, t, fov = 50) { if (camera.aspect < 1.3) fov = Math.min(92, (Math.atan((Math.tan((fov * PI) / 360) * 1.45) / camera.aspect) * 360) / PI); camera.position.copy(p); camera.up.set(0, 1, 0); camera.lookAt(t); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); }
 // a person or an alien turned into a flat shadow
 function shade(g) { const m = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.9 }), kill = []; g.traverse((o) => { if (o.isSprite || o.isLight) kill.push(o); else if (o.isMesh) { o.material = m; o.castShadow = o.receiveShadow = false; } }); for (const k of kill) k.parent.remove(k); const G2 = new THREE.Group(); G2.add(g); G2.scale.z = 0.006; G2.visible = false; scene.add(G2); return { G: G2, m }; }
 function setsBuild() {

@@ -44,6 +44,47 @@
   @media (max-height: 520px) { #title { padding-top: 3vh; } #title h1 { font-size: 42px; } #title .sub { margin: 4px 0 6px; font-size: 15px; } .menu > button { font-size: 19px; padding: 6px 0; } #warn { display: none; } #tab { width: 196px; top: 8px; right: 8px; padding: 6px; } #tab:not(.big):not(.peek) #crewL { display: none; } #tab.call:not(.big) .cw { margin-bottom: 0; } #sub { bottom: 21%; font-size: 16px; width: 60vw; } #choice { bottom: 8%; } body:has(#choice:not(.hidden)) #sub { bottom: 45%; } body:has(#choice:not(.hidden)) #low { visibility: hidden; } #choice button { padding: 8px 12px; font-size: 15px; } #goal { top: 10px; left: 14px; font-size: 14px; max-width: 18em; } #tab.big { width: 380px; transform: scale(.82); } #doneL li { padding: 3px 0; font-size: 14px; } .over h2 { font-size: 26px; margin-bottom: 4px; } #puz > div { padding: 10px 16px; } #puzC { height: 110px; } #puzR button { height: 34px; } #clock { font-size: 26px; } }
   @media (max-width: 620px) { #warn { display: none; } #doneL li { grid-template-columns: 1fr; gap: 0; } #tab { width: 200px; } #goal { max-width: 46vw; font-size: 14px; left: 14px; } } @media (prefers-reduced-motion: reduce) { #goal.new, #room.new { animation-duration: 1ms; } }
 #calmT{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);color:#8fd0ff;font-size:15px;text-shadow:0 1px 6px #000,0 0 3px #000;opacity:0;transition:opacity .15s;white-space:nowrap}#calmT.on{opacity:1}#dot.calm{background:#5ab8ff!important}
+
+/* a phone held sideways: the words stay between the two groups of buttons */
+@media (max-height: 520px) and (orientation: landscape) {
+ .touch #sub { left: calc((100vw - 86px) / 2); width: calc(100vw - 426px); bottom: 90px; font-size: 15px; }
+ .touch #choice { left: calc((100vw - 86px) / 2); width: calc(100vw - 426px); bottom: 10px; }
+ .touch #choice button { font-size: 14px; }
+}
+/* a phone held upright: words on top, thumbs at the bottom, and nothing on top of anything else */
+@media (max-width: 620px) and (orientation: portrait) {
+ .touch #tab:not(.big) { width: 160px; top: 10px; right: 10px; padding: 7px; }
+ .touch #tab:not(.big) .cr { grid-template-columns: 1fr 30px; font-size: 12px; height: 19px; }
+ .touch #tab:not(.big) .cr canvas { display: none; }
+ .touch #tab:not(.big) .cr.lost { grid-template-columns: 1fr auto; }
+ .touch #tab:not(.big) .cr.lost em { font-size: 9.5px; }
+ .touch #tab:not(.big) #sig { font-size: 11px; }
+ .touch #tab.call:not(.big):not(.peek) #crewL { display: block; }
+ .touch #goal { top: 12px; left: 12px; max-width: calc(100vw - 200px); font-size: 14px; padding-left: 9px; }
+ .touch #clock { top: 142px; left: 12px; right: auto; text-align: left; font-size: 24px; }
+ .touch #eye { left: 36px; top: 178px; }
+ .touch #room { top: 36%; left: 0; right: 0; text-align: center; }
+ .touch #prompt { top: 41%; width: 84vw; white-space: normal; font-size: 17px; }
+ .touch #calmT { top: calc(50% + 18px); }
+ .touch #banner { top: 39%; padding: 0 16px; }
+ .touch #sub { bottom: 268px; width: 94vw; font-size: 16px; }
+ .touch #choice { bottom: 268px; width: 94vw; }
+ .touch body:has(#choice:not(.hidden)) #sub, body.touch:has(#choice:not(.hidden)) #sub { bottom: 432px; }
+ body:has(#choice:not(.hidden)) #tab:not(.big) #crewL { display: none !important; }
+ .touch #low { left: 12px; transform: none; bottom: 14px; gap: 10px; }
+ .touch #low #vit { width: 92px; }
+ .touch #low #inv { white-space: pre-line; font-size: 13px; }
+ .touch #touch button { width: 60px; height: 60px; }
+ .touch #touch #tE { right: 14px; bottom: 112px; }
+ .touch #touch #tS { right: 100px; bottom: 116px; width: 68px; height: 68px; }
+ .touch #touch #tR { right: 22px; bottom: 36px; }
+ .touch #touch button#tC { right: 104px; bottom: 36px; }
+ .touch #touch #tQ { right: 26px; bottom: 202px; width: 52px; height: 52px; }
+ .touch #touch #tG { right: 108px; bottom: 202px; width: 52px; height: 52px; }
+ .touch #touch #tF { left: 10px; bottom: 202px; width: 50px; height: 50px; }
+ .touch #touch #tJ { left: 66px; bottom: 202px; width: 50px; height: 50px; }
+ .touch #touch #tP { left: 122px; bottom: 202px; width: 50px; height: 50px; }
+}
 </style>
 </head>
 <body>

@@ -1,6 +1,6 @@
 // ---------- little films ----------
 const cut = { id: '', i: 0, t: 0, L: null, said: -1 }, SET = {}, dummy = new THREE.Object3D();
-function aim(p, t, fov = 50) { camera.position.copy(p); camera.up.set(0, 1, 0); camera.lookAt(t); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); }
+function aim(p, t, fov = 50) { if (camera.aspect < 1.3) fov = Math.min(92, (Math.atan((Math.tan((fov * PI) / 360) * 1.45) / camera.aspect) * 360) / PI); camera.position.copy(p); camera.up.set(0, 1, 0); camera.lookAt(t); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); }
 // a person or an alien turned into a flat shadow
 function shade(g) { const m = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.9 }), kill = []; g.traverse((o) => { if (o.isSprite || o.isLight) kill.push(o); else if (o.isMesh) { o.material = m; o.castShadow = o.receiveShadow = false; } }); for (const k of kill) k.parent.remove(k); const G2 = new THREE.Group(); G2.add(g); G2.scale.z = 0.006; G2.visible = false; scene.add(G2); return { G: G2, m }; }
 function setsBuild() {
