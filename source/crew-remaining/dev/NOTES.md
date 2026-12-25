@@ -13,7 +13,7 @@ A first-person space horror game. Built from `src/` with `bash dev/build.sh` int
 ## Map (one plane, different z)
 z < 66 the ship, 70 to 97 the Pump Deck (`24-below.js`), 122 to 178 outside on the hull, 200 to 450 the Spine (10 corridor pieces, 250 m, a bit more than a minute of running, `25-spine.js`), then Storage and Rear Steering. `floorOf(z)`, `travel()`.
 ## Story (`G.stage`)
-wake, jobs, knock, parts (Kevin's key card and the power switch open the gate in the Cargo Hold), spine, store (boxes with a yellow light hold the four gun parts, the crane holds 2000 rounds, build it at the bench), tram (shoot backwards), mateo, deck, reactor, hull, escape, end. Saves by itself (`crewRemaining_v1`); `stageStart` can begin at any of them.
+wake, jobs, knock, parts (Kevin's key card and the power switch open the gate in the Cargo Hold), spine, store (boxes with a yellow light hold the four gun parts, the crane holds 2000 rounds, build it at the bench), tram (shoot backwards; just before the end it breaks down, goes quiet, and five more come: `rideStop`), mateo, deck, reactor, hull, escape, end. Saves by itself (`crewRemaining_v1`); `stageStart` can begin at any of them.
 ## The gatling gun (`55-gatling.js`)
 It has to spin up, fires 20 rounds a second, and you can not run while firing. No firing on the Pump Deck (gas). The muzzle is a steady glow, never a strobe. Green boxes on the way hold 350 rounds.
 ## Things to remember
