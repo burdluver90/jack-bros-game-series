@@ -12,6 +12,15 @@ const opts = Object.assign({ gfx: TOUCH ? 0 : 2, diff: 1, sens: 1, vol: 0.9, bri
 const GFX = [{ n: 'Low', px: 0.75, lights: 3, sh: 512, aa: 0, dust: 120, bloom: 1 }, { n: 'Medium', px: 1, lights: 4, sh: 1024, aa: 0, dust: 260, bloom: 1 }, { n: 'High', px: 1.25, lights: 6, sh: 2048, aa: 4, dust: 500, bloom: 1 }, { n: 'Ultra', px: 2, lights: 8, sh: 4096, aa: 8, dust: 900, bloom: 1 }, { n: 'Absolute Perfection', px: 3, lights: 10, sh: 8192, aa: 0, dust: 1600, bloom: 1, ps: 2, ao: 1 }];
 // every solid thing writes how rough it is, so that ray tracing knows what is shiny
 for (const k of ['standard', 'physical']) THREE.ShaderLib[k].fragmentShader = THREE.ShaderLib[k].fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*outgoingLight,\s*diffuseColor\.a\s*\);/, 'gl_FragColor = vec4( outgoingLight, diffuseColor.a > .999 ? clamp( roughnessFactor, .02, .98 ) : diffuseColor.a );');
+// a negative fog density means snow: everything that faces up turns white (69-hour). One number reaches every material that way
+THREE.ShaderChunk.normal_fragment_maps += `
+#if defined( STANDARD ) && defined( USE_FOG ) && defined( FOG_EXP2 )
+  float snowK = clamp( ( - fogDensity - .02 ) / .02, 0., 1. );
+  if ( snowK > 0. ) { vec3 sP = cameraPosition + ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz; float sU = ( vec4( normal, 0. ) * viewMatrix ).y, sN = sin( sP.x * 7. + sin( sP.z * 5. ) ) * sin( sP.z * 6. + sP.y * 9. ) * .5 + sin( sP.x * 23. + sP.y * 19. ) * sin( sP.z * 27. ) * .25;
+    float sC = smoothstep( .45, .75, sU + sN * .22 ) * smoothstep( .7, 1., length( vViewPosition ) ) * step( sP.y, 3.7 ); float sF = .3 * smoothstep( .7, 1., length( vViewPosition ) ); float sL = dot( diffuseColor.rgb, vec3( .33 ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .3, .36, .45 ) * ( .35 + sL ), sF * snowK ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .52, .58, .68 ) * ( .9 + sN * .12 ), sC * snowK ); roughnessFactor = mix( roughnessFactor, .95, sC * snowK ); metalnessFactor *= 1. - sC * snowK; }
+#endif
+`;
 const DIFF = [{ n: 'Easy', see: 0.75, sp: 0.88, learn: 0.6, nerve: 4 }, { n: 'Normal', see: 1, sp: 1, learn: 1, nerve: 3 }, { n: 'Nightmare', see: 1.25, sp: 1.12, learn: 1.5, nerve: 2 }];
 // ---------- renderer ----------
 const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: DEBUG });
@@ -22,8 +31,8 @@ const post = (() => {
   const vs = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', mk = (uniforms, fs) => new THREE.ShaderMaterial({ uniforms, vertexShader: vs, fragmentShader: 'varying vec2 u;' + fs, depthTest: false, depthWrite: false });
   const bright = mk({ t: { value: null }, px: { value: new THREE.Vector2() } }, 'uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int x=-1;x<=1;x+=2) for(int y=-1;y<=1;y+=2) c+=min(texture2D(t,u+vec2(float(x),float(y))*px).rgb,vec3(12.)); c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.55,1.5,l),1.); }');
   const blur = mk({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'uniform sampler2D t; uniform vec2 d; void main(){ vec3 c=texture2D(t,u).rgb*.227; c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316; c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }');
-  const U = { t: { value: null }, b0: { value: null }, b1: { value: null }, time: { value: 0 }, fear: { value: 0 }, fade: { value: 0 }, white: { value: 0 }, exposure: { value: 1 }, red: { value: 0 }, warm: { value: 0 }, bars: { value: 0 }, asp: { value: 1.6 }, slat: { value: 0 }, sepia: { value: 0 }, flip: { value: 0 }, gi: { value: null }, rf: { value: null }, rk: { value: new THREE.Vector3() } };
-  const comp = mk(U, `uniform sampler2D t,b0,b1,gi,rf; uniform vec3 rk; uniform float time,fear,fade,white,exposure,red,warm,bars,asp,slat,sepia,flip;
+  const U = { t: { value: null }, b0: { value: null }, b1: { value: null }, time: { value: 0 }, fear: { value: 0 }, fade: { value: 0 }, white: { value: 0 }, exposure: { value: 1 }, red: { value: 0 }, warm: { value: 0 }, bars: { value: 0 }, asp: { value: 1.6 }, slat: { value: 0 }, sepia: { value: 0 }, flip: { value: 0 }, cold: { value: 0 }, frost: { value: 0 }, gi: { value: null }, rf: { value: null }, rk: { value: new THREE.Vector3() } };
+  const comp = mk(U, `uniform sampler2D t,b0,b1,gi,rf; uniform vec3 rk; uniform float time,fear,fade,white,exposure,red,warm,bars,asp,slat,sepia,flip,cold,frost;
     float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
     vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
@@ -34,6 +43,7 @@ const post = (() => {
       float v=smoothstep(.95,.08,r*(2.0+fear*1.5)); col*=mix(.10,1.,v); float lum=dot(col,vec3(.3,.59,.11)); col=mix(col*vec3(.80,.95,1.06),col,smoothstep(.0,.30,lum)); col*=mix(.85,1.,smoothstep(.0,.12,lum));
       float edge=smoothstep(.10,.55,r)*fear; float vein=smoothstep(.52,.75,n(c*14.+vec2(0.,time*.15))*.6+n(c*37.-time*.1)*.4+edge*.35); col=mix(col,vec3(.05,0.,.006),vein*edge*.95);
       col=mix(col,col*vec3(1.5,.35,.3)+vec3(.05,0.,0.),red); col=mix(col,col*vec3(1.16,1.02,.82),warm);
+      if(cold>0.){ float cl=dot(col,vec3(.3,.59,.11)); col=mix(col,mix(col,vec3(cl),.55)*vec3(.80,.97,1.28),cold); } if(frost>.002){ vec2 fq=c*vec2(asp,1.); fq=vec2(fq.x*.84-fq.y*.54,fq.x*.54+fq.y*.84); vec2 f2=vec2(fq.x*.42+fq.y*.91,fq.y*.42-fq.x*.91); float fe=length(max(abs(c)*2.-vec2(.35),0.))*1.45; float ft=n(fq*7.+9.)*.5+n(f2*19.)*.3+n(fq*47.+3.)*.2; float fn=pow(1.-abs(2.*n(vec2(f2.x*85.,f2.y*17.))-1.),4.)*.5+pow(1.-abs(2.*n(vec2(fq.x*15.,fq.y*90.))-1.),4.)*.5; float fk=smoothstep(1.16-frost*.78,1.62-frost*.72,fe+ft*.5+fn*.12-.12); col=mix(col,vec3(.24,.31,.40)*(.45+ft*.7+fn*.8),fk*.82); }
       col=aces(col*1.15); float g=dot(col,vec3(.3,.59,.11)); col=mix(col,g*vec3(1.12,.98,.76),sepia); col=pow(col,vec3(1./2.2)); col=mix(col,vec3(dot(col,vec3(.3,.59,.11))),.14+fear*.24);
       col+=(h(u*vec2(917.,613.)+fract(time)*7.)-.5)*(.045+fear*.05);
       if(slat>0.){ float s=abs(fract(u.y*7.+.5)-.5)*2.; float m=smoothstep(.62,.74,s); m=max(m,smoothstep(.30,.36,abs(u.x-.5))); m=max(m,1.-smoothstep(.006,.012,abs(u.x-.5))); col*=mix(1.,1.-m,slat*.975); }
