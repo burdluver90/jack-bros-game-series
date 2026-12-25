@@ -98,7 +98,7 @@ function buildRoomShell(b, key) {
   if (R.ce === 'plaster' && !R.plain) { b.lathe(M.linen, cx, H - 0.09, cz, [[0.001, 0.08], [0.2, 0.02], [0.35, 0.05], [0.5, 0.02], [0.7, 0.06], [0.8, 0.089]], 24); }
 }
 function buildDoor(d) {
-  const b = new Build(), X = d.axis === 'x', G = new THREE.Group(); G.position.set(d.x, 0, d.z); G.rotation.y = X ? 0 : PI / 2; house.add(G); const w = d.w, h = d.h, fm = d.kind === 'iron' || d.id === 'chapel' ? M.stone : M.wood;
+  const b = new Build(), X = d.axis === 'x', G = new THREE.Group(); G.position.set(d.x, 0, d.z); G.rotation.y = X ? 0 : PI / 2; house.add(G); d.g = G; const w = d.w, h = d.h, fm = d.kind === 'iron' || d.id === 'chapel' ? M.stone : M.wood;
   for (const s of [-1, 1]) { b.box(fm, s * (w / 2 + 0.02), h / 2, 0, 0.05, h, 0.26); for (const f of [-1, 1]) { b.box(fm, s * (w / 2 + 0.09), h / 2, f * 0.13, 0.17, h, 0.05); b.box(fm, s * (w / 2 + 0.09), 0.13, f * 0.14, 0.2, 0.26, 0.07); b.box(fm, 0, h + 0.09, f * 0.13, w + 0.38, 0.19, 0.06); if (d.kind !== 'iron') b.box(fm, 0, h + 0.2, f * 0.14, w + 0.5, 0.05, 0.11); } } b.box(fm, 0, h + 0.02, 0, w, 0.05, 0.26); b.done(G);
   if (d.kind === 'arch') { d.open = true; d.t = 1; return; }
   const leaves = d.kind === 'front' || d.kind === 'iron' || w > 1.5 ? 2 : 1, lw = w / leaves; d.leaf = [];
