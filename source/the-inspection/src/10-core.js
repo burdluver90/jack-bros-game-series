@@ -22,12 +22,12 @@ const post = (() => {
   const vs = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', mk = (uniforms, fs) => new THREE.ShaderMaterial({ uniforms, vertexShader: vs, fragmentShader: 'varying vec2 u;' + fs, depthTest: false, depthWrite: false });
   const bright = mk({ t: { value: null }, px: { value: new THREE.Vector2() } }, 'uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int x=-1;x<=1;x+=2) for(int y=-1;y<=1;y+=2) c+=min(texture2D(t,u+vec2(float(x),float(y))*px).rgb,vec3(12.)); c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.55,1.5,l),1.); }');
   const blur = mk({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'uniform sampler2D t; uniform vec2 d; void main(){ vec3 c=texture2D(t,u).rgb*.227; c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316; c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }');
-  const U = { t: { value: null }, b0: { value: null }, b1: { value: null }, time: { value: 0 }, fear: { value: 0 }, fade: { value: 0 }, white: { value: 0 }, exposure: { value: 1 }, red: { value: 0 }, warm: { value: 0 }, bars: { value: 0 }, asp: { value: 1.6 }, slat: { value: 0 }, sepia: { value: 0 }, gi: { value: null }, rf: { value: null }, rk: { value: new THREE.Vector3() } };
-  const comp = mk(U, `uniform sampler2D t,b0,b1,gi,rf; uniform vec3 rk; uniform float time,fear,fade,white,exposure,red,warm,bars,asp,slat,sepia;
+  const U = { t: { value: null }, b0: { value: null }, b1: { value: null }, time: { value: 0 }, fear: { value: 0 }, fade: { value: 0 }, white: { value: 0 }, exposure: { value: 1 }, red: { value: 0 }, warm: { value: 0 }, bars: { value: 0 }, asp: { value: 1.6 }, slat: { value: 0 }, sepia: { value: 0 }, flip: { value: 0 }, gi: { value: null }, rf: { value: null }, rk: { value: new THREE.Vector3() } };
+  const comp = mk(U, `uniform sampler2D t,b0,b1,gi,rf; uniform vec3 rk; uniform float time,fear,fade,white,exposure,red,warm,bars,asp,slat,sepia,flip;
     float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
     vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
-    void main(){ vec2 c=u-.5; float r=dot(c,c); vec2 q=u+c*r*fear*.10+vec2(n(vec2(u.y*9.,time*1.7))-.5,n(vec2(u.x*9.,time*1.3+4.))-.5)*fear*.012;
+    void main(){ vec2 c=u-.5; float r=dot(c,c); vec2 q=u+c*r*fear*.10+vec2(n(vec2(u.y*9.,time*1.7))-.5,n(vec2(u.x*9.,time*1.3+4.))-.5)*fear*.012; q=mix(q,1.-q,flip);
       float ab=(.0012+.006*fear)*r*4.; vec3 col=vec3(texture2D(t,q+c*ab).r,texture2D(t,q).g,texture2D(t,q-c*ab).b);
       if(rk.x>0.){ vec4 g=texture2D(gi,q); float L0=max(col.r,max(col.g,col.b)); col*=mix(1.,mix(g.a,1.,smoothstep(.5,1.6,L0)),rk.x); vec3 al=mix(vec3(.45),col/(L0+.02),.75); col+=g.rgb*al*rk.y; vec4 f=texture2D(rf,q); float fk=clamp(f.a,0.,1.)*rk.z; col=col*(1.-fk*.4)+f.rgb*fk*3.; }
       col+=texture2D(b0,q).rgb*.5+texture2D(b1,q).rgb*.75; col*=exposure;
