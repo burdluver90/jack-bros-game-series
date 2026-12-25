@@ -36,7 +36,7 @@ const post = (() => {
       col=mix(col,col*vec3(1.5,.35,.3)+vec3(.05,0.,0.),red); col=mix(col,col*vec3(1.16,1.02,.82),warm);
       col=aces(col*1.15); float g=dot(col,vec3(.3,.59,.11)); col=mix(col,g*vec3(1.12,.98,.76),sepia); col=pow(col,vec3(1./2.2)); col=mix(col,vec3(dot(col,vec3(.3,.59,.11))),.14+fear*.24);
       col+=(h(u*vec2(917.,613.)+fract(time)*7.)-.5)*(.045+fear*.05);
-      if(slat>0.){ float s=abs(fract(u.y*7.+.5)-.5)*2.; float m=smoothstep(.62,.74,s); m=max(m,smoothstep(.30,.36,abs(u.x-.5))); m=max(m,1.-smoothstep(.006,.012,abs(u.x-.5))); col*=mix(1.,1.-m,slat*.975); }
+      if(slat>0.){ float s=abs(fract(u.y*5.)-.5)*2.; float m=smoothstep(.76,.84,s); m=max(m,smoothstep(.40,.47,abs(u.x-.5))); col*=mix(1.,1.-m,slat*.975); }
       col=mix(col,vec3(1.,.985,.94),white); col*=1.-fade; float b=bars*.115; if(u.y<b||u.y>1.-b) col=vec3(0.); gl_FragColor=vec4(col,1.); }`);
   // ---- ray tracing: real rays, sent out from every point you can see, that travel until they hit something else on the screen
   const RT = { d: { value: null }, t: { value: null }, pr: { value: new THREE.Vector4() }, px: { value: new THREE.Vector2() }, up: { value: new V3() }, sd: { value: 0 }, big: { value: 1 } }, RH = `uniform sampler2D d,t; uniform vec4 pr; uniform vec2 px; uniform vec3 up; uniform float sd,big;
