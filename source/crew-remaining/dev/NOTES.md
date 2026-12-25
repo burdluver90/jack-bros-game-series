@@ -4,7 +4,7 @@ A first-person space horror game. Built from `src/` with `bash dev/build.sh` int
 - Crew: Case, Nora (the driver), Kevin, Commander Joseph, Mateo (the childhood friend) and you ("Sparks"). Everybody has a heartbeat tracker in the arm; the tablet shows them. Nobody's face is ever shown: the visors are dark mirrors.
 - Case, Nora and Kevin can not be saved. Nora holds the wheel in Rear Steering in the room behind Storage; she is lost a few seconds after you reach Storage; when she is gone the ship starts to fall. Joseph ALWAYS comes home. Mateo is saved by three choices: "stay quiet" (or heal his leg), Kevin's beacon, and the fuse in the door motor.
 - Ten starving aliens that look like the Grudgeborn from The Inspection, frozen. They burst into glowing goo. No blood or gore; people are lost in the dark, in shadows and on the radio.
-- The monster (`starvedKit`, `buildAlien` in `30-crew.js`) is sculpted: skull, loose jaw, belly mouth, faces under the skin, blue aura. `dev/photos7.js` takes its picture.
+- The monster (`crawlKit`, `buildAlien`, `alienPose` in `30-crew.js`): the owner picked a six-armed muscular crawler covered in eyes, with a blue aura, and does not want a bony one. All eyes always look at the player (`eyeMesh`). The arms are solved every frame (`LIMB`). They see badly on purpose (`SIGHT`) and hunt by sound. `dev/photos7.js` takes pictures.
 - Heartbeats: 90 to 100 before the airlock, never under 150 after it. A flat line and "Signal lost" when somebody dies.
 - Everything original, no more than three flashes a second, and a "Less scary" setting that softens every scare.
 - The Spine was cut from 1000 m to 250 m on purpose, so a first play is a guess of 30 to 45 minutes.
