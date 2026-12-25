@@ -51,7 +51,7 @@ function storyStep(dt, T) { moreStep(dt, T); spineStep(dt, T); if (!G.alarm) { f
   else { G.kl = (G.kl || 2) - dt; if (G.kl <= 0) { G.kl = G.stage === 'escape' ? 3.4 : 15; if (G.stage === 'escape' || (G.sinceA || 0) < 40) S.klaxon(G.stage === 'escape' ? 0.4 : 0.22); } G.sinceA = (G.sinceA || 0) + dt; G.gr = (G.gr || 20) - dt; if (G.gr <= 0) { G.gr = 18 + Math.random() * 26; S.groan(0.6); P.shake = Math.max(P.shake, 0.15); } }
   for (const u of uses) if (u.mate) { const g = mates[u.mate].g; u.p.set(g.position.x, u.p.y, g.position.z); } const vs = (o, on) => { o.visible = on; }; vs(PROP.tagR, !!G.alarm); vs(PROP.tagY, !!G.dead.kevin);
   if (G.stage === 'escape' && G.mode === 'play') { const c0 = Math.ceil(G.clock); if (!G.flags.spin) G.clock -= dt; if (Math.ceil(G.clock) !== c0) { if (c0 % 30 === 0 || c0 < 11) { S.beep(0.1, 1320); if (c0 % 30 === 0) { S.groan(1); P.shake = 0.5; } } } if (G.clock <= 0) { S.boom(1); G.clock = 0; die(); return; } } }
-const saved = () => G.flags.fuse === 'door' && !!G.flags.beacon && (!G.flags.hurt || !!G.flags.healed);
+const saved = () => !G.flags.cruel && G.flags.fuse === 'door' && !!G.flags.beacon && (!G.flags.hurt || !!G.flags.healed);
 const SPOT = { mateo: [-1.7, -11.4, PI * 0.96], joseph: [1.7, -6.6, 2.6], kevin: [8.8, 17.8, -1.4], nora: [3.0, -12.0, 2.9], case: [6.2, 30.6, -1.2] };
 // ---------- saving, and starting from any page ----------
 function save() { if (G.stage === 'end') return; store.set(SAVE1, { v: 1, stage: G.stage, parts: G.parts, flags: G.flags, dead: G.dead, left: G.left, food: P.food, kit: P.kit, gun: P.gun, ammo: P.ammo, time: Math.round(G.time), tries: G.tries, seen: G.seen, killed: G.killed || 0, room: G.room, won: G.won || 0 }); const e = $('saved'); e.classList.add('on'); G.svT = 1.8; }
