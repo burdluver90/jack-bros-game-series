@@ -7,7 +7,7 @@ function darkSpot(a, b) { const fl = floorOf(P.z), hid = (x, z) => { const d = h
 function mimic(who, text, pos, secs) { S.talk(who, 0.3, Math.min(15, Math.round(text.length / 3.8)), pos, 0.82); later(0.4, () => S.whisper(pos, 0.3)); say(text, CREW[who].s, secs || 4.4); }
 const near2 = (who, text, mood, wait) => later(wait, () => { if (G.mode === 'play' && !G.dead[who] && !CALL.cur) flash(who, text, mood); });
 // the morning music, from a speaker that is running down
-function slowTune(pos) { if (!A.ctx || A.ctx.state !== 'running') return; const o = out(pos, 1.5, 1.1); let t = now() + 0.1; for (let i = 0; i < 6; i++) { const b = 0.62 + i * 0.13; for (const [l, n] of TUNE[i]) { mBox(o, t, SAD(n) - 12 - i * 0.45, 0.16, Math.random() * 0.012); t += l * b; } } }
+function slowTune(pos) { if (!A.ctx || A.ctx.state !== 'running') return; const o = out(pos, 1.5, 1.1); let t = now() + 0.1; for (let i = 0; i < 6; i++) { const b = 0.62 + i * 0.13; for (const [l, n] of TUNE[i]) { mBox(o, t, SAD(n) - 12 - i * 0.45, 0.16, 0, Math.random() * 0.012); t += l * b; } } }
 function dip(k, secs) { const R = ROOMS[k]; if (!R) return; const was = R.lamps.map((l) => l.on), c = R.strips.map((s) => s.material.color.clone()); R.lamps.forEach((l) => { l.on = false; }); R.strips.forEach((s) => s.material.color.setRGB(0.02, 0.025, 0.03)); S.switch(null); later(secs, () => { R.lamps.forEach((l, i) => { l.on = was[i]; }); R.strips.forEach((s, i) => s.material.color.copy(c[i])); }); }
 const SCARE = {
   voice: { ok: () => (G.dead.case && !G.dead.mateo && (G.sinceA || 0) > 35 ? darkSpot(7, 22) : 0), go(v) { mimic('case', 'Sparks? Is that you? ...Open the door, Sparks.', v); near2('mateo', 'That was Case! He is... no. His signal is gone. Sparks, that is NOT Case.', 0.95, 5); } },
