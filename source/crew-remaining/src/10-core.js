@@ -8,7 +8,7 @@ const DEBUG = /[?&]debug/.test(location.search);
 const SAVE = 'crewRemaining_v1', OPTS = 'crewRemainingOpts_v1';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
 const TOUCH = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
-const opts = Object.assign({ gfx: TOUCH ? 0 : 2, diff: 1, sens: 1, vol: 0.9, bright: 1, shake: 1, calm: 0, rt: 0, auto: 1, buzz: 1, guide: 1 }, store.get(OPTS) || {});
+const opts = Object.assign({ gfx: TOUCH ? 0 : 2, diff: 1, sens: 1, vol: 0.9, bright: 1, shake: 1, calm: 0, rt: 0, auto: 1, buzz: 1, guide: 1, mus: 1 }, store.get(OPTS) || {});
 const GFX = [{ n: 'Low', px: 0.75, lights: 3, sh: 512, aa: 0, dust: 120, bloom: 1 }, { n: 'Medium', px: 1, lights: 4, sh: 1024, aa: 0, dust: 260, bloom: 1 }, { n: 'High', px: 1.25, lights: 6, sh: 2048, aa: 4, dust: 500, bloom: 1 }, { n: 'Ultra', px: 2, lights: 8, sh: 4096, aa: 8, dust: 900, bloom: 1 }, { n: 'Absolute Perfection', px: 3, lights: 10, sh: 8192, aa: 0, dust: 1600, bloom: 1, ps: 2, ao: 1 }];
 /* on a phone everything is built from fewer pieces: you can not see the difference on a small screen, but the phone can feel it */ const LOWP = TOUCH && opts.gfx < 2, SQ = LOWP ? 1.8 : GFX[opts.gfx].lights < 6 ? 1.35 : 1;
 // every solid thing writes how rough it is, so that ray tracing knows what is shiny
