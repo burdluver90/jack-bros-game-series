@@ -8,7 +8,7 @@ const DEBUG = /[?&]debug/.test(location.search);
 const SAVE = 'crewRemaining_v1', OPTS = 'crewRemainingOpts_v1';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
 const TOUCH = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
-const opts = Object.assign({ gfx: TOUCH ? 0 : 2, diff: 1, sens: 1, vol: 0.9, bright: 1, shake: 1, calm: 0, rt: 0, auto: 1, buzz: 1 }, store.get(OPTS) || {});
+const opts = Object.assign({ gfx: TOUCH ? 0 : 2, diff: 1, sens: 1, vol: 0.9, bright: 1, shake: 1, calm: 0, rt: 0, auto: 1, buzz: 1, guide: 1 }, store.get(OPTS) || {});
 const GFX = [{ n: 'Low', px: 0.75, lights: 3, sh: 512, aa: 0, dust: 120, bloom: 1 }, { n: 'Medium', px: 1, lights: 4, sh: 1024, aa: 0, dust: 260, bloom: 1 }, { n: 'High', px: 1.25, lights: 6, sh: 2048, aa: 4, dust: 500, bloom: 1 }, { n: 'Ultra', px: 2, lights: 8, sh: 4096, aa: 8, dust: 900, bloom: 1 }, { n: 'Absolute Perfection', px: 3, lights: 10, sh: 8192, aa: 0, dust: 1600, bloom: 1, ps: 2, ao: 1 }];
 /* on a phone everything is built from fewer pieces: you can not see the difference on a small screen, but the phone can feel it */ const LOWP = TOUCH && opts.gfx < 2, SQ = LOWP ? 1.8 : GFX[opts.gfx].lights < 6 ? 1.35 : 1;
 // every solid thing writes how rough it is, so that ray tracing knows what is shiny
@@ -23,8 +23,8 @@ const post = (() => {
   const vs = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', mk = (uniforms, fs) => new THREE.ShaderMaterial({ uniforms, vertexShader: vs, fragmentShader: 'varying vec2 u;' + fs, depthTest: false, depthWrite: false });
   const bright = mk({ t: { value: null }, px: { value: new THREE.Vector2() } }, 'uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=vec3(0.); for(int x=-1;x<=1;x+=2) for(int y=-1;y<=1;y+=2) c+=min(texture2D(t,u+vec2(float(x),float(y))*px).rgb,vec3(12.)); c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.55,1.5,l),1.); }');
   const blur = mk({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'uniform sampler2D t; uniform vec2 d; void main(){ vec3 c=texture2D(t,u).rgb*.227; c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316; c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }');
-  const U = { t: { value: null }, b0: { value: null }, b1: { value: null }, time: { value: 0 }, fear: { value: 0 }, fade: { value: 0 }, white: { value: 0 }, exposure: { value: 1 }, red: { value: 0 }, warm: { value: 0 }, bars: { value: 0 }, asp: { value: 1.6 }, slat: { value: 0 }, sepia: { value: 0 }, gi: { value: null }, rf: { value: null }, rk: { value: new THREE.Vector3() } };
-  const comp = mk(U, `uniform sampler2D t,b0,b1,gi,rf; uniform vec3 rk; uniform float time,fear,fade,white,exposure,red,warm,bars,asp,slat,sepia;
+  const U = { t: { value: null }, b0: { value: null }, b1: { value: null }, time: { value: 0 }, fear: { value: 0 }, fade: { value: 0 }, white: { value: 0 }, exposure: { value: 1 }, red: { value: 0 }, warm: { value: 0 }, bars: { value: 0 }, asp: { value: 1.6 }, slat: { value: 0 }, sepia: { value: 0 }, day: { value: 0 }, gi: { value: null }, rf: { value: null }, rk: { value: new THREE.Vector3() } };
+  const comp = mk(U, `uniform sampler2D t,b0,b1,gi,rf; uniform vec3 rk; uniform float time,fear,fade,white,exposure,red,warm,bars,asp,slat,sepia,day;
     float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
     vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
@@ -32,7 +32,7 @@ const post = (() => {
       float ab=(.0012+.006*fear)*r*4.; vec3 col=vec3(texture2D(t,q+c*ab).r,texture2D(t,q).g,texture2D(t,q-c*ab).b);
       if(rk.x>0.){ vec4 g=texture2D(gi,q); float L0=max(col.r,max(col.g,col.b)); col*=mix(1.,mix(g.a,1.,smoothstep(.5,1.6,L0)),rk.x); vec3 al=mix(vec3(.45),col/(L0+.02),.75); col+=g.rgb*al*rk.y; vec4 f=texture2D(rf,q); float fk=clamp(f.a,0.,1.)*rk.z; col=col*(1.-fk*.4)+f.rgb*fk*3.; }
       col+=texture2D(b0,q).rgb*.5+texture2D(b1,q).rgb*.75; col*=exposure;
-      float v=smoothstep(.95,.08,r*(2.0+fear*1.5)); col*=mix(.10,1.,v); float lum=dot(col,vec3(.3,.59,.11)); col=mix(col*vec3(.80,.95,1.06),col,smoothstep(.0,.30,lum)); col*=mix(.85,1.,smoothstep(.0,.12,lum));
+      float v=smoothstep(.95,.08,r*(2.0+fear*1.5-day*1.0)); col*=mix(.10,1.,v); float lum=dot(col,vec3(.3,.59,.11)); col=mix(col*vec3(.80,.95,1.06),col,smoothstep(.0,.30,lum)); col*=mix(.85,1.,smoothstep(.0,.12,lum));
       float edge=smoothstep(.10,.55,r)*fear; float vein=smoothstep(.52,.75,n(c*14.+vec2(0.,time*.15))*.6+n(c*37.-time*.1)*.4+edge*.35); col=mix(col,vec3(.05,0.,.006),vein*edge*.95);
       col=mix(col,col*vec3(1.5,.35,.3)+vec3(.05,0.,0.),red); col=mix(col,col*vec3(1.16,1.02,.82),warm);
       col=aces(col*1.15); float g=dot(col,vec3(.3,.59,.11)); col=mix(col,g*vec3(1.12,.98,.76),sepia); col=pow(col,vec3(1./2.2)); col=mix(col,vec3(dot(col,vec3(.3,.59,.11))),.14+fear*.24);
