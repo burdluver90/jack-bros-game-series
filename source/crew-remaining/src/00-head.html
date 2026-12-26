@@ -85,6 +85,7 @@
  .touch #touch #tJ { left: 66px; bottom: 202px; width: 50px; height: 50px; }
  .touch #touch #tP { left: 122px; bottom: 202px; width: 50px; height: 50px; }
 }
+#spd { color: #7f95a8; font-size: 13px; margin: 0 0 6px; }
 </style>
 </head>
 <body>
@@ -105,7 +106,7 @@
 <div id="touch"><div id="stick"><div id="knob"></div></div><button id="tE">Use</button><button id="tS">Fire</button><button id="tQ">Food</button><button id="tG">Patch</button><button id="tF">Light</button><button id="tR">Run</button><button id="tC">Crouch</button><button id="tJ">Tablet</button><button id="tP">Pause</button></div>
 <div id="sub" aria-live="polite"></div><div id="banner"></div><div id="choice" class="hidden"></div><div id="saved" aria-live="polite">Saved</div><button id="skip" class="hidden"><span class="only-mouse">Space to skip</span><span class="only-touch">Skip</span></button>
 <div id="puz" class="over hidden"><div><h2>Tune the motor</h2><p>Make the blue wave sit exactly on the orange one.</p><canvas id="puzC" width="460" height="190"></canvas><div id="puzR"><div><span>Size</span><button aria-label="Size down">&lsaquo;</button><u><i></i></u><button aria-label="Size up">&rsaquo;</button></div><div><span>Speed</span><button aria-label="Speed down">&lsaquo;</button><u><i></i></u><button aria-label="Speed up">&rsaquo;</button></div><div><span>Shift</span><button aria-label="Shift down">&lsaquo;</button><u><i></i></u><button aria-label="Shift up">&rsaquo;</button></div></div><button id="puzX" style="margin-top:8px;color:#a8bccb">Step away</button></div></div>
-<div id="pause" class="over hidden"><div><h2>Paused</h2><div id="setP" class="set"></div><div class="menu"><button id="resB">Keep going</button><button id="quitB">Save and leave</button></div></div></div>
+<div id="pause" class="over hidden"><div><h2>Paused</h2><div class="menu"><button id="resB">Keep going</button><button id="quitB">Save and leave</button></div><div id="setP" class="set"></div><p id="spd"></p></div></div>
 <div id="dead" class="over hidden"><div><p id="deadN"></p><p id="deadH"></p><button id="deadB" class="big1">Try again</button></div></div>
 <div id="done" class="over hidden"><div><h2 id="doneT"></h2><ul id="doneL"></ul><p id="doneH"></p><p id="doneR"></p><button id="doneB" class="big1">The end</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

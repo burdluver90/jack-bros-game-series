@@ -8,15 +8,16 @@ const DEBUG = /[?&]debug/.test(location.search);
 const SAVE = 'crewRemaining_v1', OPTS = 'crewRemainingOpts_v1';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
 const TOUCH = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
-const opts = Object.assign({ gfx: TOUCH ? 0 : 2, diff: 1, sens: 1, vol: 0.9, bright: 1, shake: 1, calm: 0, rt: 0 }, store.get(OPTS) || {});
+const opts = Object.assign({ gfx: TOUCH ? 0 : 2, diff: 1, sens: 1, vol: 0.9, bright: 1, shake: 1, calm: 0, rt: 0, auto: 1, buzz: 1 }, store.get(OPTS) || {});
 const GFX = [{ n: 'Low', px: 0.75, lights: 3, sh: 512, aa: 0, dust: 120, bloom: 1 }, { n: 'Medium', px: 1, lights: 4, sh: 1024, aa: 0, dust: 260, bloom: 1 }, { n: 'High', px: 1.25, lights: 6, sh: 2048, aa: 4, dust: 500, bloom: 1 }, { n: 'Ultra', px: 2, lights: 8, sh: 4096, aa: 8, dust: 900, bloom: 1 }, { n: 'Absolute Perfection', px: 3, lights: 10, sh: 8192, aa: 0, dust: 1600, bloom: 1, ps: 2, ao: 1 }];
+/* on a phone everything is built from fewer pieces: you can not see the difference on a small screen, but the phone can feel it */ const LOWP = TOUCH && opts.gfx < 2, SQ = LOWP ? 1.8 : GFX[opts.gfx].lights < 6 ? 1.35 : 1;
 // every solid thing writes how rough it is, so that ray tracing knows what is shiny
 for (const k of ['standard', 'physical']) THREE.ShaderLib[k].fragmentShader = THREE.ShaderLib[k].fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*outgoingLight,\s*diffuseColor\.a\s*\);/, 'gl_FragColor = vec4( outgoingLight, diffuseColor.a > .999 ? clamp( roughnessFactor, .02, .98 ) : diffuseColor.a );');
 const DIFF = [{ n: 'Easy', see: 0.75, sp: 0.88, dmg: 0.26 }, { n: 'Normal', see: 1, sp: 1, dmg: 0.36 }, { n: 'Nightmare', see: 1.25, sp: 1.1, dmg: 0.52 }];
 // ---------- renderer ----------
 const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: DEBUG });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.outputEncoding = THREE.LinearEncoding;
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 1, 0.05, 2400); scene.background = new THREE.Color(0x020305); scene.fog = new THREE.FogExp2(0x05080c, 0.022); scene.add(camera);
+let resK = 1; /* how sharp, 0.46 to 1. 68-phone.js changes it */ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 1, 0.05, 2400); scene.background = new THREE.Color(0x020305); scene.fog = new THREE.FogExp2(0x05080c, 0.022); scene.add(camera);
 const post = (() => {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); sc.add(quad); quad.frustumCulled = false;
   const vs = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', mk = (uniforms, fs) => new THREE.ShaderMaterial({ uniforms, vertexShader: vs, fragmentShader: 'varying vec2 u;' + fs, depthTest: false, depthWrite: false });
@@ -61,7 +62,7 @@ const post = (() => {
     if (full) { pass(rfM, r0); smM.uniforms.t.value = r0.texture; smM.uniforms.s.value.set(0.7 / hw, 0); pass(smM, r1); smM.uniforms.t.value = r1.texture; smM.uniforms.s.value.set(0, 0.7 / hh); pass(smM, r0); } U.gi.value = g0.texture; U.rf.value = r0.texture; U.rk.value.set(1, full ? 1.15 : 0.25, full); void q;
   }
   function size() {
-    const q = GFX[opts.gfx], w = Math.max(2, Math.floor(innerWidth)), h = Math.max(2, Math.floor(innerHeight)), dp = Math.min(window.devicePixelRatio || 1, 2), deep = (q.ao || opts.rt) && renderer.capabilities.isWebGL2; let pr = dp * (q.px > 1 ? Math.min(1, 0.6 + q.px * 0.2) : q.px); if (q.ao) pr = Math.max(2, dp * 1.25); else if (opts.rt) pr = q.px >= 1.25 ? Math.max(1.5, dp) : pr; if (q.ao || opts.rt) pr = Math.min(pr, Math.sqrt((q.ao ? 9.2e6 : 5e6) / (w * h)));
+    const q = GFX[opts.gfx], w = Math.max(2, Math.floor(innerWidth)), h = Math.max(2, Math.floor(innerHeight)), dp = Math.min(window.devicePixelRatio || 1, 2), deep = (q.ao || opts.rt) && renderer.capabilities.isWebGL2; let pr = dp * (q.px > 1 ? Math.min(1, 0.6 + q.px * 0.2) : q.px); if (q.ao) pr = Math.max(2, dp * 1.25); else if (opts.rt) pr = q.px >= 1.25 ? Math.max(1.5, dp) : pr; if (q.ao || opts.rt) pr = Math.min(pr, Math.sqrt((q.ao ? 9.2e6 : 5e6) / (w * h))); pr = Math.max(0.4, pr * resK);
     renderer.setPixelRatio(pr); renderer.setSize(w, h, false); W = Math.floor(w * pr); H = Math.floor(h * pr); camera.aspect = w / h; camera.updateProjectionMatrix(); U.asp.value = w / h; for (const x of [rt, a0, a1, c0, c1, g0, g1, r0, r1]) if (x) { if (x.depthTexture) x.depthTexture.dispose(); x.dispose(); } g0 = g1 = r0 = r1 = null; U.gi.value = U.rf.value = null; U.rk.value.set(0, 0, 0);
     const P = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: THREE.HalfFloatType, stencilBuffer: false }, gl2 = renderer.capabilities.isWebGL2;
     if (gl2 && q.aa && THREE.WebGLMultisampleRenderTarget) { rt = new THREE.WebGLMultisampleRenderTarget(W, H, P); rt.samples = Math.min(q.aa, 8); } else rt = new THREE.WebGLRenderTarget(W, H, P);
