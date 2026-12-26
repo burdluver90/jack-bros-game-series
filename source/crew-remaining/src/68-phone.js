@@ -15,7 +15,7 @@ function perfStep(raw) {
 }
 // nobody has to be drawn behind a closed door
 function cullStep() {
-  const all = G.mode === 'cut' || !!G.cam0 || G.seeAll; for (const k in mates) { const m = mates[k]; if (!m.inn) { m.inn = new THREE.Group(); while (m.g.children.length) m.inn.add(m.g.children[0]); m.g.add(m.inn); } m.inn.visible = all || seeRooms.has(roomAt(m.g.position.x, m.g.position.z)); }
+  const all = G.mode === 'cut' || !!G.cam0 || G.seeAll; for (const k in mates) { const m = mates[k]; if (!m.inn) { m.inn = new THREE.Group(); while (m.g.children.length) m.inn.add(m.g.children[0]); m.g.add(m.inn); } m.inn.visible = all || seeRooms.has(roomAt(m.g.position.x, m.g.position.z)); /* buttons and screws of somebody far away: nobody can see them */ const t = !all && hyp(m.g.position.x - camera.position.x, m.g.position.z - camera.position.z) > (LOWP ? 5.5 : 11) ? 1 : 0; if (t !== (m.tn || 0)) { m.tn = t; if (!m.tiny) { m.tiny = []; m.inn.traverse((o) => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < (o.material.isMeshBasicMaterial ? 0.022 : 0.075)) m.tiny.push(o); }); } for (const o of m.tiny) o.layers.mask = t ? 0 : 1; } }
   for (const m of ALIENS) m.body.visible = all || m.st === 'enter' || m.st === 'ride' || !roomAt(m.x, m.z) || seeRooms.has(roomAt(m.x, m.z));
 }
 // everything the graphics card has to learn, it learns while the game loads, and not when the first monster comes in
