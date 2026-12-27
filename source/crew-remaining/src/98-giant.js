@@ -70,7 +70,7 @@ function giantHear(x, z, r, who) {
 function giantStun(p) { const g = TG.GI; if (!g || !g.up || g.imm > 0 || TG.win || g.st === 'hold' || g.st === 'wake') return false; const d = hyp(p.x - g.x, p.z - g.z), R = p.gd ? (p.gd === 5 ? 12 : 0) : 13; if (!R || d > R) return false; g.st = 'stun'; g.t = 0; g.imm = 11; g.tg = null; g.h = null; g.path = []; g.dur = 2.8 + p.tier * 0.1; S.gvoice(V(g.x, 6, g.z), 0.9, 1); if (d < 26) P.shake = Math.max(P.shake, 0.5); tagRing(g.x, g.gy + 5, g.z, 40, [0.6, 1.5, 2.1], 5, 0.9); if (p.me) { mis('gstun'); tagXp(15, 'You stunned it. Run!'); } return true; }
 // ---------- what it does ----------
 function giantStep(dt, T) {
-  const g = TG.GI, me = TG.me, df = TG.df, late = TG.time > HEART_T, rage = Math.max(TG.done / TG.cells.length, late ? 1 : 0), set = (s) => { g.st = s; g.t = 0; }; g.t += dt; if (g.imm > 0) g.imm -= dt; let sp = 0, q = 1, ear = 0.15, jaw = 0, low = 0, dest = null, lk = 0, lp = 0, col = [0.1, 0.26, 0.29], turn = null; const dm = hyp(g.x - me.x, g.z - me.z);
+  const g = TG.GI, me = TG.me, df = TG.df, late = TG.time > HEART_T, rage = Math.max(TG.done / TG.cells.length, late ? 1 : 0), set = (s) => { g.st = s; g.t = 0; }; g.t += dt; /* it must never stand there for ever with nobody in its hand */ if (g.st === 'hold' && !(g.vic && g.vic.out && TG.P.includes(g.vic))) { set('listen'); g.tg = g.h = g.vic = null; } if (g.imm > 0) g.imm -= dt; let sp = 0, q = 1, ear = 0.15, jaw = 0, low = 0, dest = null, lk = 0, lp = 0, col = [0.1, 0.26, 0.29], turn = null; const dm = hyp(g.x - me.x, g.z - me.z);
   if (g.st === 'sleep') { low = 1; ear = 0; col = [0.02, 0.05, 0.055]; if (g.t > 4.2) { g.t = 0; if (dm < 40) S.breath(V(g.x, 2, g.z), 2.4); } }
   else if (g.st === 'wake') { low = 0; q = g.t > 0.7 ? 0 : 1; ear = g.t > 1 ? 1 : 0; jaw = g.t > 1.1 && g.t < 3 ? 1 : 0; if (!g.rr && g.t > 1.1) { g.rr = 1; S.gvoice(dm < 30 ? V(g.x, 6, g.z) : null, 1); P.shake = Math.max(P.shake, clamp(1.4 - dm / 50, 0.35, 1)); buzz([120, 60, 200], 3); } if (g.t > 3.4) { g.up = 1; set('roam'); } }
   else if (g.st === 'stun') { q = 0.25; ear = 0; jaw = g.t < 0.9 ? 0.8 : 0.2; lp = 0.5; col = [0.35, 0.35, 0.42]; if (g.t > g.dur) { set('listen'); } }
@@ -97,6 +97,7 @@ function giantStep(dt, T) {
 }
 // ---------- caught: it lifts you up and takes your sound away ----------
 function giantCatch(g, v) {
+  /* only a hologram: its hand closes on light */ if (v.holo) { const i = TG.holos.indexOf(v); if (i >= 0) holoEnd(i); g.st = 'miss'; g.t = 0; g.tg = null; g.h = null; g.path = []; if (v.n === TG.me.n) tagNote('It caught your hologram'); return; }
   const me = TG.me, w = document.createElement('div'), b = document.createElement('b'); v.out = { t: 0, d: opts.calm ? 2.6 : 3.6, by: g, k: 'hush', x: v.x, y: v.y, z: v.z, dir: new V3(Math.sin(g.yaw), 0, Math.cos(g.yaw)) }; v.leap = null; v.sto = 0; g.st = 'hold'; g.t = 0; g.vic = v; g.path = []; cellDrop(v); b.textContent = v.me ? 'you' : TNAMES[v.n]; w.append('The Listener silenced ', b); const L2 = $('tgN'); L2.prepend(w); while (L2.children.length > 4) L2.lastChild.remove(); setTimeout(() => w.remove(), 6000);
   if (hyp(g.x - me.x, g.z - me.z) < 34) S.gvoice(V(g.x, 6, g.z), 0.8); if (v.me) { TG.cam = { giant: 1, v, a: g.yaw + 0.75, t: 0 }; PR.leap = null; buzz([60, 40, 160], 3); P.shake = 0.8; } }
 function giantEat(v, dt, T) {
