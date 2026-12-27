@@ -119,6 +119,8 @@ a.jcard:hover,a.jcard:focus-visible{border-color:#fff;transform:translateY(-2px)
 @media (prefers-reduced-motion:reduce){.inspect .win{animation:none}}
 .inspect .tag{color:#f0a850}.inspect h2{color:#efe6d0;font-family:Georgia,"Times New Roman",serif;font-weight:400}.inspect .sub{color:#c9b78f}.inspect .blurb{color:#d8d2c4}
 .inspect .play{background:#e8d9b4;color:#17120a}.inspect .play:hover,.inspect .play:focus-visible{background:#fff1cd}
+/* Monster Tag: a picture from the game itself */
+.mtag{background:#05080d;border-color:#4a3513;padding-top:0;box-shadow:0 0 60px rgba(255,170,60,.14)}.mtag img{display:block;width:calc(100% + 3rem);max-width:none;height:auto;margin:0 -1.5rem;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}.mtag .tag{color:#ffb84a;margin-top:.2rem}.mtag h2{color:#f2f7fb;font-weight:300;letter-spacing:-.01em}.mtag h2 b{font-weight:700}.mtag .sub{color:#ffcf8a}.mtag .blurb{color:#d9e4ec}.mtag .play{background:#ffb84a;color:#10151a}.mtag .play:hover,.mtag .play:focus-visible{background:#ffd48c}
 /* Crew Remaining: a small ship, a very large planet */
 .crewr{background:radial-gradient(circle at 74% 118%,transparent 0 0),repeating-linear-gradient(172deg,rgba(60,24,8,.35) 0 9px,rgba(255,220,170,.16) 9px 20px,rgba(120,60,24,.28) 20px 34px),#04070d;background-blend-mode:normal;overflow:hidden}
 .crewr::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 135%,transparent 0 62%,rgba(255,170,100,.35) 62.4%,#04070d 64%),radial-gradient(circle at 78% 135%,rgba(190,110,50,.55) 0 62%,transparent 62.4%)}
@@ -133,12 +135,22 @@ a.jcard:hover,a.jcard:focus-visible{border-color:#fff;transform:translateY(-2px)
 <h1 class="bsg-title">THE BLACK SCREEN GAMES</h1>
 <p class="bsg-sub">HORROR</p>
 
+<div class="card mtag">
+<img src="crew-remaining/monster-tag.jpg" width="1100" height="430" alt="Eight monsters stand in a dark dome: one of ice, one of fire, one with swords in its arms, and a tall one with golden spikes">
+<p class="tag">NEW MODE</p>
+<h2>MONSTER <b>TAG</b></h2>
+<p class="sub">Play against bots · 11 monsters · 5 ways to play</p>
+<p class="blurb">You are the monster. So is everybody else. You have 30 seconds to hide in a giant dome where you can climb everything, even the roof. Then they come. Burn them to ash, freeze them, or throw them through the wall into space. Win XP, finish missions and unlock all eleven monsters.</p>
+<a class="play" href="crew-remaining/?tag">Play now</a>
+<p class="rating">PART OF CREW REMAINING</p>
+</div>
+
 <div class="card crewr">
 <span class="shp" aria-hidden="true"></span>
-<p class="tag">NEW GAME</p>
+<p class="tag">THE FULL STORY</p>
 <h2>CREW <b>REMAINING</b></h2>
 <p class="year">100 MILES FROM JUPITER</p>
-<p class="sub">Full 3D · A long story and four more games inside · Five endings · Best with headphones</p>
+<p class="sub">Full 3D · A long story and six more games inside · Five endings · Best with headphones</p>
 <p class="blurb">Six people went to Jupiter. Something was already there. Watch the heartbeats on your tablet, listen to your crew, run the whole length of the ship to build a gatling gun, and try to bring your best friend home. What you choose matters. Then hold out in Survival, climb down into the Nest, fly the pod home, or be the monster yourself. Every great thing you do builds one part of a new rocket at home. Pick Full scares or Less scary.</p>
 <a class="play" href="crew-remaining/">Play now</a>
 <p class="rating">RATED M</p>
