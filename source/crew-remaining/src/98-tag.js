@@ -85,7 +85,7 @@ function botMove(p, dt, sp) { if (p.tw) { p.sp = 0; return; } if (p.pup) sp *= p
     else if (h < p.y - 0.95) { tLeap2(p, tx, tz); } else { p.m = 'floor'; p.N.set(0, 1, 0); const s = Math.min(d, sp * dt); p.x += ux * s; p.z += uz * s; p.y = damp(p.y, h > 8 ? p.y : h, 14, dt); TV.set(ux, 0, uz); p.F.addScaledVector(TV, Math.min(1, dt * 9)).normalize(); if (d < 0.22 + s) p.path.shift(); } }
   else if (p.m !== 'wall') { const h = domeY(p.x, p.z); p.y = damp(p.y, h, 10, dt); if (p.lookAt && !st) { TV.set(p.lookAt[0] - p.x, 0, p.lookAt[1] - p.z); if (TV.lengthSq() > 0.05) p.F.addScaledVector(TV.normalize(), Math.min(1, dt * 5)).normalize(); } }
   p.U.lerp(p.N, Math.min(1, dt * 9)).normalize(); p.sp = damp(p.sp, v, 10, dt); p.ph += (p.sp * dt * 2.6) / kO(p).sz; }
-function tLeap2(p, x, z) { const pa = p.path; tLeap(p, x, z, 0.35); pa.shift(); p.path = pa; }
+function tLeap2(p, x, z) { const pa = p.path, e = p.emp; /* down is always possible, without a jetpack too */ p.emp = 0; tLeap(p, x, z, 0.35); p.emp = e; pa.shift(); p.path = pa; }
 function tagLand(p) { const pos = V(p.x, p.y + 0.3, p.z); if (tDist(p, TG.me) < 26) { S.stomp(pos, 1.2); } if (tDist(p, TG.me) < 8) P.shake = 0.8; tagRing(p.x, p.y + 0.1, p.z, 34, [0.3, 0.28, 0.25], 4, 0.7); for (const q of TG.P) if (tFoe(p, q) && q.safe <= 0 && tDist(p, q) < 2.7 + p.tier * 0.15) { if (p.hunt) tagHit(p, q, 1); else q.st = 1.6; } }
 /* what can this robot see? The longer you are in the light in front of it, the surer it gets */ function botThink(p, dt) {
   const df = TG.df; p.tk -= dt; if (p.tk > 0 || p.out || p.st > 0 || p.frz > 0) return; const w = 0.16 + Math.random() * 0.08; p.tk = w; if (p.str > 0 || p.tw) return; if (p.lk) { lockBot(p, w); return; } if (TG.GI) { giantBot(p, w); return; }
