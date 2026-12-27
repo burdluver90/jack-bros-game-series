@@ -43,7 +43,7 @@ function museBuild() {
 }
 // ---------- the clock strikes, and the walls change places ----------
 const inB = (k) => ease(clamp(k, 0, 1));
-function museWalls(k) { const v = DM.mv, H = MU2.H, a = H * (1 - inB(k)), b = H * inB(k), set = (q, h) => { for (const s of q.sol) s.h = h < 0.05 ? 0 : h; if (q.g) { q.g.position.y = h - H - (h < 0.01 ? 0.1 : 0); q.g.visible = h > 0.01; } }; v.k = k; set(v.A, a); set(v.B, b); for (const [c, h0] of v.cells) DM.hf[c] = h0; for (const [c, , s] of v.cells) DM.hf[c] = Math.max(DM.hf[c], s.h); }
+function museWalls(k) { const v = DM.mv, H = v.H || MU2.H, a = H * (1 - inB(k)), b = H * inB(k), set = (q, h) => { for (const s of q.sol) s.h = h < 0.05 ? 0 : h; if (q.g) { q.g.position.y = h - H - (h < 0.01 ? 0.1 : 0); q.g.visible = h > 0.01; } }; v.k = k; set(v.A, a); set(v.B, b); for (const [c, h0] of v.cells) DM.hf[c] = h0; for (const [c, , s] of v.cells) DM.hf[c] = Math.max(DM.hf[c], s.h); }
 function museReset() { const v = DM.mv; if (DM.pend) DM.pend.T = 0; if (v) { v.to = 0; v.t = MU2.P; v.n = 0; DM.spots = v.A0; museWalls(0); } for (const s of DM.stat) if (s.chk || s.yaw !== s.yaw0 || s.look) { s.chk = 0; s.yaw = s.yaw0; s.look = 0; s.M = null; } TG.fo = 0; }
 function museStep(dt, T) {
   const v = DM.mv, me = TG.me; if (!v) return; const mid = V(DX, 9, 0);
