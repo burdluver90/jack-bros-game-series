@@ -63,7 +63,7 @@ function giantLegs(g, dt) {
 function giantFall(g, p, i) { const me = TG.me, d = hyp(p[0] - me.x, p[2] - me.z); if (d < 45) S.gstep(V(p[0], p[1], p[2]), clamp(0.55 + g.sp * 0.09, 0.5, 1.1) * (i > 1 ? 0.65 : 1)); if (d < 20) P.shake = Math.max(P.shake, (1 - d / 20) * 0.55 * (i > 1 ? 0.6 : 1)); if (d < 10) buzz(20, 1); if (d < 30) tagRing(p[0], p[1] + 0.05, p[2], 10, [0.3, 0.28, 0.25], 1.7, 0.6); }
 // ---------- what it hears ----------
 /* every sound has a size in metres. Closer than that, it hears you. Walking is quiet, running is not */
-function giantHear(x, z, r, who) {
+function giantHear(x, z, r, who) { if (who && sunk(who, 99)) r *= 0.6; /* water swallows sound */
   const g = TG.GI; if (!g || !g.up || !who || who.inv > 0 || who.out || TG.win) return; if (who.tier) r *= 1 - 0.025 * who.tier; if (who.cell && r < 30) r *= 1.3; if (who.me) TG.nz = Math.max(TG.nz || 0, clamp(r / 20, 0, 1)); r *= [0.85, 1, 1.12][TG.df] * (g.st === 'listen' ? 1.4 : 1); const d = hyp(x - g.x, z - g.z); if (d > r || who.safe > 0 || ['stun', 'grab', 'hold', 'wake'].includes(g.st)) return;
   const k = 1 - d / r; if (g.h && TT - g.h.t < 1.2 && g.h.who !== who && g.h.k > k + 0.1) return; g.h = { x, z, k, t: TT, who, neu: 1 }; if (who.me) { TG.hot = 1; if (TT - (TG.hs || -9) > 6) { TG.hs = TT; S.ghear(V(g.x, 5, g.z), 1); } } if (!who.box && d < 16) { g.tg = who; g.tt = TT; } }
 /* its nearest victim that it could still catch */ const gReach = (g, p) => hyp(p.x - g.x, p.z - g.z) < 4 && p.y < g.gy + 8;
