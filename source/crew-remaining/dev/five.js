@@ -1,7 +1,7 @@
 // The five strongest monsters (level 160 to 200): every power, as you and against you, and every way to be caught. node dev/five.js [phone] [pictures]
 const { open } = require('./lib'); (async () => { const PH = process.argv.includes('phone'), PIC = process.argv.includes('pictures'), { p, b, errs, snap } = await open(PH ? { gfx: 0, touch: 1, w: 385, h: 696 } : { gfx: PIC ? 2 : 0 }); let bad = 0; const ok = (n, v, x) => { if (!v) bad++; console.log(v ? 'ok  ' : 'BAD ', n, x === undefined ? '' : JSON.stringify(x)); };
   await require('./arena')(p);
-  const names = await p.evaluate(() => __dbg.KIND.slice(16).map((k) => [k.lv, k.n, k.pw])); ok('five more, up to level 200', names.length === 5 && names[4][0] === 200, names);
+  const names = await p.evaluate(() => __dbg.KIND.slice(16, 21).map((k) => [k.lv, k.n, k.pw])); ok('five more, up to level 200', names.length === 5 && names[4][0] === 200, names);
   /* as the monster. Open floor: the school hall */ const r = await p.evaluate(() => { const o = {}, D = (a, c) => Math.hypot(a.x - c.x, a.z - c.z); let s, d0;
     s = __five('school', 16, [0, 80], [[0, 66], [1.5, 68], [-1.5, 64]]); d0 = s.V.map((q) => D(q, s.mon)); s.mon.swn = 3; __dbg.tagPower(s.mon); fr(90); o.str = [d0.map((v) => +v.toFixed(1)), s.V.map((q) => +D(q, s.mon).toFixed(1)), s.V.filter((q) => q.str > 0).length]; fr(150); o.strEnd = s.V.every((q) => !(q.str > 0));
     s = __five('school', 17, [0, 80], [[0, 70], [0.6, 66]]); __dbg.tagPower(s.mon); let up = 0, tw = 0; fr(130, () => { tw = Math.max(tw, s.V.filter((q) => q.tw).length); up = Math.max(up, ...s.V.map((q) => q.y)); return 0; }); fr(80); o.tor = [tw, +up.toFixed(1), s.V.map((q) => [q.tw ? 1 : 0, +q.y.toFixed(1), +q.st.toFixed(1)]), s.T.tor.length];

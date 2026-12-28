@@ -70,7 +70,7 @@ function wkPower(p, dt) { const me = TG.me, near = (r) => TG.P.filter((q) => tFo
   else if (k === 16 && go) { p.wx = 0.25; for (const q of TG.P) if (q.pup && q.own === p) { q.wpk = TT + 0.4; let b = null, bd = 99; for (const v of TG.P) if (tFoe(q, v) && !v.lk) { const d = tDist(q, v); if (d < bd) { bd = d; b = v; } } if (b) q.sus[b.n] = 1.2; } }
   else if (k === 18) p.gho = Math.max(p.gho || 0, Math.min(0.4, p.wt));
   else if (k === 19) { p.slow = 0; p.tw = null; }
-  else if (k === 20 && TG.ph === 'seek' && !(TG.stop > 0) && TG.t < 9000) TG.t += dt; }
+  else if (k === 20 && TG.ph === 'seek' && !(TG.stop > 0) && TG.t < 9000) TG.t += dt; else if (k > 20) tenWake(p, dt, near, go); }
 function wkStep(dt, T) { if (!wkMay()) return; const me = TG.me;
   if (TG.ph === 'seek' && !TG.wkT0) { TG.wkT0 = 1; for (const p of TG.P) if (wkCan(p)) p.fd = p.me ? 0.1 + 0.2 * wkMark(p.k) : 0.1 + Math.random() * 0.4; if (!TS.wkn && wkCan(TG.me)) { TS.wkn = 1; later(9, () => { if (TG.on && wkCan(TG.me)) say('New: fear. Astronauts who run from you feed it, and so does every catch. When you are full, ' + (touch.on ? 'press Wake.' : 'press T.'), '', 7); }); } } let aw = 0; TG.wkN = 0; TG.wkQ = null; let nd = 99;
   for (const p of TG.P) { if (!wkCan(p)) { if (p.wt > 0 || p.wk > 0) { p.wt = p.wi = p.wk = p.fd = 0; if (p.me) TG.wcm = null; } continue; } if (p.wz > 0) p.wz -= dt;
