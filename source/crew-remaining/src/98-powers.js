@@ -12,6 +12,10 @@ const AST = KIND.length, ASTK = { lv: 1, n: 'Astronaut', sp: 0.98, lr: 11, re: 0
   { lv: 55, n: 'Trap Mine', cd: 11, d: 'Lay it on the floor. The first monster that steps on it is stuck for 4 seconds.' },
   { lv: 65, n: 'Scanner', cd: 14, d: 'Shows you every monster through the walls for 8 seconds.' },
   { lv: 75, n: 'Shield', cd: 18, d: 'For 7 seconds, one grab bounces off you, and the monster is stunned.' },
+  { lv: 90, n: 'Flower Cutter', cd: 13, d: 'Cuts every flower and vine within 14 m. Caught in a flytrap? It cuts a hole, and whoever stands in it is safe.' },
+  { lv: 120, n: 'String Scissors', cd: 14, d: 'Swinging monsters within 18 m fall down, puppets drop, and everybody who is being pulled is free. Under a net it cuts a hole.' },
+  { lv: 160, n: 'Grapple', cd: 7, d: 'Your own rope: it pulls you to wherever you look, up to 45 m away.' },
+  { lv: 200, n: 'Dome Shield', cd: 32, d: 'A bubble for 6 seconds. No monster can get in, and your friends fit in with you.' },
 ];
 /* how each finishing move is told: "You threw Nova out into space" */ const VERB = { cube: ['crushed', ''], dust: ['shook', 'to dust'], web: ['wrapped', 'up'], ash: ['burned', 'to ash'], crush: ['landed on', ''], dive: ['crashed down with', ''], ice: ['froze', ''], drag: ['dragged', 'away'], melt: ['melted', ''], slime: ['turned', 'into glass'], cut: ['cut', 'to dust'], ribbon: ['cut', 'into light'], throw: ['threw', 'out into space'], bury: ['buried', ''], slam: ['broke', ''], iron: ['turned', 'into iron'], swing: ['swung', 'into the dark'], clay: ['turned', 'to clay'], earth: ['pulled', 'into the ground'], mirror: ['turned', 'into a mirror'], spark: ['turned', 'into lightning'], stars: ['turned', 'into stars'], puppet: ['turned', 'into a puppet'], wind: ['blew', 'away'], fade: ['turned', 'into a ghost'], tiny: ['shrank', ''], sand: ['turned', 'into golden sand'], net: ['crushed', 'under the net'], squeeze: ['crushed', 'with strings'], cocoon: ['turned', 'into a cocoon'], void: ['sent', 'into the black hole'], hush: ['silenced', ''], hood: ['took', ''] };
 const crewLeft = () => TG.P.filter((p) => !p.hunt && !p.gone && !p.out), outMode = () => TG.mode === 'tag' || TG.mode === 'still' || TG.mode === 'hunter';
@@ -109,6 +113,7 @@ function crewGadget(p) {
   else if (g === 6) { const mine = TG.mines.filter((m) => m.by === p); if (mine.length > 1) TG.mines.splice(TG.mines.indexOf(mine[0]), 1); TG.mines.push({ x: p.x, y: domeY(p.x, p.z), z: p.z, by: p, t: 0 }); near && S.click(); near && S.beep(0.05); }
   else if (g === 7) { p.eye = 8 + tr * 0.2; near && S.beep(0.08); near && S.whirr(0.7); tagRing(p.x, p.y + 1, p.z, 24, [0.4, 1.8, 0.9], 9, 0.8); if (p.bot) p.stay = 0; }
   else if (g === 8) { p.shl = 7 + tr * 0.2; near && S.whirr(1.1); tagRing(p.x, p.y + 0.9, p.z, 24, [0.5, 1.3, 2.2], 1.5, 0.6); }
+  else if (g > 8) return gadMore(p, g, tr);
   return true; }
 // ---------- radios: five of them in The Hunt. Every one that works brings the rescue 25 seconds closer ----------
 const RAD_T = 25, RAD_W = 5; function radNew() { const L2 = []; for (let i = 0; i < 5; i++) { let b = null, bs = -1; for (let k = 0; k < 24; k++) { const s = domeSpot(), y = domeY(s[0], s[1]); if (y > 4) continue; const q = Math.min(hyp(s[0] - DX, s[1]) - 4, ...L2.map((e) => hyp(e.x - s[0], e.z - s[1]))); if (q > bs) { bs = q; b = { x: s[0], y, z: s[1], u: 0, ok: 0, tw: Math.random() * TAU }; } } if (b) L2.push(b); } return L2; }
