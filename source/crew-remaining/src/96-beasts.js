@@ -24,7 +24,7 @@ const TG = { on: 0, P: [], sh: [], fx: [], goo: [], look: 0 }, BE = [], BLO = []
   { lv: 170, n: 'Tempest', sp: 1.17, lr: 15, re: 2.3, cd: 11, sz: 1.14, pw: 'Tornado', d: 'A wide tornado runs ahead for 5 seconds. It picks up everybody within 3.7 m, up to 6, from walls and roofs too, and drops them dizzy.', dk: 'wind', gl: [0.6, 0.95, 1.2] },
   { lv: 180, n: 'Phantom', sp: 1.14, lr: 14, re: 2.3, cd: 12.5, sz: 1.1, pw: 'Ghost Walk', d: 'For 8 seconds no wall can stop you. You walk through it, and you grab through it.', dk: 'fade', gl: [0.6, 0.95, 1.1] },
   { lv: 190, n: 'Colossus', sp: 1.08, lr: 13, re: 2.8, cd: 17, sz: 1.34, pw: 'Giant Form', d: 'Grows to more than 6 m for 12 seconds. It looks over the walls, and its arms reach the high places.', dk: 'tiny', gl: [1.3, 0.85, 0.35] },
-  { lv: 200, n: 'Eon', sp: 1.2, lr: 15.5, re: 2.6, cd: 15, fx: 1, sz: 1.26, pw: 'Time Stop', d: 'Time stands still for everybody within 35 m. For 3 seconds only you can move.', ht: 1.06, dk: 'sand', gl: [1.5, 1.05, 0.3] },
+  { lv: 200, n: 'Eon', sp: 1.2, lr: 17, re: 2.8, cd: 15, fx: 1, sz: 1.26, pw: 'Time Stop', d: 'Time stands still for everybody within 50 m. For 5 seconds only you can move, much faster than before, and you see them through walls. Touch as many as you can: when time runs again, they all turn into golden sand.', ht: 1.06, dk: 'sand', gl: [1.5, 1.05, 0.3] },
 ];
 const KORD = KIND.map((_, i) => i).sort((a, b) => KIND[a].lv - KIND[b].lv);
 // ---------- one material for all of them. A colour above 1 glows by itself; tint can turn a whole body to ash, ice or stone ----------
