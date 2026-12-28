@@ -1,7 +1,7 @@
 // ================================================================================================
 // MONSTER TAG: lockers. You can hide inside, look out through the slats, and hope that it walks on
 // ================================================================================================
-const LK2 = { W: 0.94, D: 0.86, H: 2.27, T: 40, HOT: 7.5, col: { dome: [0.62, 0.2, 0.035], museum: [0.1, 0.15, 0.12], back: [0.42, 0.33, 0.13], school: [0.035, 0.16, 0.2], garden: [0.16, 0.2, 0.09], harbor: [0.05, 0.15, 0.2] } }, _lm = new THREE.Matrix4(), _ln = new THREE.Matrix4();
+const LK2 = { W: 0.94, D: 0.86, H: 2.27, T: 40, HOT: 7.5, col: { dome: [0.62, 0.2, 0.035], museum: [0.1, 0.15, 0.12], back: [0.42, 0.33, 0.13], school: [0.035, 0.16, 0.2], garden: [0.16, 0.2, 0.09], harbor: [0.05, 0.15, 0.2], cave: [0.4, 0.2, 0.05] } }, _lm = new THREE.Matrix4(), _ln = new THREE.Matrix4();
 // ---------- where they stand: always with the back to something high, with room in front ----------
 function lockPlace(id) {
   if (id.startsWith('mine')) { DM.lk = []; return; }
