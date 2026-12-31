@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jack Bro: Undercover</title>
+<meta name="claude:search" content="Jack Bro: Undercover, a 3D open city game. Drive and walk through Bear City by day and night, play seven missions about a secret agent inside a crime company, or just drive around. Third person action driving game rated T.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f16;color:#fff;font-family:"Avenir Next","Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 4px #000c}
+#map{left:18px;bottom:18px;width:170px;height:170px;border-radius:50%;border:3px solid #ffffffd0;box-shadow:0 3px 14px #0009}
+#en{left:200px;bottom:24px;width:150px}#en i{display:block;height:8px;border-radius:4px;background:#0008;overflow:hidden}#en b{display:block;height:100%;background:#58d68d}
+#en span{font-size:13px;font-weight:600}
+#obj{left:18px;top:max(16px,env(safe-area-inset-top));max-width:min(420px,60vw);font-size:17px;font-weight:600;border-left:4px solid #ffc23d;padding:6px 12px;background:#0b0f1699}
+#obj:empty,#hint:empty{display:none}
+#clock{right:18px;top:16px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+#fps{right:18px;top:44px;font-size:12px;opacity:.75}#gfx{display:flex;flex-wrap:wrap;gap:6px}#gfx button{margin:0;padding:8px 14px;font-size:15px}#gfx button.on{background:#ffc23d;color:#1a1303}.scr #gn{margin:8px 0 14px;font-size:14px}
+#spd{right:22px;bottom:20px;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+#ammo{right:22px;bottom:20px;font-size:26px;font-weight:800;text-align:right}#ammo small{display:block;font-size:13px;color:#ffb066}
+#boss{left:50%;top:18px;width:min(460px,66vw);transform:translateX(-50%);text-align:center;font-weight:800;font-size:17px}#boss i{display:block;height:12px;margin-top:3px;border-radius:3px;background:#000a;overflow:hidden}#boss b{display:block;height:100%;background:#c9962e;transition:width .2s}
+#meter{left:50%;top:64px;width:min(340px,60vw);transform:translateX(-50%);text-align:center;font-weight:700;font-size:15px}#meter i{display:block;height:10px;margin-top:4px;border-radius:5px;background:#000a;overflow:hidden}#meter b{display:block;height:100%}#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:7;pointer-events:none;opacity:0;transition:opacity .5s;font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:clamp(36px,7vw,88px);line-height:1;text-transform:uppercase;text-shadow:0 4px 24px #000}#card small{font:700 18px/1.6 "Avenir Next","Segoe UI",Arial,sans-serif;color:#ffc23d;text-transform:none}#ms{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px;max-width:640px}#ms button{margin:0;padding:8px 14px;font-size:15px}.scr{overflow:auto}
+#hint{left:50%;bottom:120px;transform:translateX(-50%);background:#0b0f16cc;padding:8px 16px;border-radius:8px;font-size:16px;text-align:center}
+#x{left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px #000}#x::after{content:"";position:absolute;left:9px;top:9px;width:4px;height:4px;border-radius:50%;background:#fff}#x.hit{border-color:#ffb066;transform:scale(1.4)}
+.bar{position:fixed;left:0;right:0;height:0;background:#000;transition:height .4s;z-index:3}#b1{top:0}#b2{bottom:0}.cut .bar{height:11vh}
+#say{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);width:min(780px,92vw);text-align:center;font-size:clamp(17px,2.3vw,23px);line-height:1.35;z-index:4;text-shadow:0 2px 6px #000,0 0 2px #000;pointer-events:none}#say b{color:#ffc23d}
+#skip{position:fixed;right:18px;bottom:3vh;z-index:5;font-size:14px;color:#ccc;display:none}.cut #skip{display:block}
+.cut .hud{visibility:hidden}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:6}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 160px 50px #fff8;z-index:2}
+.scr{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;padding:4vh 6vw;background:linear-gradient(90deg,#070a10ee 0%,#070a10a0 45%,transparent 80%)}
+.scr h1{margin:0;font-family:Impact,"Arial Narrow Bold",sans-serif;font-weight:400;font-size:clamp(34px,min(8vw,12vh),104px);line-height:.92;text-transform:uppercase}.scr h1 em{font-style:normal;color:#ffc23d;display:block}
+.scr p{max-width:460px;font-size:17px;line-height:1.45;color:#dfe5ee;margin:18px 0}
+button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;padding:13px 26px;margin:0 10px 10px 0;background:#ffc23d;color:#1a1303;cursor:pointer}button.s{background:#ffffff24;color:#fff}button:focus-visible{outline:3px solid #fff}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;color:#dfe5ee}.keys b{color:#ffc23d}
+.no{display:none!important}
+.t{position:fixed;z-index:3;width:74px;height:74px;border-radius:50%;background:#ffffff2e;border:2px solid #ffffff80;display:none;align-items:center;justify-content:center;font-weight:700;font-size:14px}.touch .t{display:flex}.cut .t{display:none!important}
+#stick{left:28px;bottom:28px;width:130px;height:130px}#stick i{width:54px;height:54px;border-radius:50%;background:#fffb}
+#tE{right:24px;bottom:210px}#tF{right:24px;bottom:115px;background:#ff984a66}#tR{right:112px;bottom:115px}
+.touch #map{left:auto;right:18px;bottom:auto;top:52px;width:110px;height:110px}.touch #en{left:18px;bottom:180px;width:120px}.touch #spd,.touch #ammo{bottom:30px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hurt"></div>
+<div class="hud" id="obj"></div><div class="hud" id="clock"></div><div class="hud" id="fps"></div><canvas class="hud" id="map" width="340" height="340"></canvas>
+<div class="hud" id="en"><span>Energy</span><i><b></b></i></div><div class="hud no" id="spd"></div><div class="hud no" id="ammo"></div><div class="hud" id="hint"></div><div class="hud no" id="x"></div><div class="hud no" id="meter"><span></span><i><b></b></i></div><div class="hud no" id="boss"><span>Victor Crown</span><i><b></b></i></div><div id="card"></div>
+<div class="t" id="stick"><i></i></div><div class="t" id="tE">Car</div><div class="t" id="tF">Shoot</div><div class="t" id="tR">Run</div>
+<div class="bar" id="b1"></div><div class="bar" id="b2"></div><div id="say"></div><div id="skip">Click or Space: next</div><div id="fade"></div>
+<div class="scr" id="menu"><h1>Jack Bro<em>Undercover</em></h1><p id="mt">Bear City, 2047. Theodore Jack tells his family that he delivers pizza. Really he is a secret agent. Now he has to get inside Crown Corp, play along with the crimes, and bust its boss.</p><div><button id="go">Start</button><button class="s" id="roam">Just drive around</button></div>
+<div id="ms"></div><div id="gfx"></div><p id="gn"></p><div class="keys" id="keys"><b>W A S D</b><span>walk and drive</span><b>Mouse</b><span>look around</span><b>Shift</b><span>run</span><b>E</b><span>get in or out of a car</span><b>Space</b><span>handbrake</span><b>Right click</b><span>aim</span><b>Left click</b><span>shoot</span><b>Esc</b><span>pause</span></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
