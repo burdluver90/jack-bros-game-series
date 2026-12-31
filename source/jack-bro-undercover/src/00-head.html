@@ -34,8 +34,14 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 .no{display:none!important}
 .t{position:fixed;z-index:3;width:74px;height:74px;border-radius:50%;background:#ffffff2e;border:2px solid #ffffff80;display:none;align-items:center;justify-content:center;font-weight:700;font-size:14px}.touch .t{display:flex}.cut .t{display:none!important}
 #stick{left:28px;bottom:28px;width:130px;height:130px}#stick i{width:54px;height:54px;border-radius:50%;background:#fffb}
-#tE{right:24px;bottom:210px}#tM{right:112px;bottom:210px}.touch #spd{width:120px;height:120px;right:auto;left:180px;bottom:20px}.touch #cash{top:170px}#tF{right:24px;bottom:115px;background:#ff984a66}#tR{right:112px;bottom:115px}
+#tE{right:24px;bottom:210px}#tM{right:112px;bottom:210px}.touch #spd{width:120px;height:120px;right:auto;left:180px;bottom:20px}.touch #cash{top:170px}.touch #act{bottom:300px}.touch #hint{bottom:352px}#tF{right:24px;bottom:115px;background:#ff984a66}#tR{right:112px;bottom:115px}
 .touch #map{left:auto;right:18px;bottom:auto;top:52px;width:110px;height:110px}.touch #en{left:18px;bottom:180px;width:120px}.touch #ammo{bottom:30px}
+.touch #spd{width:96px;height:96px;left:172px;bottom:10px}
+.touch:not(.cut) #say{bottom:auto;top:205px;font-size:16px}
+.pan canvas{max-width:100%}
+@media (max-width:640px){.pan .top{gap:6px}.pan .top button{padding:8px 11px;font-size:14px}.pan .row.lf .list{order:-1}.pan canvas{width:100%}}
+@media (max-height:500px){.touch #map{left:14px;right:auto;top:10px;width:96px;height:96px}.touch #obj{left:124px;font-size:14px;max-width:44vw}.touch #cash{top:62px}.touch #tE{bottom:122px}.touch #tM{bottom:122px}.touch #tF,.touch #tR{bottom:30px}.touch #act{bottom:74px;font-size:15px;padding:6px 14px}.touch #hint{bottom:118px;font-size:14px}.touch:not(.cut) #say{top:auto;bottom:12px;width:44vw;font-size:14px}.touch #en{bottom:172px}.touch #meter{top:10px;width:200px;font-size:13px}.touch #beat{top:16%}}
+.touch #ph{display:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hurt"></div>
