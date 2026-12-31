@@ -3,7 +3,7 @@
   renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
   let pix = 1, scl = 1;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 0.1, 1400);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 0.1, 6500);
   function size() { if (typeof Q !== 'undefined') pix = pixel(); renderer.setPixelRatio(pix); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
   var Q; const pixel = () => { const p = Math.min(devicePixelRatio || 1, Q.dpr) * Q.px * scl; return clamp(Math.min(p, Math.sqrt(8.3e6 / (innerWidth * innerHeight))), 0.4, 3); };
   const gfx = { models: 2 }, seg = (a, b, c) => c;
