@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jack Bro: Undercover</title>
-<meta name="claude:search" content="Jack Bro: Undercover, a 3D open city game. Drive and walk through Bear City by day and night, play seven missions about a secret agent inside a crime company, or just live in the 10 square mile city: earn money, buy cars and homes, eat, dance at parties and visit the Halvern Institute. Third person action driving game rated T.">
+<meta name="claude:search" content="Jack Bro: Undercover, a 3D open city game. Drive and walk through Bear City by day and night, play eight missions about a secret agent inside a crime company, drive a boat to three islands in Bear Bay, or just live in the 10 square mile city: earn money, buy cars and homes, eat, dance at parties and visit the Halvern Institute. Third person action driving game rated T.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f16;color:#fff;font-family:"Avenir Next","Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -54,5 +54,24 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 <div id="ms"></div><div id="gfx"></div><p id="gn"></p><div class="keys" id="keys"><b>W A S D</b><span>walk and drive</span><b>Mouse</b><span>look around</span><b>Shift</b><span>run</span><b>E</b><span>get in or out of a car, open doors, buy things</span><b>M</b><span>phone: map, jobs, cars and homes</span><b>Space</b><span>handbrake</span><b>Right click</b><span>aim</span><b>Left click</b><span>shoot</span><b>Esc</b><span>pause</span></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* UPDATE NOTES (newest first). Read this before you change the game.
+   2026-12-31  NINE MORE CARS (17 in all, up to 360 mph: CARS, dress() in "More car bodies"), a "Code" page in the phone (only a scrambled
+               number of the word is in this file: never write the word here), small steps for very fast cars in the loop.
+   Rule from the owner of the game: NO NEW BAD GUYS AFTER CROWN. (Mission 8 has a thief: he decides if it stays. Do not add more villains.)
+   This page is built from source files that another chat keeps, and that chat joins the updates. Never undo changes you did not make.
+   2026-12-31  THE SEA (boats, islands, mission 8). Bear Bay pier at South Beach (end of street x = 152), a boat with its own water driving,
+               three islands (Gull Rock with a lighthouse, Magpie Island, Turtle Cove), mission 8 "Magpie Island" in 5 saved parts,
+               two sea jobs (Buoy race: gold = turbo motor, Sea rescue), 12 bottles + old chest = golden boat, dolphins, turtles, sails.
+               Code: "Bear Bay" near gY() (places and land), "Bear Bay: the boat..." before the story (things and play), C8 = the parts.
+   Choices to keep:
+   - Rubber rounds only, nobody dies, no blood; people on the street always jump away. Stolen things always go back.
+   - When somebody shoots in a scene, the picture goes to Jack's face (faceShot).
+   - INSANE aims for 30 pictures a second on an RTX 5060; low is for phones.
+   - Theo and Mrs. Jack never find out: they think Theodore delivers pizza.
+   - All missions have several saved parts (CHAP), and the story pays money for every part and a big BONUS for every mission.
+     Every new mission needs its own number in BONUS.
+   - Finished saves have done = 1 and m = 8: they get mission 8 as a "New mission" on the start page. Never rename saved fields.
+   Ideas for later: something other than a sea update next (city, hideout, music, weather, smarter guards).
+*/
 (() => {
 'use strict';
