@@ -17,3 +17,9 @@ Graphics programs: always write decimals in vec3(0.,0.,1.), never vec3(0,0,1). W
 Big Jobs: `60f-big.js` (runner, seven jobs) and `60g-under.js` (three undercover missions, guards, darts, fire, getaway). Test: `node dev/big.js low party,fac,save,truck,glass,hot,tanks,vault,storm,moon 0` (last number: risk 0 to 2; PIC=1 pictures, FAIL=1 giving up). `60c-pizza.js`, `60d-sky.js`, `60e-den.js` came from the scheduled updates.
 
 Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies with impulses, cars, springs). Tests: `node dev/phys.js low` (crash into every kind), `PIC=1 node dev/phys.js high` (pictures), `PIC=1 CARS=sedan,van` (cars up close), `PIC=1 FOLK=1` (people). Shop windows: `19-shops.js` paints an atlas of 8 shops x 2 layers.
+
+## Neuro Gun and cursor lock (2027-01-01)
+
+- INSANE RISK in the sneaking jobs: Neuro Gun (`neuro()`, `freezeG`), a guard can not move for 180 s. Other risks: 20 sleepy darts.
+- `L` locks and frees the cursor (`LK`, `lockSet`, `lockStep` in `40-play.js`); saved in `jbuLock`.
+- Test one shot: `GUN=1 node dev/big.js low fac 2`.
