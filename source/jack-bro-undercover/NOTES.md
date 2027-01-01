@@ -33,3 +33,8 @@ Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies 
 
 - `60i-tune.js`: parts, paint, patterns, nitro. Opens at Bear Motors and from the phone (Cars, Tune).
 - `dev/car.js` takes close pictures of a tuned car, `dev/tune.js` tests the garage.
+
+## Rocket Two, mission 9, speed modes (2027-01-01)
+
+- `62-rocket.js`: flying car (Y), weapons for missions, mission 9 (five parts). `dev/m9.js low 1,2,3,4,5,free,code` plays everything.
+- `60i-tune.js`: speed modes 1 to 7 (`capV`), nitro adds on top.
