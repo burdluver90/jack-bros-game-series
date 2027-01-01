@@ -61,6 +61,12 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* UPDATE NOTES (newest first). Read this before you change the game.
+   2027-01-01  PHYSICS AND BETTER MODELS. Every street thing (24-props: SPROP) is a real body when something hits it (38-physics: wake, bodyStep, carPush):
+               lamps, benches, bins, hydrants with a water jet, post boxes, meters, cafe tables, bikes, cones... Traffic cars spin and drive back to
+               their lane (freeStep, backStep), cars lean on springs. A thing that was taken out of the street has e.off; it comes back when you are
+               far away. New: painted goods in all shop windows (19-shops), trees, awnings, fire escapes, water tanks (DECO), cars with lights,
+               grilles, seats and a driver drawn by the shader (cabin), a folded shirt collar. warm(): makes slow graphics programs while loading.
+               New street things: add them with prop() and give them a list in moreProps(), then they fall over by themselves.
    2027-01-01  BIG JOBS (high risk, high reward; phone page "Big Jobs"). Ten jobs with one try each, three risk levels (pay x1, x2, x4), a bill when
                it goes wrong, +10% for every win in a row. Three undercover missions (60g-under): the money party (password, listen for three
                numbers, staff doors, burn 5 million), the fake money factory, free the agents. 20 sleepy darts (P.dart), guards with eyes (guardG), alarm,
