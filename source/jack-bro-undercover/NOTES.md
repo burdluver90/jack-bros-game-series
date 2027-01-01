@@ -11,3 +11,5 @@ One page, built from `src/` with `bash build.sh ../../jack-bro-undercover/index.
 - Tests (set `THREE` to a local three.min.js, `bash build.sh` first): `node dev/play.js low 1 7` lets a bot play the story, `dev/look.js`, `dev/face.js` and `dev/levels.js` take pictures. `dev/life.js` tests the free life, `dev/find.js` finds the object behind a pixel.
 
 Cars (36-garage.js): `CARS` has 27 cars in price order. Special parts come from `dress(c, o)`: stripe, glow, size, rocket (1 or a flame color), hotdog, cone, slice, ears, pumpkins, disco, num, bigwing, stars, rain (rainbow lights), lift (monster truck). `dressStep` moves the lights. Pictures: `SHOW=3,6 ANG=0.9,3.6 node dev/life.js high show`; top speed: `CAR=infinity node dev/life.js low fast`.
+
+Graphics programs: always write decimals in vec3(0.,0.,1.), never vec3(0,0,1). Windows (Direct3D) cannot choose between whole and decimal numbers and the whole game stays white (found on an RTX 5060, 2027-01-01).
