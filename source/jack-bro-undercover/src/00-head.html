@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jack Bro: Undercover</title>
-<meta name="claude:search" content="Jack Bro: Undercover, a 3D open city game. Drive and walk through Bear City by day and night, play eight missions about a secret agent inside a crime company, drive a boat to three islands in Bear Bay, or just live in the 10 square mile city: earn money, buy cars and homes, eat, dance at parties and visit the Halvern Institute. Third person action driving game rated T.">
+<meta name="claude:search" content="Jack Bro: Undercover, a 3D open city game. Drive and walk through Bear City by day and night, play eight missions about a secret agent inside a crime company, drive a boat to three islands in Bear Bay, or just live in the 10 square mile city: solve six mystery cases with a dog, a hook line and a gliding cape, earn money, buy cars and homes, fly a four fan flying machine through ring races, land on roofs and put out roof fires, make pizzas by hand and deliver them on a scooter, eat, dance at parties and visit the Halvern Institute. Third person game rated T.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f16;color:#fff;font-family:"Avenir Next","Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -40,21 +40,47 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 .touch:not(.cut) #say{bottom:auto;top:205px;font-size:16px}
 .pan canvas{max-width:100%}
 @media (max-width:640px){.pan .top{gap:6px}.pan .top button{padding:8px 11px;font-size:14px}.pan .row.lf .list{order:-1}.pan canvas{width:100%}}
-@media (max-height:500px){.touch #map{left:14px;right:auto;top:10px;width:96px;height:96px}.touch #obj{left:124px;font-size:14px;max-width:44vw}.touch #cash{top:62px}.touch #tE{bottom:122px}.touch #tM{bottom:122px}.touch #tF,.touch #tR{bottom:30px}.touch #act{bottom:74px;font-size:15px;padding:6px 14px}.touch #hint{bottom:118px;font-size:14px}.touch:not(.cut) #say{top:auto;bottom:12px;width:44vw;font-size:14px}.touch #en{bottom:172px}.touch #meter{top:10px;width:200px;font-size:13px}.touch #beat{top:16%}}
+@media (max-height:500px){.touch #map{left:14px;right:auto;top:10px;width:96px;height:96px}.touch #obj{left:124px;font-size:14px;max-width:44vw}.touch #cash{top:62px}.touch #tE{bottom:122px}.touch #tM{bottom:122px}.touch #tF,.touch #tR{bottom:30px}.touch #act{bottom:74px;font-size:15px;padding:6px 14px}.touch #hint{bottom:118px;font-size:14px}.touch:not(.cut) #say{top:auto;bottom:12px;width:44vw;font-size:14px}.touch #en{bottom:172px}.touch #meter{top:54px;width:200px;font-size:13px}.touch #beat{top:16%}}
 .touch #ph{display:none}
+#owl{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:0;background:radial-gradient(ellipse 66% 82% at 50% 50%,#38f0d00c 0 62%,#04211e77 90%,#02110fbb 100%);box-shadow:inset 0 0 60px #38f0d044}
+#gad{right:18px;top:120px;font-size:14px;text-align:right;line-height:1.9}#gad b{display:inline-block;background:#50ffdc;color:#06231e;border-radius:4px;padding:0 7px;text-shadow:none;line-height:1.45}
+#tH{right:24px;bottom:115px;background:#50ffdc55;border-color:#50ffdc}#tG{right:24px;bottom:300px;background:#50ffdc33;border-color:#50ffdcaa;font-size:13px}@media (max-height:500px){.touch #tH{bottom:30px}.touch #tG{bottom:212px}}
+.mors{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:18px;font-weight:700;max-width:640px}.mors b{color:#ffc23d;letter-spacing:2px}.lampd{width:74px;height:74px;border-radius:50%;background:#3a3f47;border:4px solid #fff;flex:none}.lampb{min-height:84px;min-width:220px;font-size:24px;touch-action:none}.scr .sig{font-size:30px;font-weight:800;letter-spacing:4px;min-height:40px;margin:8px 0}
+.scr.pan.cook{background:linear-gradient(0deg,#070a10f2 0%,#070a10b0 24%,transparent 46%);justify-content:flex-end;gap:10px;overflow:hidden;cursor:crosshair;touch-action:none}.cook .tk{position:absolute;right:4vw;top:max(14px,env(safe-area-inset-top));background:#fff6dc;color:#2a1a10;padding:12px 18px 14px;border-radius:3px;min-width:170px;max-width:46vw;box-shadow:0 6px 18px #0008;transform:rotate(1.2deg);font-size:17px;font-weight:700}.cook .tk b{display:block;font-family:Georgia,serif;font-size:21px}.cook .tk small{display:block;font-weight:600;opacity:.7;margin-bottom:7px}.cook .tk div{display:flex;align-items:center;gap:8px;line-height:1.5}.cook i{font-style:normal}.cook .tk i,.cr i{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px #0004}.cr i{margin-right:7px;vertical-align:-1px}.cook .ct{font-weight:700;max-width:760px;text-shadow:0 1px 4px #000}.cb{position:relative;height:16px;width:min(560px,92vw);background:#000a;border-radius:8px;overflow:hidden;flex:none}.cb i{position:absolute;left:0;top:4px;bottom:4px;background:#fff;border-radius:4px}.cb u{position:absolute;top:0;bottom:0;background:#ffc23d}.cr{display:flex;flex-wrap:wrap;gap:8px}.cr button{margin:0;padding:10px 15px;font-size:16px;min-height:44px}.cr button.s{background:#2b303ae6}.cr button.s.on{outline:3px solid #ffc23d}
+@media (max-width:640px){.cook .tk{font-size:14px;padding:8px 12px;min-width:0}.cook .tk b{font-size:16px}.cr{gap:6px}.cr button{font-size:14px;padding:8px 11px}.cook .ct{font-size:15px}}@media (max-height:500px){.cr button{font-size:13px;padding:6px 10px;min-height:38px}.cook .ct{font-size:14px}.scr.pan.cook{gap:6px;padding-bottom:10px}.cook .tk{font-size:14px;padding:8px 12px}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hurt"></div>
+<div id="hurt"></div><div id="owl"></div>
 <div class="hud" id="obj"></div><div class="hud" id="clock"></div><div class="hud" id="fps"></div><canvas class="hud" id="map" width="340" height="340"></canvas>
-<div class="hud" id="en"><span>Energy</span><i><b></b></i></div><canvas class="hud no" id="spd" width="380" height="380"></canvas><div class="hud no" id="cash"></div><div class="hud no" id="ph"><b>M</b> phone and map</div><div class="hud" id="act"></div><div class="hud no" id="beat"></div><div class="hud no" id="ammo"></div><div class="hud" id="hint"></div><div class="hud no" id="x"></div><div class="hud no" id="meter"><span></span><i><b></b></i></div><div class="hud no" id="boss"><span>Victor Crown</span><i><b></b></i></div><div id="card"></div>
-<div class="t" id="stick"><i></i></div><div class="t" id="tE">Car</div><div class="t" id="tF">Shoot</div><div class="t" id="tR">Run</div><div class="t" id="tM">Phone</div>
+<div class="hud" id="en"><span>Energy</span><i><b></b></i></div><canvas class="hud no" id="spd" width="380" height="380"></canvas><div class="hud no" id="cash"></div><div class="hud no" id="ph"><b>M</b> phone and map</div><div class="hud" id="act"></div><div class="hud no" id="beat"></div><div class="hud no" id="ammo"></div><div class="hud" id="gad"></div><div class="hud" id="hint"></div><div class="hud no" id="x"></div><div class="hud no" id="meter"><span></span><i><b></b></i></div><div class="hud no" id="boss"><span>Victor Crown</span><i><b></b></i></div><div id="card"></div>
+<div class="t" id="stick"><i></i></div><div class="t" id="tE">Car</div><div class="t" id="tF">Shoot</div><div class="t no" id="tH"></div><div class="t no" id="tG"></div><div class="t" id="tR">Run</div><div class="t" id="tM">Phone</div>
 <div class="bar" id="b1"></div><div class="bar" id="b2"></div><div id="say"></div><div id="skip">Click or Space: next</div><div id="fade"></div>
 <div class="scr pan no" id="pan"></div>
 <div class="scr" id="menu"><h1>Jack Bro<em>Undercover</em></h1><p id="mt">Bear City, 2047. Theodore Jack tells his family that he delivers pizza. Really he is a secret agent. Now he has to get inside Crown Corp, play along with the crimes, and bust its boss.</p><div><button id="go">Start</button><button class="s" id="roam">Live in Bear City</button></div>
-<div id="ms"></div><div id="gfx"></div><p id="gn"></p><div class="keys" id="keys"><b>W A S D</b><span>walk and drive</span><b>Mouse</b><span>look around</span><b>Shift</b><span>run</span><b>E</b><span>get in or out of a car, open doors, buy things</span><b>M</b><span>phone: map, jobs, cars and homes</span><b>Space</b><span>handbrake</span><b>Right click</b><span>aim</span><b>Left click</b><span>shoot</span><b>Esc</b><span>pause</span></div></div>
+<div id="ms"></div><div id="gfx"></div><p id="gn"></p><div class="keys" id="keys"><b>W A S D</b><span>walk and drive</span><b>Mouse</b><span>look around</span><b>Shift</b><span>run</span><b>E</b><span>get in or out of a car, open doors, buy things</span><b>M</b><span>phone: map, jobs, cars and homes</span><b>Space</b><span>handbrake, or up when you fly (Shift: down)</span><b>F, G, Space</b><span>gadgets on foot: hook line, Owl glasses, jump with the cape</span><b>Right click</b><span>aim</span><b>Left click</b><span>shoot</span><b>Esc</b><span>pause</span></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* UPDATE NOTES (newest first). Read this before you change the game.
+   2027-01-01  THE OWL'S DEN (hideout, gadgets and mysteries; a calm city update, no bad guys). An old photo booth (BOOTH, block 2,3) is the lift to a
+               secret room (DEN). Six cases (CASES): clues, one question, a trail with Pepper, and a surprise. Every mystery has an animal, a mistake or
+               a friend behind it. Three gadgets, earned in the cases and never bought: Owl glasses (G), hook line (F, pulls Jack up to a flat roof),
+               owl cape (Space on a roof: glide, Space again: flap). P.air = Jack hangs on the line or glides, P.y = his height then.
+               Jobs for again and again: Lost pet, Roof run. New phone page "Cases", 12 new album goals.
+               Code: "The Owl's Den" before the story, all inside DN. Saved in life.den (c = stars, gl, hook, cape, long, gold, lt = letters, pets, run).
+               Spoiler, please keep it a secret in the texts outside: Rosa is the Owl.
+   2027-01-01  THE SKY (flying, a calm city update, no bad guys). The Dragonfly: a flying machine with four fans, at the new Sky Base (block -2, 4).
+               It hangs in the air when you let go. You can land on flat roofs, get out, walk around and take the stairs down (P.roof = the roof under Jack,
+               fY = height of the ground or the roof). Ivy, flight school, ring race (4 courses: RC), sky fire brigade (bucket on a rope), roof mail,
+               the big bear balloon, 15 lost kites. Upgrades (SKUP) come from wings and cannot be bought. New phone page "Sky", 14 new album goals.
+               Code: "The sky: ..." before the story. Saved in life.sky (w, kit, med, best, col, met, school, land, fires). FLY = the machine, FL = its state.
+               Only in "Live in Bear City", never in a mission. Shadows follow the height of the machine (shY). FSOL = boxes only for flying.
+   2026-12-31  PEPPER'S PIZZA, THE COVER JOB (a calm city update, no bad guys). You can go into Pepper's Pizza now: a kitchen with a stone oven,
+               guests, Rosa the cook, an order board and a wall of friends. "Pizza shift": make a pizza by hand (sauce, cheese, toppings, oven),
+               bring it on the pizza scooter while it is hot, get 1 to 5 stars. Prizes (PRIZES) come from stars and cannot be bought. 8 friends (REGS) have
+               a favorite pizza and a small scene each; all 8 = golden scooter. New phone page "Pizza", 5 new album goals.
+               Code: "Pepper's Pizza: the cover job" before the story. Saved in life.pz (st, n, reg, col, met). Scooter = a car with scoot: true.
+               The first pizza-place door opens the shop now; food is ordered inside at the counter.
+               Also: people in agency jobs move and look at you now (they stood still with the wrong side to the street).
    2026-12-31  19 MORE CARS (27 in all, up to 500 mph: CARS, dress() in "More car bodies"), a "Code" page in the phone (only a scrambled
                number of the word is in this file: never write the word here), small steps for very fast cars in the loop.
    Rule from the owner of the game: NO NEW BAD GUYS AFTER CROWN. (Mission 8 has a thief: he decides if it stays. Do not add more villains.)
@@ -71,7 +97,7 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
    - All missions have several saved parts (CHAP), and the story pays money for every part and a big BONUS for every mission.
      Every new mission needs its own number in BONUS.
    - Finished saves have done = 1 and m = 8: they get mission 8 as a "New mission" on the start page. Never rename saved fields.
-   Ideas for later: something other than a sea update next (city, hideout, music, weather, smarter guards).
+   Ideas for later: something other than a sea, pizza, flying or hideout update next (city, music, weather, smarter guards).
 */
 (() => {
 'use strict';
