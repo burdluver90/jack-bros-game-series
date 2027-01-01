@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jack Bro: Undercover</title>
-<meta name="claude:search" content="Jack Bro: Undercover, a 3D open city game. Drive and walk through Bear City by day and night, play eight missions about a secret agent inside a crime company, drive a boat to three islands in Bear Bay, or just live in the 10 square mile city: solve six mystery cases with a dog, a hook line and a gliding cape, earn money, buy cars and homes, fly a four fan flying machine through ring races, land on roofs and put out roof fires, make pizzas by hand and deliver them on a scooter, eat, dance at parties and visit the Halvern Institute. Third person game rated T.">
+<meta name="claude:search" content="Jack Bro: Undercover, a 3D open city game. Drive and walk through Bear City by day and night, play eight missions about a secret agent inside a crime company, drive a boat to three islands in Bear Bay, or just live in the 10 square mile city: solve six mystery cases with a dog, a hook line and a gliding cape, earn money, buy cars and homes, drive a metro train through six stations, a mushroom cave and a glass tunnel under the sea, fly a four fan flying machine through ring races, land on roofs and put out roof fires, make pizzas by hand and deliver them on a scooter, eat, dance at parties and visit the Halvern Institute. Third person game rated T.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f16;color:#fff;font-family:"Avenir Next","Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -42,6 +42,7 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 @media (max-width:640px){.pan .top{gap:6px}.pan .top button{padding:8px 11px;font-size:14px}.pan .row.lf .list{order:-1}.pan canvas{width:100%}}
 @media (max-height:500px){.touch #map{left:14px;right:auto;top:10px;width:96px;height:96px}.touch #obj{left:124px;font-size:14px;max-width:44vw}.touch #cash{top:62px}.touch #tE{bottom:122px}.touch #tM{bottom:122px}.touch #tF,.touch #tR{bottom:30px}.touch #act{bottom:74px;font-size:15px;padding:6px 14px}.touch #hint{bottom:118px;font-size:14px}.touch:not(.cut) #say{top:auto;bottom:12px;width:44vw;font-size:14px}.touch #en{bottom:172px}.touch #meter{top:54px;width:200px;font-size:13px}.touch #beat{top:16%}}
 .touch #ph{display:none}
+#mtr{left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,94vw)}#tV{right:112px;bottom:210px;font-size:13px}.mt #en,.mt #map,.mt #cash,.mt #ph{display:none}.mt #hint{bottom:222px}.mt:not(.touch):not(.cut) #say{bottom:156px}.touch.mt #mtr{bottom:auto;width:min(430px,92vw)}.touch.mt #tM{bottom:300px}.touch.mt:not(.cut) #say{top:262px}@media (min-height:501px){.touch.mt #mtr{top:144px}.touch.mt #meter{top:100px}}@media (max-height:500px){.touch.mt #mtr{top:auto;bottom:8px;width:min(400px,calc(100vw - 384px))}.touch.mt #hint{bottom:118px}.touch.mt:not(.cut) #say{top:96px;bottom:auto;width:60vw}.touch.mt #tM{bottom:214px}.touch #tV{bottom:122px}}
 #owl{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:0;background:radial-gradient(ellipse 66% 82% at 50% 50%,#38f0d00c 0 62%,#04211e77 90%,#02110fbb 100%);box-shadow:inset 0 0 60px #38f0d044}
 #gad{right:18px;top:120px;font-size:14px;text-align:right;line-height:1.9}#gad b{display:inline-block;background:#50ffdc;color:#06231e;border-radius:4px;padding:0 7px;text-shadow:none;line-height:1.45}
 #tH{right:24px;bottom:115px;background:#50ffdc55;border-color:#50ffdc}#tG{right:24px;bottom:300px;background:#50ffdc33;border-color:#50ffdcaa;font-size:13px}@media (max-height:500px){.touch #tH{bottom:30px}.touch #tG{bottom:212px}}
@@ -52,8 +53,8 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 <canvas id="c"></canvas>
 <div id="hurt"></div><div id="owl"></div>
 <div class="hud" id="obj"></div><div class="hud" id="clock"></div><div class="hud" id="fps"></div><canvas class="hud" id="map" width="340" height="340"></canvas>
-<div class="hud" id="en"><span>Energy</span><i><b></b></i></div><canvas class="hud no" id="spd" width="380" height="380"></canvas><div class="hud no" id="cash"></div><div class="hud no" id="ph"><b>M</b> phone and map</div><div class="hud" id="act"></div><div class="hud no" id="beat"></div><div class="hud no" id="ammo"></div><div class="hud" id="gad"></div><div class="hud" id="hint"></div><div class="hud no" id="x"></div><div class="hud no" id="meter"><span></span><i><b></b></i></div><div class="hud no" id="boss"><span>Victor Crown</span><i><b></b></i></div><div id="card"></div>
-<div class="t" id="stick"><i></i></div><div class="t" id="tE">Car</div><div class="t" id="tF">Shoot</div><div class="t no" id="tH"></div><div class="t no" id="tG"></div><div class="t" id="tR">Run</div><div class="t" id="tM">Phone</div>
+<div class="hud" id="en"><span>Energy</span><i><b></b></i></div><canvas class="hud no" id="spd" width="380" height="380"></canvas><div class="hud no" id="cash"></div><div class="hud no" id="ph"><b>M</b> phone and map</div><div class="hud" id="act"></div><div class="hud no" id="beat"></div><div class="hud no" id="ammo"></div><div class="hud" id="gad"></div><div class="hud" id="hint"></div><div class="hud no" id="x"></div><canvas class="hud no" id="mtr" width="1120" height="264"></canvas><div class="hud no" id="meter"><span></span><i><b></b></i></div><div class="hud no" id="boss"><span>Victor Crown</span><i><b></b></i></div><div id="card"></div>
+<div class="t" id="stick"><i></i></div><div class="t" id="tE">Car</div><div class="t" id="tF">Shoot</div><div class="t no" id="tH"></div><div class="t no" id="tG"></div><div class="t" id="tR">Run</div><div class="t" id="tM">Phone</div><div class="t no" id="tV">View</div>
 <div class="bar" id="b1"></div><div class="bar" id="b2"></div><div id="say"></div><div id="skip">Click or Space: next</div><div id="fade"></div>
 <div class="scr pan no" id="pan"></div>
 <div class="scr" id="menu"><h1>Jack Bro<em>Undercover</em></h1><p id="mt">Bear City, 2047. Theodore Jack tells his family that he delivers pizza. Really he is a secret agent. Now he has to get inside Crown Corp, play along with the crimes, and bust its boss.</p><div><button id="go">Start</button><button class="s" id="roam">Live in Bear City</button></div>
@@ -67,6 +68,12 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
                far away. New: painted goods in all shop windows (19-shops), trees, awnings, fire escapes, water tanks (DECO), cars with lights,
                grilles, seats and a driver drawn by the shader (cabin), a folded shirt collar. warm(): makes slow graphics programs while loading.
                New street things: add them with prop() and give them a list in moreProps(), then they fall over by themselves.
+   2027-01-01  THE BEAR LINE (metro under the city). Six stations with a small house on the street (STN), one lost station (index 6), one long tunnel at
+               x = 5600 (pth = the way of the rails for every z): mushroom cave, brick, rainbow, glass tunnel under the sea. Honey = the train (HON, T = its
+               state). Three chapters with Otis (CHP), ride as a guest (ride), job "Train driver" (SHIFT, stars give paint and horns), big job "The Night
+               Train" (nightPlay). Nobody can ever walk on the rails: glass with doors at the edge. No fast blinking lights in the tunnels: the light is in
+               long lines on purpose. Chief villain stays Crown: he had closed the line. New phone page "Metro", 8 new album goals.
+               Code: "The Bear Line" before the story, all inside MT. Saved in life.metro (ch, st, op, paint, horn). MT.late runs after everything else.
    2027-01-01  BIG JOBS (high risk, high reward; phone page "Big Jobs"). Ten jobs with one try each, three risk levels (pay x1, x2, x4), a bill when
                it goes wrong, +10% for every win in a row. Three undercover missions (60g-under): the money party (password, listen for three
                numbers, staff doors, burn 5 million), the fake money factory, free the agents. 20 sleepy darts (P.dart), guards with eyes (guardG), alarm,
@@ -111,7 +118,7 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
    - All missions have several saved parts (CHAP), and the story pays money for every part and a big BONUS for every mission.
      Every new mission needs its own number in BONUS.
    - Finished saves have done = 1 and m = 8: they get mission 8 as a "New mission" on the start page. Never rename saved fields.
-   Ideas for later: something other than a sea, pizza, flying or hideout update next (city, music, weather, smarter guards).
+   Ideas for later: something other than a sea, pizza, flying, hideout or metro update next (city, music, weather, smarter guards).
 */
 (() => {
 'use strict';
