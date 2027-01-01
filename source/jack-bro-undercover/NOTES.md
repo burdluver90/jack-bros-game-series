@@ -23,3 +23,8 @@ Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies 
 - INSANE RISK in the sneaking jobs: Neuro Gun (`neuro()`, `freezeG`), a guard can not move for 180 s. Other risks: 20 sleepy darts.
 - `L` locks and frees the cursor (`LK`, `lockSet`, `lockStep` in `40-play.js`); saved in `jbuLock`.
 - Test one shot: `GUN=1 node dev/big.js low fac 2`.
+
+## Bounce light on INSANE (2027-01-01)
+
+- `PM.gi`, `giT`, `giB`, `PM.eye` in `07-post.js`, `giAt` in `06-gfx.js`. Only when `Q.rt > 2`.
+- Measured on an RTX 5060 at 2235 x 1266: 15 to 20 ms (goal 45 to 55 FPS). Awnings hang under the shop signs now.

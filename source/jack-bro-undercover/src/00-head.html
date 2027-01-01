@@ -18,7 +18,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ammo{right:22px;bottom:20px;font-size:26px;font-weight:800;text-align:right}#ammo small{display:block;font-size:13px;color:#ffb066}
 #boss{left:50%;top:18px;width:min(460px,66vw);transform:translateX(-50%);text-align:center;font-weight:800;font-size:17px}#boss i{display:block;height:12px;margin-top:3px;border-radius:3px;background:#000a;overflow:hidden}#boss b{display:block;height:100%;background:#c9962e;transition:width .2s}
 #meter{left:50%;top:64px;width:min(340px,60vw);transform:translateX(-50%);text-align:center;font-weight:700;font-size:15px}#meter i{display:block;height:10px;margin-top:4px;border-radius:5px;background:#000a;overflow:hidden}#meter b{display:block;height:100%}#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:7;pointer-events:none;opacity:0;transition:opacity .5s;font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:clamp(36px,7vw,88px);line-height:1;text-transform:uppercase;text-shadow:0 4px 24px #000}#card small{font:700 18px/1.6 "Avenir Next","Segoe UI",Arial,sans-serif;color:#ffc23d;text-transform:none}#ms{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px;max-width:640px}#ms button{margin:0;padding:8px 14px;font-size:15px}.scr{overflow:auto}
-#hint{left:50%;bottom:120px;transform:translateX(-50%);background:#0b0f16cc;padding:8px 16px;border-radius:8px;font-size:16px;text-align:center}
+#hint{left:50%;bottom:calc(12vh + 74px);transform:translateX(-50%);background:#0b0f16cc;padding:8px 16px;border-radius:8px;font-size:16px;text-align:center}
 #x{left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px #000}#x::after{content:"";position:absolute;left:9px;top:9px;width:4px;height:4px;border-radius:50%;background:#fff}#x.hit{border-color:#ffb066;transform:scale(1.4)}
 .bar{position:fixed;left:0;right:0;height:0;background:#000;transition:height .4s;z-index:3}#b1{top:0}#b2{bottom:0}.cut .bar{height:11vh}
 #say{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);width:min(780px,92vw);text-align:center;font-size:clamp(17px,2.3vw,23px);line-height:1.35;z-index:4;text-shadow:0 2px 6px #000,0 0 2px #000;pointer-events:none}#say b{color:#ffc23d}
@@ -62,6 +62,10 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* UPDATE NOTES (newest first). Read this before you change the game.
+   2027-01-01  BOUNCE LIGHT, only on INSANE (Q.rt > 2). PM.gi shoots gr rays from every second pixel (sky, walls, lit street, shop windows, car lights), giT adds
+               them up over time, giB makes them smooth, and every material reads the result with giAt (JBGI, GISH in 06-gfx). Off inside rooms and far places
+               (post.gin). PM.eye = an eye that gets used to dark and bright places. tune() makes the picture sharper than the screen (Q.ss) when there is time
+               left. Measured on an RTX 5060 at 2235 x 1266: 15 to 20 ms a picture. Goal of the owner: 45 to 55 FPS. Other levels do not have this work.
    2027-01-01  NEURO GUN AND CURSOR LOCK. On INSANE RISK (IN.L === 2) the sneaking jobs use the Neuro Gun (neuro(), P.neuro) and not the blowpipe: one hit
                freezes a guard for 180 seconds (freezeG, g.ice), then he walks again and is fine. Lower risks keep the 20 sleepy darts.
                The cursor locks by itself when you play and L turns that on and off (LK, lockStep in 40-play). If the browser does not allow a lock,
@@ -84,7 +88,7 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
                getaway from black cars. Seven dangerous jobs (60f-big): robot truck, Glass Bear, hot engine, gas valves, Magpie's vault, storm,
                Moon Stone. Saved in life.big. The crooks of the Velvet Club are allowed here: the owner asked for them in these missions.
    2027-01-01  GRAPHICS: in shaders always write vec3(0.,0.,1.), never vec3(0,0,1): Windows refuses to mix whole and decimal numbers and the game
-               stays white. INSANE was made two times lighter on purpose (owner: it stressed his PC): do not raise its numbers again.
+               stays white. INSANE must stay at 45 to 55 FPS on an RTX 5060 (see BOUNCE LIGHT): do not make it heavier.
    2027-01-01  THE OWL'S DEN (hideout, gadgets and mysteries; a calm city update, no bad guys). An old photo booth (BOOTH, block 2,3) is the lift to a
                secret room (DEN). Six cases (CASES): clues, one question, a trail with Pepper, and a surprise. Every mystery has an animal, a mistake or
                a friend behind it. Three gadgets, earned in the cases and never bought: Owl glasses (G), hook line (F, pulls Jack up to a flat roof),

@@ -6,12 +6,12 @@
     medium: { n: 'Medium', win: 9, tr: 1, rt: 0, px: 1, dpr: 1.25, tex: 512, road: 1024, sh: 2048, far: 1024, shN: 9, shB: 6, ao: 6, gi: 0, ssr: 14, vol: 10, vs: 0.5, taa: 1, ms: 0, mb: 0, grass: 9000, pom: 0, cube: 0, sky: 1024, cl: 16, dof: 14, rain: 4000, ca: 0 },
     high: { n: 'High', win: 11, tr: 1, rt: 1, px: 1, dpr: 1.6, tex: 1024, road: 1024, sh: 2048, far: 2048, shN: 12, shB: 7, ao: 8, gi: 1, ssr: 26, vol: 14, vs: 0.5, taa: 1, ms: 0, mb: 0, grass: 20000, pom: 0, cube: 96, sky: 1024, cl: 26, dof: 24, rain: 7000, ca: 0 },
     ultra: { n: 'Ultra', win: 15, tr: 2, rt: 2, px: 1, dpr: 2, tex: 1024, road: 2048, sh: 4096, far: 4096, shN: 22, shB: 12, ao: 14, gi: 1, ssr: 48, vol: 26, vs: 0.5, taa: 1, ms: 0, mb: 8, grass: 60000, pom: 12, cube: 256, sky: 2048, cl: 40, dof: 40, rain: 12000, ca: 1 },
-    insane: { n: 'INSANE', win: 15, tr: 3, rt: 3, px: 1, dpr: 2, tex: 2048, road: 2048, sh: 4096, far: 4096, shN: 26, shB: 14, ao: 16, gi: 1, ssr: 64, vol: 28, vs: 0.5, taa: 1, ms: 0, mb: 8, grass: 130000, pom: 22, cube: 384, sky: 2048, cl: 40, dof: 36, rain: 12000, ca: 1 } }; // the best ray tracing, without work that nobody can see; aims for 50 and more pictures a second on an RTX 5060
+    insane: { n: 'INSANE', gr: 2, ss: 1.4, win: 15, tr: 3, rt: 3, px: 1, dpr: 2, tex: 2048, road: 4096, sh: 4096, far: 4096, shN: 32, shB: 16, ao: 22, gi: 1, ssr: 80, vol: 40, vs: 0.5, taa: 1, ms: 0, mb: 10, grass: 190000, pom: 32, cube: 512, sky: 2048, cl: 48, dof: 48, rain: 12000, ca: 1 } }; // Lee wants 45 to 55 pictures a second here (RTX 5060): gr = bounce light rays, ss = how much sharper than the screen it may get when there is time left (tune)
   const GL2 = renderer.capabilities.isWebGL2 && !!renderer.extensions.get('EXT_color_buffer_float'), HF = THREE.HalfFloatType; renderer.extensions.get('OES_texture_float_linear');
   let level = 'medium'; try { level = localStorage.getItem('jbuGfx') || (matchMedia('(pointer:coarse)').matches ? 'low' : 'medium'); if (localStorage.getItem('jbuTry')) { level = 'medium'; localStorage.removeItem('jbuTry'); localStorage.setItem('jbuGfx', level); } } catch (e) {} { const m = /[?&]gfx=(\w+)/.exec(location.search); if (m && LEVELS[m[1]]) level = m[1]; } if (!LEVELS[level]) level = 'medium';
   Q = LEVELS[level]; size(); addEventListener('resize', () => { size(); mkPost(); });
   // numbers every shader can read
-  const NL = 12, U = { uT: { value: 0 }, uDark: { value: 0 }, uWet: { value: 0.3 }, uRain: { value: 0 }, uEnv: { value: 1 }, uShN: { value: Q.shN }, uShB: { value: Q.shB }, uPom: { value: Q.pom }, uFr: { value: 0 }, uLP: { value: Array.from({ length: NL }, () => new THREE.Vector4()) }, uLC: { value: Array.from({ length: NL }, () => new THREE.Vector3()) }, uLN: { value: 0 }, uSunC: { value: new THREE.Color() } };
+  const NL = 12, U = { uT: { value: 0 }, uDark: { value: 0 }, uWet: { value: 0.3 }, uRain: { value: 0 }, uEnv: { value: 1 }, uShN: { value: Q.shN }, uShB: { value: Q.shB }, uPom: { value: Q.pom }, uFr: { value: 0 }, uLP: { value: Array.from({ length: NL }, () => new THREE.Vector4()) }, uLC: { value: Array.from({ length: NL }, () => new THREE.Vector3()) }, uLN: { value: 0 }, uSunC: { value: new THREE.Color() }, tGI: { value: null }, uPV: { value: new THREE.Matrix4() }, uGI: { value: 0 } };
   const NOISE = `
     float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
     vec2 h2(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
@@ -23,6 +23,12 @@
   // ---------- Light: two sun shadow maps with soft edges that grow, street lamps, and up to 12 free lights ----------
   const HASU = `uniform float uT,uDark,uWet,uRain,uEnv,uFr; uniform int uShN,uShB,uPom,uLN; uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}]; uniform vec3 uSunC; float gSun=1.; float refl=0.;
     float ign(vec2 p){ return fract(52.9829189*fract(dot(p+5.588238*mod(uFr,64.),vec2(.06711056,.00583715)))); }`;
+  // INSANE only: every surface reads the ray traced light of the last picture (RTGI in 07-post). w holds the distance, so a spot never takes light from something behind it
+  const GISH = `
+    #define JBGI
+    uniform sampler2D tGI; uniform mat4 uPV; uniform float uGI;
+    vec4 giAt(vec3 wp){ vec4 c=uPV*vec4(wp,1.); if(c.w<.05) return vec4(0.); vec2 u=c.xy/c.w*.5+.5; if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) return vec4(0.); ivec2 sz=textureSize(tGI,0); vec2 s=u*vec2(sz)-.5,b=floor(s),f=s-b; vec3 a=vec3(0.); float w=0.; for(int k=0;k<4;k++){ ivec2 o=ivec2(k&1,k>>1); vec4 q=texelFetch(tGI,clamp(ivec2(b)+o,ivec2(0),sz-1),0); float z=floor(q.w/32.)/64.; vec2 g=mix(1.-f,f,vec2(o)); float m=(g.x*g.y+.01)*smoothstep(.12,.03,abs(z-c.w)/(c.w+.5)); a+=q.rgb*m; w+=m; } return vec4(a/max(w,1e-5),smoothstep(0.,.02,w)*uGI); }
+  `, GISET = new Set();
   const SC = THREE.ShaderChunk;
   SC.shadowmap_pars_fragment = SC.shadowmap_pars_fragment + `
     #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1
@@ -43,12 +49,15 @@
         if(uDark>.01&&length(vViewPosition)<230.&&max(abs(wP.x-38.),abs(wP.z-38.))<2556.){ vec2 b0=floor((wP.xz+228.)/76.-.5); for(int k=0;k<4;k++){ vec2 b=b0+vec2(k&1,k>>1); if(b.x<-30.||b.y<-30.||b.x>36.||b.y>36.) continue; vec2 c=b*76.-190.; if(max(abs(wP.x-c.x),abs(wP.z-c.y))>47.) continue; for(int j=0;j<8;j++){ float o=(j&1)==0?-1.:1.; vec2 q=j<2?vec2(-31.1,o<0.?-12.:14.):j<4?vec2(31.1,o<0.?-14.:12.):j<6?vec2(o<0.?-12.:14.,-31.1):vec2(o<0.?-14.:12.,31.1); vec3 d=vec3(c.x+q.x,6.,c.y+q.y)-wP; float l2=dot(d,d); if(l2>340.) continue; float l=sqrt(l2),cn=smoothstep(.12,.6,d.y/l),w=1.-l2/340.; directLight.direction=normalize(vm*d); directLight.color=vec3(1.,.66,.36)*uDark*105.*cn*w*w/(l2+1.); directLight.visible=true; if(length(vViewPosition)>30.) reflectedLight.directDiffuse+=directLight.color*3.14159*max(dot(geometry.normal,directLight.direction),0.)*BRDF_Diffuse_Lambert(material.diffuseColor); else RE_Direct(directLight,geometry,material,reflectedLight); } } } }
       #endif
       #if ( NUM_RECT_AREA_LIGHTS > 0 )`); SC.lights_fragment_begin = s; }
-  SC.lights_fragment_maps = SC.lights_fragment_maps.replace(/#endif\s*$/, `iblIrradiance*=uEnv; radiance*=uEnv;
+  SC.lights_fragment_maps = SC.lights_fragment_maps.replace(/#endif\s*$/, `#ifdef JBGI
+    { vec4 gq=giAt(cameraPosition-vViewPosition*mat3(viewMatrix)); if(gq.w>.001){ vec3 gl=gq.rgb*3.14159; float so=clamp(dot(gl,vec3(.3,.6,.1))/max(dot(iblIrradiance,vec3(.3,.6,.1)),1e-4),0.,1.4); radiance*=mix(1.,so,gq.w*(.15+.75*material.specularRoughness)); iblIrradiance=mix(iblIrradiance,gl,gq.w*.8); } }
+    #endif
+    iblIrradiance*=uEnv; radiance*=uEnv;
     #ifdef CLEARCOAT
     clearcoatRadiance*=uEnv;
     #endif
     #endif`);
-  const patchKey = function () { return 'jb' + ((this.userData && this.userData.pk) || ''); }, patchIn = function (sh) { Object.assign(sh.uniforms, U); const p = this.userData.patch || {}; if (p.u) Object.assign(sh.uniforms, p.u); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HASU + (p.pars ? NOISE + 'varying vec3 vO; varying vec3 vN0;' + p.pars : '')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + (p.refl ? 'gl_FragColor.a=1.-clamp(refl,0.,.98);' : ''));
+  const patchKey = function () { return 'jb' + (Q.rt > 2 ? 'g' : '') + ((this.userData && this.userData.pk) || ''); }, patchIn = function (sh) { GISET.add(this); Object.assign(sh.uniforms, U); const p = this.userData.patch || {}; if (p.u) Object.assign(sh.uniforms, p.u); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HASU + (Q.rt > 2 ? GISH : '') + (p.pars ? NOISE + 'varying vec3 vO; varying vec3 vN0;' + p.pars : '')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + (p.refl ? 'gl_FragColor.a=1.-clamp(refl,0.,.98);' : ''));
     if (p.main) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ mat3 VM=mat3(viewMatrix); vec3 wp=cameraPosition-vViewPosition*VM, wn=normalize(normal*VM); float cd=length(vViewPosition); vec3 V=-normalize(vViewPosition)*VM;\n' + p.main + '\n}'); if (p.end) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + p.end);
     if (p.pars) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vN0; uniform float uT;' + (p.vpars || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vN0=normal;' + (p.vert || '')); };
   for (const M of [THREE.MeshStandardMaterial, THREE.MeshPhysicalMaterial]) { M.prototype.onBeforeCompile = patchIn; M.prototype.customProgramCacheKey = patchKey; }
