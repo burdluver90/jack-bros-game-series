@@ -44,3 +44,8 @@ Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies 
 - `63-lab.js`, `64-track.js`, `65-isles.js`. `dev/race.js low lab,ui,0:comet` tests them.
 - City size: `B0`, `B1` in `20-city.js`; the shader numbers 3164, 3308, -38, 44 must fit.
 - The story uses your own car (`storyCar` in `60i-tune.js`).
+
+## Speeds (v18)
+- Shop cars have top speeds like real cars (36-garage): small car 95, Blue Comet 140, super cars about 200, hyper cars 250 to 300, Rocket One 360, Rocket Two 500 mph.
+- The Engine Lab adds at most 110 mph to any car (`LABUP`, 63-lab): Blue Comet 250, Rocket Two 610.
+- Every cup has approved cars and a speed limit (64-track, `CUPS`: `ok`, `lim`). Rockets never race.
