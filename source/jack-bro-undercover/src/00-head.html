@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jack Bro: Undercover</title>
-<meta name="claude:search" content="Jack Bro: Undercover, a 3D open city game. Drive and walk through Bear City by day and night, play eight missions about a secret agent inside a crime company, drive a boat to three islands in Bear Bay, or just live in the 10 square mile city: solve six mystery cases with a dog, a hook line and a gliding cape, earn money, buy cars and homes, drive a metro train through six stations, a mushroom cave and a glass tunnel under the sea, fly a four fan flying machine through ring races, land on roofs and put out roof fires, make pizzas by hand and deliver them on a scooter, eat, dance at parties and visit the Halvern Institute. Third person game rated T.">
+<meta name="claude:search" content="Jack Bro: Undercover, a 3D open city game. Drive and walk through Bear City by day and night, play eight missions about a secret agent inside a crime company, drive a boat to three islands in Bear Bay, or just live in the 10 square mile city: snowboard down a mountain with three runs, a chairlift and a village, solve six mystery cases with a dog, a hook line and a gliding cape, earn money, buy cars and homes, drive a metro train through six stations, a mushroom cave and a glass tunnel under the sea, fly a four fan flying machine through ring races, land on roofs and put out roof fires, make pizzas by hand and deliver them on a scooter, eat, dance at parties and visit the Halvern Institute. Third person game rated T.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f16;color:#fff;font-family:"Avenir Next","Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -58,10 +58,19 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 <div class="bar" id="b1"></div><div class="bar" id="b2"></div><div id="say"></div><div id="skip">Click or Space: next</div><div id="fade"></div>
 <div class="scr pan no" id="pan"></div>
 <div class="scr" id="menu"><h1>Jack Bro<em>Undercover</em></h1><p id="mt">Bear City, 2047. Theodore Jack tells his family that he delivers pizza. Really he is a secret agent. Now he has to get inside Crown Corp, play along with the crimes, and bust its boss.</p><div><button id="go">Start</button><button class="s" id="roam">Live in Bear City</button></div>
-<div id="ms"></div><div id="gfx"></div><p id="gn"></p><button class="s" id="lk"></button><div class="keys" id="keys"><b>W A S D</b><span>walk and drive</span><b>Mouse</b><span>look around</span><b>Shift</b><span>run</span><b>E</b><span>get in or out of a car, open doors, buy things</span><b>M</b><span>phone: map, jobs, cars and homes</span><b>Y (flying car)</b><span>wings out and fly. Space: up, Shift: down. On missions: left click gun, right click missile</span><b>Shift (car)</b><span>nitro, when your car has it</span><b>1 to 7 (car)</b><span>speed mode, from Parking to MAX</span><b>Space</b><span>handbrake, or up when you fly (Shift: down)</span><b>F, G, Space</b><span>gadgets on foot: hook line, Owl glasses, jump with the cape</span><b>Right click</b><span>aim</span><b>Left click</b><span>shoot</span><b>L</b><span>lock or free the cursor</span><b>Esc</b><span>pause</span></div></div>
+<div id="ms"></div><div id="gfx"></div><p id="gn"></p><button class="s" id="lk"></button><div class="keys" id="keys"><b>W A S D</b><span>walk and drive</span><b>Mouse</b><span>look around</span><b>Shift</b><span>run</span><b>E</b><span>get in or out of a car, open doors, buy things</span><b>M</b><span>phone: map, jobs, cars and homes</span><b>Y (flying car)</b><span>wings out and fly. Space: up, Shift: down. On missions: left click gun, right click missile</span><b>Shift (car)</b><span>nitro, when your car has it</span><b>1 to 7 (car)</b><span>speed mode, from Parking to MAX</span><b>Space</b><span>handbrake, or up when you fly (Shift: down)</span><b>F, G, Space</b><span>gadgets on foot: hook line, Owl glasses, jump with the cape</span><b>Snowboard</b><span>A, D turn, W fast, S brake, Space jump. In the air: A, D spin, W, S flip, Shift grab</span><b>Right click</b><span>aim</span><b>Left click</b><span>shoot</span><b>L</b><span>lock or free the cursor</span><b>Esc</b><span>pause</span></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* UPDATE NOTES (newest first). Read this before you change the game.
+   2027-01-01  MISSION 10 "THE CHASE" (66-chase): robot truck T10 (cab g, trailer b) follows a way w(s) -> [x, z, angle]. hunt10 is the chase loop, part10 makes a part
+               of the truck a target. TRK.mis = 1 means a mission uses a race track (flying allowed, phone works). Missions 9 and 10 are always open (swap9, save.hold.k).
+               GIANT TRACKS (64-track): every race is ONE lap now. Ring 7.3 miles, circle 5 miles, mountain 5.8 miles. Only one track is loaded at a time, all at TRX 14800.
+   2027-01-01  BEAR MOUNTAIN (67-snow: snowboarding). A snow mountain at x = 20000, made on the first visit (build). MTN.on = Jack is there, MTN.st = walk, ride
+               or lift. H(x, z) = height (a grid plus the jumps KIC), RUN = three runs (the middle line c(z), half width hw, medal times), R = the rider,
+               sub() = the snowboard physics, figure() puts Jack on the board (pose 'board'). A visit is one job (visit): village, chairlift, then race,
+               Trick Show, Mountain Rescue, Moonlight Ride or free ride. Boards (BD) come from stars and cannot be bought. Big job "The Avalanche" (avPlay):
+               nobody else is on the mountain, and Jack has an airbag, so nobody is hurt. The city is not painted there (MT.city). gY gives the height of the
+               mountain too. Phone page "Snow", 11 new album goals. Saved in life.snow. Test: window.__dbg.mtn().
    2027-01-01  LAB SCALES WITH THE CAR (63-lab): parts ADD speed, at most LABUP = 110 mph, to what the car from the shop can do (Blue Comet 250, Rocket Two 610). The raw
                engine math (raw = 1) only decides how big a share of that the car gets. Shop cars have real top speeds now (36-garage), police cars are faster too (45-systems).
    2027-01-01  MORE TRACKS (64-track): useTrack(0 ring, 1 one mile circle with a bank, 2 mountain trail with a height map). Eight cups (CUPS): tr = track, ok =
@@ -146,7 +155,7 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
    - All missions have several saved parts (CHAP), and the story pays money for every part and a big BONUS for every mission.
      Every new mission needs its own number in BONUS.
    - Finished saves have done = 1 and m = 8: they get mission 8 as a "New mission" on the start page. Never rename saved fields.
-   Ideas for later: something other than a sea, pizza, flying, hideout or metro update next (city, music, weather, smarter guards).
+   Ideas for later: something other than a sea, pizza, flying, hideout, metro or snow update next (music, weather in the city, smarter guards, more places to go into).
 */
 (() => {
 'use strict';

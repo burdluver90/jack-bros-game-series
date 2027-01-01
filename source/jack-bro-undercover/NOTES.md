@@ -49,3 +49,8 @@ Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies 
 - Shop cars have top speeds like real cars (36-garage): small car 95, Blue Comet 140, super cars about 200, hyper cars 250 to 300, Rocket One 360, Rocket Two 500 mph.
 - The Engine Lab adds at most 110 mph to any car (`LABUP`, 63-lab): Blue Comet 250, Rocket Two 610.
 - Every cup has approved cars and a speed limit (64-track, `CUPS`: `ok`, `lim`). Rockets never race.
+
+## v19: The Chase and giant tracks
+- Mission 10 "The Chase" (`src/66-chase.js`): four parts (city, city, mountain trail, Five Mile Circle). Test: `MI=10 node dev/m9.js low 1,2,3,4`.
+- Nobody sits in the truck or in the robot cars. Car weapons only hit machines.
+- All races are one lap: Bear Ring 7.3 miles, Five Mile Circle 5 miles, Mountain Trail 5.8 miles.
