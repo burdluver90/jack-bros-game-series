@@ -38,3 +38,9 @@ Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies 
 
 - `62-rocket.js`: flying car (Y), weapons for missions, mission 9 (five parts). `dev/m9.js low 1,2,3,4,5,free,code` plays everything.
 - `60i-tune.js`: speed modes 1 to 7 (`capV`), nitro adds on top.
+
+## Engine Lab, race track, bigger city, islands (2027-01-01)
+
+- `63-lab.js`, `64-track.js`, `65-isles.js`. `dev/race.js low lab,ui,0:comet` tests them.
+- City size: `B0`, `B1` in `20-city.js`; the shader numbers 3164, 3308, -38, 44 must fit.
+- The story uses your own car (`storyCar` in `60i-tune.js`).
