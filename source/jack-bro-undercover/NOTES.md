@@ -28,3 +28,8 @@ Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies 
 
 - `PM.gi`, `giT`, `giB`, `PM.eye` in `07-post.js`, `giAt` in `06-gfx.js`. Only when `Q.rt > 2`.
 - Measured on an RTX 5060 at 2235 x 1266: 15 to 20 ms (goal 45 to 55 FPS). Awnings hang under the shop signs now.
+
+## Tuning garage (2027-01-01)
+
+- `60i-tune.js`: parts, paint, patterns, nitro. Opens at Bear Motors and from the phone (Cars, Tune).
+- `dev/car.js` takes close pictures of a tuned car, `dev/tune.js` tests the garage.
