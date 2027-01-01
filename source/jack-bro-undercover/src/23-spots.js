@@ -14,7 +14,7 @@
     { id: 'loft', n: 'Brick Loft', price: 4000, i: -6, j: -2, text: 'A cozy place in an old brick house.', wall: 0xb06a50 },
     { id: 'maple', n: 'Maple House', price: 9000, i: -17, j: 12, text: 'A family house with a garden, next to Maple Park.', wall: 0xc9d8c2 },
     { id: 'villa', n: 'Garden Villa', price: 18000, i: 15, j: -13, text: 'Big, quiet, and full of trees.', wall: 0xe6dcc4 },
-    { id: 'beach', n: 'Beach House', price: 32000, i: 10, j: 36, text: 'Wake up and see the sea.', wall: 0xa9d3de },
+    { id: 'beach', n: 'Beach House', price: 32000, i: 10, j: 44, text: 'Wake up and see the sea.', wall: 0xa9d3de },
     { id: 'sky', n: 'Sky Penthouse', price: 75000, i: -17, j: -14, text: 'The top of the North Side towers.', wall: 0x4a5166 }];
   const MOTORS = { n: 'Bear Motors', i: -2, j: -3 }, HALV = { n: 'Halvern Institute', x: ST(8), z: ST(2) }, FEST = { n: 'Festival Field', x: ST(10), z: ST(9) }, SAND = { n: 'Beach Party', x: BC(3), z: W1 + 27 }, SKYB = { n: 'Sky Base', i: -2, j: 4, x: BC(-2), z: BC(4) };
   for (const p of [...FOOD, ...HOMES, MOTORS, SKYB]) if (p.i !== undefined && !old6(p.i, p.j)) taken.add(p.i + ',' + p.j); DECKS.push({ x: SAND.x, z: SAND.z, w: 11, d: 8 });

@@ -62,6 +62,9 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* UPDATE NOTES (newest first). Read this before you change the game.
+   2027-01-01  NEW HOME (68-home): all furniture is made here (homeG, only visible inside). viewOf(h) puts the camera in front of the real home for a few
+               pictures and hangs the result behind the window (viewC, viewGrab). TV = a canvas with five channels (CH), painted in homeTick. Cups you won stand on
+               the shelf. The Beach House moved to the last row (j 44), next to the sea.
    2027-01-01  MISSION 10 "THE CHASE" (66-chase): robot truck T10 (cab g, trailer b) follows a way w(s) -> [x, z, angle]. hunt10 is the chase loop, part10 makes a part
                of the truck a target. TRK.mis = 1 means a mission uses a race track (flying allowed, phone works). Missions 9 and 10 are always open (swap9, save.hold.k).
                GIANT TRACKS (64-track): every race is ONE lap now. Ring 7.3 miles, circle 5 miles, mountain 5.8 miles. Only one track is loaded at a time, all at TRX 14800.
