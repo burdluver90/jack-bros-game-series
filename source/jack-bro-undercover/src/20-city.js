@@ -74,7 +74,7 @@
     c.wall(x0, x1, y0, h, z0, z1, col, roofC); rtBox(x0, x1, z0, z1, h, t, c.last, l); solid(x0, x1, z0, z1, h);
     const a = 0.12, so = (sr() * 80 | 0) / 8, n = (q) => Math.max(1, Math.round(q / 8)) / 8, f = (p, q, w1, nn) => shopC.quad([p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], y0, q[1]], [p[0], y0, p[1]], nn, [[so, 0], [so + n(w1), 0], [so + n(w1), 1], [so, 1]], white);
     f([x0 - a, z1 + a], [x1 + a, z1 + a], w, [0, 0, 1]); f([x1 + a, z0 - a], [x0 - a, z0 - a], w, [0, 0, -1]); f([x1 + a, z1 + a], [x1 + a, z0 - a], d, [1, 0, 0]); f([x0 - a, z0 - a], [x0 - a, z1 + a], d, [-1, 0, 0]);
-    const g = hex(0x8d8a84), P = 0.5; boxC.box(x0 - 0.35, x1 + 0.35, y0 - 0.1, y0 + 0.35, z0 - 0.35, z1 + 0.35, g, 8, 0, 0); // ledge, roof edge, roof boxes
+    deco(x0, x1, z0, z1, h, t, REC); const g = hex(0x8d8a84), P = 0.5; boxC.box(x0 - 0.35, x1 + 0.35, y0 - 0.1, y0 + 0.35, z0 - 0.35, z1 + 0.35, g, 8, 0, 0); // ledge, roof edge, roof boxes
     for (const b of [[x0 - 0.2, x1 + 0.2, z0 - 0.2, z0 + P], [x0 - 0.2, x1 + 0.2, z1 - P, z1 + 0.2], [x0 - 0.2, x0 + P, z0, z1], [x1 - P, x1 + 0.2, z0, z1]]) boxC.box(b[0], b[1], h - 0.5, h + 0.9, b[2], b[3], g, 8, 0, 0);
     for (let q = 0; q < 1 + w * d / 130; q++) (REC ? REC.roofs : roofs).push([cx + srr(-w * 0.36, w * 0.36), h, cz + srr(-d * 0.36, d * 0.36), sr() * 4 | 0, srr(0.8, 1.5)]); const k = srr(2, w * 0.3), rx = cx + srr(-w * 0.2, w * 0.2), rz = cz + srr(-d * 0.2, d * 0.2); const kt = h + srr(1.6, 3.6); boxC.box(rx - k / 2, rx + k / 2, h, kt, rz - 1.8, rz + 1.8, hex(0x9a9da2), 8, 0, 0); (REC ? REC.rb || (REC.rb = []) : RBX).push([rx - k / 2, rx + k / 2, rz - 1.8, rz + 1.8, kt, h]); }
   // ground: the shader paints the street itself: asphalt, cracks, repairs, road paint, drains and puddles
