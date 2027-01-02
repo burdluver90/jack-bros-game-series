@@ -62,6 +62,10 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* UPDATE NOTES (newest first). Read this before you change the game.
+   2027-01-01  AIR FORCE (69-air): six aircraft to buy (AIRS), electric (e: 1, quiet, shock weapons) or gas jets. loft() and wing9() make the shapes. They are not in
+               cars: AIRC[id], drawn in airStep, flown by flyDrive with r2 = 1. airSteer: they fly where you look. SKY ARMY: foe(kind, place) makes a robot (jet, bomber,
+               ship, carrier, queen, miss), foe2 a part of a big one, foeStep moves them. SKYM = eight missions, airRun(i) plays one, endless9 never stops.
+               Phone page "Air Force". Saved in life.air. Test: node dev/air.js low shop,0,1,7 (env AIR=shark).
    2027-01-01  NEW HOME (68-home): all furniture is made here (homeG, only visible inside). viewOf(h) puts the camera in front of the real home for a few
                pictures and hangs the result behind the window (viewC, viewGrab). TV = a canvas with five channels (CH), painted in homeTick. Cups you won stand on
                the shelf. The Beach House moved to the last row (j 44), next to the sea.

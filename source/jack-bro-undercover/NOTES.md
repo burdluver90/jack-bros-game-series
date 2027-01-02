@@ -54,3 +54,7 @@ Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies 
 - Mission 10 "The Chase" (`src/66-chase.js`): four parts (city, city, mountain trail, Five Mile Circle). Test: `MI=10 node dev/m9.js low 1,2,3,4`.
 - Nobody sits in the truck or in the robot cars. Car weapons only hit machines.
 - All races are one lap: Bear Ring 7.3 miles, Five Mile Circle 5 miles, Mountain Trail 5.8 miles.
+
+## v21: Home and Air Force
+- `68-home.js`: new home with a TV, real view from the window, furniture.
+- `69-air.js`: aircraft shop, shock weapons, robot sky army, eight missions and an endless battle. All enemies are robots without people.
