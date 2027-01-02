@@ -157,7 +157,8 @@
   let mis = 0;
 
   // ---------- Start, pause, loop ----------
-  let save = { m: 1, p: 0, w: 0, done: 0 }; try { const o = JSON.parse(localStorage.getItem('jbUndercover') || '{}'); if (o.done && !o.m) { o.m = 2; o.done = 0; } Object.assign(save, o); } catch (e) {} const store = () => { try { localStorage.setItem('jbUndercover', JSON.stringify(save)); } catch (e) {} };
+  const SLOT = { n: 1, k: 'jbUndercover', off: false }; try { const n = +localStorage.getItem('jbuSlot'); if (n > 1 && n < 7) { SLOT.n = n; SLOT.k += n; } } catch (e) {}
+  let save = { m: 1, p: 0, w: 0, done: 0 }; try { const o = JSON.parse(localStorage.getItem(SLOT.k) || '{}'); if (o.done && !o.m) { o.m = 2; o.done = 0; } Object.assign(save, o); } catch (e) {} const store = () => { if (SLOT.off) return; save.at = Date.now(); try { localStorage.setItem(SLOT.k, JSON.stringify(save)); } catch (e) {} };
   let job = null, cur = null; const begin = (g) => { job = g; cur = job.next().value; }, cutOff = () => { sc = null; document.body.classList.remove('cut'); $('say').textContent = ''; $('card').style.opacity = 0; $('fade').style.opacity = 0; post.focus = 0; key.intensity = 0; cam.fov = 60; cam.updateProjectionMatrix(); };
   // missions 9 and 10 are special missions: they are always open. Your place in the story waits in save.hold while you play it
   function swap9(on) { if (on) { if (!save.hold && save.m < on) { save.hold = { p: save.p, w: save.w, k: on }; save.p = save['p' + on] || 0; save.w = 0; } } else if (save.hold) { save['p' + (save.hold.k || 9)] = save.p; save.p = save.hold.p; save.w = save.hold.w; delete save.hold; } store(); }
