@@ -65,3 +65,8 @@ Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies 
 
 ## v27: Apartment 13C
 - `72-quiet.js`: the family flat, built from the plan of The Quiet Floor, and the front door of the house on the street.
+
+## v28: The zoo and the birds
+- `73-birds.js`: Turbo the ostrich and the Red-Tailed Hawk, with feathers that grow on any shape (`coat`).
+- `74-zoo.js`: the zoo, its animals, the secret valley and the scenes with Max from Halvern.
+- Tests: `dev/bird.js`, `dev/zoo.js`.
