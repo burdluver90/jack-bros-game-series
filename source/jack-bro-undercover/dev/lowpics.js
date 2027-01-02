@@ -1,0 +1,11 @@
+// pictures of many places on one level: node dev/lowpics.js level
+const { chromium } = require('playwright'), fs = require('fs'); (async () => { const lv = process.argv[2] || 'low', b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1120, height: 630 } }); p.setDefaultTimeout(580000); let ne = 0; p.on('pageerror', (e) => ne++ < 6 && console.log('ERR', e.message, (e.stack || '').slice(0, 300))); p.on('console', (m) => { if (m.type() === 'error' && ne++ < 6) console.log(m.text().slice(0, 900)); });
+  await p.route('**/three.min.js', (r) => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(process.env.THREE) })); await p.route('http://game.test/**', (r) => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(process.env.PAGE || '/tmp/jbu.html') })); await p.addInitScript(() => { window.AudioContext = window.webkitAudioContext = undefined; window.requestAnimationFrame = () => 1; Element.prototype.requestPointerLock = undefined; }); await p.goto('http://game.test/?debug&gfx=' + lv); await p.click('#roam'); let n = 0;
+  await p.evaluate(() => { window.D = __dbg; window.A = D.lifeApi(); window.X = __air; window.go = (s, r) => { for (let i = 0; i < s * 30; i++) { D.step(1 / 30); if (i >= s * 30 - r) D.render(0.3); } }; });
+  const S = async (name, f, a) => { await p.evaluate(f, a); await p.screenshot({ path: '/tmp/lp' + n + '.jpg', type: 'jpeg', quality: 88 }); console.log(n++, name, await p.evaluate(() => D.renderer.info.render.calls + ' calls ' + D.renderer.info.render.triangles)); };
+  await S('home', () => { D.hour = 20; A.enterHome(A.spots.HOMES[0]); go(1.4, 20); go(2, 14); });
+  await S('halvern', () => { A.goHalvern(); go(3, 14); });
+  await S('party night', () => { D.hour = 21.5; D.P.x = A.spots.FEST.x; D.P.z = A.spots.FEST.z + 22; D.yaw = Math.PI; go(2, 14); });
+  await S('sky fight', () => { X.AF.own.hawk = { got: 1, gun: 1, mis: 1 }; X.AF.use = 'hawk'; X.begin(X.airRun(1)); go(3, 14); });
+  await S('cut', () => { D.lifeApi().homeTest(19.8, [['T', 'Dad! Pepper learned to give me his paw!'], ['J', 'Good dog.']]); go(3.4, 10); D.next = true; go(0.6, 10); });
+  console.log('errors', ne); await b.close(); })();
