@@ -58,3 +58,7 @@ Physics: `24-props.js` (street things, `prop()`), `38-physics.js` (rigid bodies 
 ## v21: Home and Air Force
 - `68-home.js`: new home with a TV, real view from the window, furniture.
 - `69-air.js`: aircraft shop, shock weapons, robot sky army, eight missions and an endless battle. All enemies are robots without people.
+
+## v25: Money
+- `70-money.js`: companies, contracts, air mail, air races. No gambling in this game.
+- `71-stocks.js`: Bear Street, a stock exchange for pretend money with invented companies: candles, limit and stop orders, shorts, margin, earnings, dividends.

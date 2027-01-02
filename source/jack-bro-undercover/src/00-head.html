@@ -62,6 +62,12 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:6px;pa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* UPDATE NOTES (newest first). Read this before you change the game.
+   2027-01-01  BEAR STREET (71-stocks): a stock exchange with pretend money. tick9 = one second of the market (regime, beta, sector, own move, pull to the fair value F = EPS x
+               P/E, news, earnings, dividends). Account: STK (own cash, positions, orders). trade9, orders9 (limit, stop), margin9 (30%), stockDesk = the page. Invented
+               companies only. Saved in life.stk. Opens from the phone: Stocks.
+   2027-01-01  MONEY (70-money): phone page "Money". Companies (BIZL, real time, the safe is full after 20 minutes), three contracts (CTYPE, ctHit(what, how many) counts),
+               air mail (mailRun), three air races (COURSE, gateRun). Robots are worth money (WORTH, robotPay), sky missions have a streak bonus (AF.st), small jobs pay 20 times more.
+               Saved in life.biz, life.ctr, life.arc. Test: node dev/money.js
    2027-01-01  14 AIRCRAFT WITH BUFFS (69-air): b = the buff (rof, cash, q, dmg, rel, turn, rep, ghost, chain, dbl, shield), bt = its text, dr = drone, c2 = second
                color, gc = glow color. airHurt: shield first. dev/names.py stops the build when two functions have the same name (that broke the cars once).
    2027-01-01  AIR FORCE (69-air): six aircraft to buy (AIRS), electric (e: 1, quiet, shock weapons) or gas jets. loftA() and wing9() make the shapes. They are not in
